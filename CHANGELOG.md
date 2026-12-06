@@ -1,3 +1,16 @@
+## V5.4.9 — Pont Moteur + jambes : deux semaines de plus (S6-S7), metcons variés
+
+**Pourquoi** : le bloc S1-S5 est fait, mais le test overhead de S5 n'a pas passé la règle du lendemain : un Strict DB Press 70 lb × 6 passe en force, puis la douleur (cou, trapèze, épaule droite) revient à son niveau de départ (2026-12-04). Le Peak attend donc deux semaines et commence le lundi 21 décembre. Demande de l'athlète : même structure par séance, metcons plus variés, et un jeudi et un vendredi qui ne se ressemblent plus (en S4, l'EMOM et le chipper partageaient Burpees, Bike, Box et Air Squats).
+
+- **Programme** (`programs/moteur_jambes.js`) : `S6 Variété moteur` et `S7 Sommet + porte du Peak`, mêmes blocs, mêmes `kind`, même ordre que S4. Squat 255 lb (5×3) puis 275 lb (4×2), Front Squat 210 puis 220 lb, à l'échelle de l'athlète de référence. Fin de phase : 2026-12-20.
+  - Metcons : KB Swing (style russe, charge fixe 24 kg, jamais au-dessus de la poitrine), Shuttle Run, Reverse Lunge ; intervalles au Row en S6 ; re-test 50 cal Bike et 21-15-9 en S7. Jeudi et vendredi : aucun mouvement en commun.
+  - Overhead par petites marches : Landmine Press léger le mardi S6 (bloc « Tirage + poussée légère »), test de retour le mardi S7 et test du Power Clean le jeudi S7, jugés aussi au lendemain.
+  - Accessoires : DB Reverse Lunge à la place du Bulgarian Split Squat le jeudi (même repère 40 lb / main), Bird Dog à la place du Dead Bug le vendredi.
+  - Durées réelles (`CoachTimeBudget`) : S6 69 · 69 · 64 · 61 min, S7 63 · 62 · 69 · 55 min. Pour tenir sous 70 min, l'EMOM du jeudi S7 passe à 15 min (5 stations, 3 tours) et le test du Power Clean à la barre vide termine l'échauffement (6 min au lieu de 8).
+- **Catalogue** (`programs/index.js`) : `durationWeeks: 7`, `maxWeeks: 7`.
+- **Garde-fous** (`dev/moteur_jambes_checks.js`) : 7 semaines, S6-S7 qui ne retombent pas sur S1, metcons sans overhead / traction / ski / Farmer, au plus 1 mouvement commun jeudi-vendredi, KB Swing à 24 kg avec sa consigne, structure identique à S4, ≤ 70 min réelles.
+- **S1 à S5** : inchangées. **Données** : rien. Aucune clé, aucun schéma, aucune migration.
+
 ## V5.4.8 — Vue PC : ajustée à sa cible, l'écran 16/9 en 1920 × 1080
 
 **Pourquoi** : la vue PC vise un écran d'ordinateur 16/9 (« paysage 1080p »). Les retouches de V5.4.6 avaient été vérifiées en 1366 × 768 et sur iPhone, pas en 1920 × 1080. Revue faite cette fois en 1920 × 1080 d'abord.
