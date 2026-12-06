@@ -1,8 +1,12 @@
-# ETAT ACTUEL — V5.4.8
+# ETAT ACTUEL — V5.4.9
 
-Version actuelle : V5.4.8
+Version actuelle : V5.4.9
 
 ## État courant
+
+### Pont Moteur + jambes — prolongé de S6-S7, le Peak commence le 21 décembre
+
+La douleur overhead revenait après le test de S5 : le bloc gagne deux semaines. Même structure que S4, metcons variés (KB Swing russe à 24 kg, Shuttle Run, Reverse Lunge), jeudi et vendredi sans mouvement commun. Landmine Press léger le mardi S6, test de retour le mardi et le jeudi S7, jugés au lendemain. Chaque séance tient sous 70 min réelles. Pour ouvrir S6 : toucher la pastille « S6 Variété moteur » de la vue WOD.
 
 ### Vue PC — ajustée à sa cible, l'écran 16/9 en 1920 × 1080
 
