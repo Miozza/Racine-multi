@@ -1,8 +1,12 @@
-# ETAT ACTUEL — V5.4.9
+# ETAT ACTUEL — V5.4.10
 
-Version actuelle : V5.4.9
+Version actuelle : V5.4.10
 
 ## État courant
+
+### Pastille de metcon — l'unité de durée s'affiche
+
+« 6 min Bike » s'affichait « 6 BIKE » et se lisait en calories. La pastille écrit maintenant « 6 / MIN » sous le chiffre, et une suite chronométrée montre tous ses segments dans l'ordre (5 pour le Moteur aérobie de S6, plus 3).
 
 ### Pont Moteur + jambes — prolongé de S6-S7, le Peak commence le 21 décembre
 

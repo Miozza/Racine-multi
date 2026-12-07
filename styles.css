@@ -9554,6 +9554,17 @@ ol.cai-list { padding-left: 20px; }
   text-transform:none;
   color:var(--cyan);
 }
+/* V5.4.10 : unité de durée sous le chiffre (« 6 / MIN »). Assez grande pour
+   se lire téléphone posé : une pastille sans unité reste des répétitions. */
+.guided-wod-reps .guided-wod-unit{
+  display:block;
+  margin-top:2px;
+  font-size:max(20px, .34em);
+  font-weight:800;
+  line-height:1;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+}
 /* Charge à côté du nom : même ligne, plus petite que le nom, chiffre HUD. */
 .guided-wod-name .guided-wod-load{
   font-family:var(--font-hud);

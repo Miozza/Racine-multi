@@ -1,3 +1,12 @@
+## V5.4.10 — Pastille de metcon : « 6 MIN », plus « 6 » seul
+
+**Pourquoi** : séance du 2026-12-07, Moteur + jambes S6, « Moteur aérobie » écrit `6 min Bike, 6 min Row, 6 min Box Step-Ups, 6 min Bike, 6 min Row`. La pastille affichait « 6 BIKE » : l'unité était jetée à l'analyse, et un « 6 » seul se lit en calories. L'athlète a fait des calories au lieu de minutes.
+
+- **Analyse** (`app.js`, `parseWodLeadingReps` / `parseWodStructure`) : l'unité de durée (`min`, `sec`, `h`) reste sur le mouvement (`unit`). Une suite chronométrée garde ses segments répétés dans l'ordre : la pastille montre les cinq, plus trois.
+- **Pastille** (`scripts/session/view.js`, `styles.css`) : l'unité s'écrit sous le chiffre, en Orbitron, ≥ 20 px. Une pastille sans unité reste des répétitions ; les calories restent « Cal Bike ».
+- **Garde-fous** (`dev/wod_moves_checks.js`) : le cas réel de la séance, l'unité `sec`, aucune unité sur des reps ni des calories.
+- **Données** : rien. Aucune clé, aucun schéma ; le texte du programme ne change pas.
+
 ## V5.4.9 — Pont Moteur + jambes : deux semaines de plus (S6-S7), metcons variés
 
 **Pourquoi** : le bloc S1-S5 est fait, mais le test overhead de S5 n'a pas passé la règle du lendemain : un Strict DB Press 70 lb × 6 passe en force, puis la douleur (cou, trapèze, épaule droite) revient à son niveau de départ (2026-12-04). Le Peak attend donc deux semaines et commence le lundi 21 décembre. Demande de l'athlète : même structure par séance, metcons plus variés, et un jeudi et un vendredi qui ne se ressemblent plus (en S4, l'EMOM et le chipper partageaient Burpees, Bike, Box et Air Squats).

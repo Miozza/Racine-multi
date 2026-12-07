@@ -1,5 +1,5 @@
-// Racine V5.4.9 — Pont Moteur + jambes prolongé de S6-S7
-var APP_VERSION = "V5.4.9";
+// Racine V5.4.10 — Pastille de metcon : unité de durée affichée
+var APP_VERSION = "V5.4.10";
 
 // Architecture stable
 // programs/*.js = plan prévu
@@ -1050,7 +1050,11 @@ function parseWodLeadingReps(part){
   // Nombre seul : on garde la fourchette de reps historique (1 à 80).
   if(nums.length === 1 && (nums[0] < 1 || nums[0] > 80)) return null;
   if(nums.some(function(n){ return n < 1 || n > 200; })) return null;
-  return {reps: nums.join('–'), isCal: !!m[2], name: rest};
+  var out = {reps: nums.join('–'), isCal: !!m[2], name: rest};
+  // L'unité de durée reste connue (V5.4.10) : « 6 min Bike » affichait « 6 »
+  // seul, lu comme 6 calories (séance du 2026-12-07).
+  if(unit) out.timeUnit = /^s/i.test(unit[0]) ? 'sec' : /^h/i.test(unit[0]) ? 'h' : 'min';
+  return out;
 }
 
 // Fin du nom de mouvement : ce qui suit un connecteur de consigne n'est plus le
@@ -1150,15 +1154,18 @@ function parseWodStructure(text){
     }
     return n;
   }
-  function addMove(reps,name,isCal,seg){
+  function addMove(reps,name,isCal,seg,timeUnit){
     name = cleanMoveName(name,isCal);
     if(!name || name.length<2) return;
     // Un repos n'est pas un mouvement (« 2 min repos » dans un intervalle).
     if(/^(?:repos|rest|récup|recup)\b/i.test(name)) return;
-    var key = (String(reps)+'_'+name).toLowerCase();
+    // Une suite chronométrée (« 6 min Bike, 6 min Row, … 6 min Bike ») se lit
+    // dans l'ordre : un segment répété reste à sa place au lieu d'être fusionné.
+    var key = (String(reps)+'_'+name+(timeUnit ? '_'+moves.length : '')).toLowerCase();
     if(seen.has(key)) return;
     seen.add(key);
     var mv = {name:name, reps:String(reps), color:COLORS[moves.length % COLORS.length]};
+    if(timeUnit) mv.unit = timeUnit;
     if(seg){
       var ld = wodSegmentLoad(seg), sl = wodSegmentSlot(seg);
       if(ld) mv.load = ld;
@@ -1220,7 +1227,7 @@ function parseWodStructure(text){
     if(!lead) return;
     var name = cleanMoveName(lead.name, lead.isCal);
     if(name.length<2) return;
-    addMove(lead.reps, name, false, part);
+    addMove(lead.reps, name, false, part, lead.timeUnit);
   });
 
   return moves.length>=1 ? moves : null;
