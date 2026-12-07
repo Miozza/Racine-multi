@@ -128,5 +128,9 @@ assert(!/lendemain : douleur revenue/.test(tech('mardi')), 'S5 : texte du test i
     'S' + w + ' : DB Reverse Lunge le jeudi, Bird Dog le vendredi');
 });
 
+// Step-Ups entre les machines, 2 min au plus (athlète, 2026-12-07 : 6 min après le squat, c'était trop).
+const steps7 = wods('lundi', 7).flatMap(b => (b.wod && b.wod.moves) || []).filter(m => /Step-Ups/.test(m.name));
+assert(steps7.length >= 1 && steps7.every(m => m.unit === 'min' && Number(m.reps) <= 2), 'S7 lundi : Step-Ups du moteur aérobie en segments de 2 min au plus');
+
 if(failures){ console.error('\n' + failures + ' échec(s).'); process.exit(1); }
 console.log('\nPont — Moteur + jambes : contrat respecté.');

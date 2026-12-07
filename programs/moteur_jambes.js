@@ -136,7 +136,10 @@
           longTime:"25 min", long:{format:"fortime", rounds:3, cap:25, template:"Pour le temps, {rounds} tours : {moves}. Cap {cap} min.", sep:", ", moves:[mv(20, "cal", "Row"), mv(20, "", "Reverse Lunge"), mv(8, "", "Shuttle Runs", "", 0, "(allers-retours de 10 m)"), mv(20, "", "Air Squats")],
             note:"Reverse Lunge en alternant les jambes, poids du corps. Aucun burpee ni box aujourd'hui : c'est voulu, jeudi les avait."}},
       7: {squat:"4×2", squatLoad:"275 lb", front:"4×2", frontLoad:"220 lb", bench:"4×5", benchLoad:"180 lb", ext:"3×10", extLoad:"45 lb", split:"40 lb / main",
-          aeroTime:"26 min", aero:{format:"steady", minutes:26, template:AERO, sep:", ", moves:[mv(8, "min", "Bike"), mv(5, "min", "Box Step-Ups", BOX_LOW), mv(8, "min", "Row"), mv(5, "min", "Bike")], note:"Compare ton souffle à S1 et S5."},
+          aeroTime:"26 min", aero:{format:"steady", minutes:26, template:AERO, sep:", ", moves:[mv(7, "min", "Bike"), mv(2, "min", "Box Step-Ups", BOX_LOW), mv(7, "min", "Row"), mv(2, "min", "Box Step-Ups", BOX_LOW), mv(8, "min", "Bike")],
+            // 2 min de Step-Ups entre les machines, jamais plus (athlète, 2026-12-07) :
+            // après le squat lourd, 6 min d'affilée faisaient lâcher les jambes avant le souffle.
+            note:"Compare ton souffle à S1 et S5. Step-Ups au même effort que les machines."},
           intTime:"10 min", intervals:{format:"fortime", template:"Re-test pour le temps : {moves}.", moves:[mv(50, "cal", "Bike")], note:"Troisième mesure : compare à S1 et S5."},
           emomTime:"15 min", emom:{format:"emom", style:"stations", minutes:15, moves:[mv(15, "cal", "Row", "", 1), mv(10, "", "Box Jumps", BOX, 2), mv(6, "", "Shuttle Runs", "", 3, "(allers-retours de 10 m)"), mv(10, "", "Burpees", BW, 4), mv(20, "", "Air Squats", "", 5)]},
           longTime:"20 min", long:{format:"fortime", ladder:"21-15-9", cap:20, sep:", ", moves:[mv("", "cal", "Bike"), mv("", "", "KB Swing", KB), mv("", "", "Box Step-Ups", BOX)],

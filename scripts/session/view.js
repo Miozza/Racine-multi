@@ -512,7 +512,10 @@ function renderGuidedWodMoves(moves, compact){
     // en resserrant les pastilles (fitGuidedWodMoves), pas en en retirant.
     moves.forEach(function(mv){
       html+="<div class='guided-wod-move "+escHtml(mv.color)+"'>"+
-            "<div class='guided-wod-reps'>"+escHtml(mv.reps)+"</div>"+
+            // Unité de durée sous le chiffre (V5.4.10) : « 6 » seul se lisait
+            // en calories. Une pastille sans unité reste des répétitions.
+            "<div class='guided-wod-reps'>"+escHtml(mv.reps)+
+              (mv.unit?"<span class='guided-wod-unit'>"+escHtml(mv.unit)+"</span>":"")+"</div>"+
             "<div class='guided-wod-name'>"+escHtml(typeof displayMovementName==='function'?displayMovementName(mv.name):mv.name)+
               // Charge du programme à côté du nom, minute de l'EMOM dessous
               // (V5.2.21) : tout reste DANS la cellule du nom, la grille

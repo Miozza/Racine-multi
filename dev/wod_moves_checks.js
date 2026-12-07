@@ -102,6 +102,16 @@ const series = parse("Activation : 2 séries progressives de front squat");
 assert(series && series.length === 1 && /séries/.test(series[0].name),
   '« 2 séries progressives » n\'est pas lu comme une durée en secondes');
 
+// Cas réel (séance du 2026-12-07, programs/moteur_jambes.js S6) : « 6 min Bike »
+// affichait « 6 » seul, lu comme 6 calories, et les segments répétés fusionnaient.
+const aero = parse("Moteur aérobie, 30 min sans arrêt : 6 min Bike, 6 min Row, 6 min Box Step-Ups 20 po, 6 min Bike, 6 min Row.");
+assert(aero && names(aero).join(',') === 'Bike,Row,Box Step-Ups,Bike,Row', 'Suite chronométrée : les cinq segments, dans l\'ordre (obtenu ' + JSON.stringify(names(aero)) + ')');
+assert(aero && aero.every(m => m.unit === 'min' && m.reps === '6'), 'Suite chronométrée : chaque pastille porte « min »');
+assert(plank && plank[1].unit === 'sec' && !emom[0].unit && !amrapUnitless(), 'Unité : sec gardée, aucune unité sur des reps');
+function amrapUnitless(){ const a = parse("AMRAP 12 : 10 wall balls + 8 burpees"); return a && a.some(m => m.unit); }
+const cal = parse("Pour le temps : 50 cal Bike.");
+assert(cal && cal[0].name === 'Cal Bike' && !cal[0].unit, 'Calories : « Cal Bike », sans unité de durée');
+
 // ── 3. Non-régression : les formats déjà bons restent identiques ────────────
 const amrap = parse("AMRAP 12 : 10 wall balls + 8 burpees + 12 kettlebell swings");
 assert(amrap && amrap.length === 3, 'AMRAP « + » : trois pastilles (obtenu ' + (amrap ? amrap.length : 0) + ')');

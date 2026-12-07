@@ -1,3 +1,14 @@
+## V5.4.10 — Pastille de metcon : « 6 MIN », plus « 6 » seul ; chrono par appareil ; Step-Ups de 2 min le lundi S7
+
+**Pourquoi** : séance du 2026-12-07, Moteur + jambes S6, « Moteur aérobie » écrit `6 min Bike, 6 min Row, 6 min Box Step-Ups, 6 min Bike, 6 min Row`. La pastille affichait « 6 BIKE » : l'unité était jetée à l'analyse, et un « 6 » seul se lit en calories. L'athlète a fait des calories au lieu de minutes.
+
+- **Analyse** (`app.js`, `parseWodLeadingReps` / `parseWodStructure`) : l'unité de durée (`min`, `sec`, `h`) reste sur le mouvement (`unit`). Une suite chronométrée garde ses segments répétés dans l'ordre : la pastille montre les cinq, plus trois.
+- **Pastille** (`scripts/session/view.js`, `styles.css`) : l'unité s'écrit sous le chiffre, en Orbitron, ≥ 20 px. Une pastille sans unité reste des répétitions ; les calories restent « Cal Bike ».
+- **Garde-fous** (`dev/wod_moves_checks.js`) : le cas réel de la séance, l'unité `sec`, aucune unité sur des reps ni des calories.
+- **Programme** (`programs/moteur_jambes.js`, lundi S7) : les Box Step-Ups séparent les machines en segments de 2 min — 7 min Bike, 2 min Step-Ups, 7 min Row, 2 min Step-Ups, 8 min Bike (26 min, inchangé). En S6, 6 min d'affilée juste après le Back Squat faisaient lâcher les jambes avant le souffle. Garde-fou dans `dev/moteur_jambes_checks.js`. S6 (déjà faite) ne change pas.
+- **Chrono** (`scripts/session/interval_timer.js`, `CoachIntervalTimer.parseSegments`, branché dans `wodTimerConfig`) : un aérobie en segments (« 7 min Bike, 2 min Box Step-Ups, … ») a son chrono par appareil. Le grand nombre est le temps restant sur l'appareil en cours ; la bande dit « BIKE 1/5 », puis 10 s avant le changement passe au jaune avec l'appareil suivant (« → BOX STEP-UPS ») ; bip et vibration à chaque changement. Même moteur de phases que les intervalles travail/repos, et même prudence : une phrase qui n'est pas entièrement faite de « N min Nom » garde le chrono générique. Les 11 aérobies en segments des programmes en profitent. Garde-fous dans `dev/interval_timer_checks.js`.
+- **Données** : rien. Aucune clé, aucun schéma.
+
 ## V5.4.9 — Pont Moteur + jambes : deux semaines de plus (S6-S7), metcons variés
 
 **Pourquoi** : le bloc S1-S5 est fait, mais le test overhead de S5 n'a pas passé la règle du lendemain : un Strict DB Press 70 lb × 6 passe en force, puis la douleur (cou, trapèze, épaule droite) revient à son niveau de départ (2026-12-04). Le Peak attend donc deux semaines et commence le lundi 21 décembre. Demande de l'athlète : même structure par séance, metcons plus variés, et un jeudi et un vendredi qui ne se ressemblent plus (en S4, l'EMOM et le chipper partageaient Burpees, Bike, Box et Air Squats).
