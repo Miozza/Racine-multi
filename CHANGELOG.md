@@ -1,11 +1,12 @@
-## V5.4.10 — Pastille de metcon : « 6 MIN », plus « 6 » seul
+## V5.4.10 — Pastille de metcon : « 6 MIN », plus « 6 » seul ; Step-Ups de 2 min le lundi S7
 
 **Pourquoi** : séance du 2026-12-07, Moteur + jambes S6, « Moteur aérobie » écrit `6 min Bike, 6 min Row, 6 min Box Step-Ups, 6 min Bike, 6 min Row`. La pastille affichait « 6 BIKE » : l'unité était jetée à l'analyse, et un « 6 » seul se lit en calories. L'athlète a fait des calories au lieu de minutes.
 
 - **Analyse** (`app.js`, `parseWodLeadingReps` / `parseWodStructure`) : l'unité de durée (`min`, `sec`, `h`) reste sur le mouvement (`unit`). Une suite chronométrée garde ses segments répétés dans l'ordre : la pastille montre les cinq, plus trois.
 - **Pastille** (`scripts/session/view.js`, `styles.css`) : l'unité s'écrit sous le chiffre, en Orbitron, ≥ 20 px. Une pastille sans unité reste des répétitions ; les calories restent « Cal Bike ».
 - **Garde-fous** (`dev/wod_moves_checks.js`) : le cas réel de la séance, l'unité `sec`, aucune unité sur des reps ni des calories.
-- **Données** : rien. Aucune clé, aucun schéma ; le texte du programme ne change pas.
+- **Programme** (`programs/moteur_jambes.js`, lundi S7) : les Box Step-Ups séparent les machines en segments de 2 min — 7 min Bike, 2 min Step-Ups, 7 min Row, 2 min Step-Ups, 8 min Bike (26 min, inchangé). En S6, 6 min d'affilée juste après le Back Squat faisaient lâcher les jambes avant le souffle. Garde-fou dans `dev/moteur_jambes_checks.js`. S6 (déjà faite) ne change pas.
+- **Données** : rien. Aucune clé, aucun schéma.
 
 ## V5.4.9 — Pont Moteur + jambes : deux semaines de plus (S6-S7), metcons variés
 
