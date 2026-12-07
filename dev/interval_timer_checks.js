@@ -184,5 +184,34 @@ assert(/phase-work|phase-rest/.test(read('styles.css')),
     'priorités : les mouvements d\'abord (jusqu\'à « tight »), la consigne ensuite (au plus « dense »).');
 }
 
+// ── Aérobie en segments (V5.4.10) : le chrono dit quand changer d'appareil ──
+// Cas réel : Moteur + jambes, lundi S7 (athlète, 2026-12-07).
+{
+  const c = I.parseSegments("Moteur aérobie, 26 min sans arrêt : 7 min Bike, 2 min Box Step-Ups 20 po, 7 min Row, 2 min Box Step-Ups 20 po, 8 min Bike. Compare ton souffle.");
+  assert(c && c.segments.map(x => x.name).join(',') === 'Bike,Box Step-Ups,Row,Box Step-Ups,Bike' && c.totalSec === 26 * 60, 'Segments : cinq appareils dans l\'ordre, 26 min, charge hors du nom');
+  assert(I.isTransition(c, 420) && I.isTransition(c, 540) && !I.isTransition(c, 0) && !I.isTransition(c, 419) && !I.isTransition(c, 1560), 'Segments : un signal à chaque changement d\'appareil, ni au départ ni à la fin');
+  assert(I.phaseAt(c, 0).remaining === 420 && I.phaseAt(c, 420).remaining === 120 && I.phaseAt(c, 1560).phase === 'done', 'Segments : le grand nombre est le temps restant sur l\'appareil en cours');
+  assert(I.alertState(c, 410).label === '→ BOX STEP-UPS' && I.alertState(c, 0).label === 'BIKE 1/5', 'Segments : 10 s avant, la bande annonce l\'appareil suivant');
+  const twice = I.parseSegments("Moteur aérobie, 20 min sans arrêt : 5 min Bike puis 5 min Row, 2 fois. Rythme conversation.");
+  assert(twice && twice.segments.length === 4 && twice.totalSec === 1200, 'Segments : « 2 fois » répète la suite');
+  assert(I.parseSegments("AMRAP 12 : 10 min Bike, 2 min Row") === null && I.parseSegments("Bike 3 min + rotations du cou") === null && I.parseSegments("Pour le temps : 50 cal Bike.") === null && I.parseSegments("Zone 2 : 20 min Bike") === null, 'Segments : AMRAP, échauffement, For Time et segment unique restent au chrono générique');
+  // Tous les aérobies en segments des programmes : la somme tombe juste.
+  const w = { COACH_BERTIN_PROGRAMS:{} }; w.window = w; const pc = vm.createContext(w);
+  ['programs/wod_format.js','programs/moteur_jambes.js','programs/pont_peak.js'].forEach(f => vm.runInContext(read(f), pc, {filename:f}));
+  let seen = 0; const bad = [];
+  Object.values(w.COACH_BERTIN_PROGRAMS).forEach(P => {
+    if(!P || typeof P.getBlocks !== 'function') return;
+    ['lundi','mardi','mercredi','jeudi','vendredi','samedi'].forEach(d => { for(let wk = 1; wk <= 8; wk++){
+      let blocks; try{ blocks = P.getBlocks(d, wk) || []; }catch(e){ continue; }
+      blocks.filter(b => b.wod && b.wod.format === 'steady' && (b.wod.moves || []).length > 1 && b.wod.moves.every(m => m.unit === 'min')).forEach(b => {
+        seen++; const c2 = I.parseSegments(b.text);
+        if(!c2 || c2.totalSec !== Number(b.wod.minutes) * 60) bad.push(d + ' S' + wk + ' : ' + String(b.text).slice(0, 80));
+      });
+    }});
+  });
+  assert(seen > 0 && !bad.length, 'Segments : les ' + seen + ' aérobies en segments des programmes ont leur chrono par appareil' + (bad.length ? ' — ' + bad.join(' | ') : ''));
+  assert(/CoachIntervalTimer\.parseSegments\(txt\)/.test(read('app.js')), 'wodTimerConfig() branche les segments sur le chrono guidé');
+}
+
 console.log(failures ? ('\n' + failures + ' échec(s).') : '\nTous les contrôles passent.');
 process.exit(failures ? 1 : 0);

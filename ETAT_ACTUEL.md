@@ -8,6 +8,8 @@ Version actuelle : V5.4.10
 
 « 6 min Bike » s'affichait « 6 BIKE » et se lisait en calories. La pastille écrit maintenant « 6 / MIN » sous le chiffre, et une suite chronométrée montre tous ses segments dans l'ordre (5 pour le Moteur aérobie de S6, plus 3).
 
+Le chrono d'un aérobie en segments compte chaque appareil, annonce le suivant 10 s avant et sonne au changement.
+
 Lundi S7 : les Box Step-Ups séparent les machines en segments de 2 min (6 min d'affilée après le squat, c'était trop).
 
 ### Pont Moteur + jambes — prolongé de S6-S7, le Peak commence le 21 décembre

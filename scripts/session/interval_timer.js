@@ -105,11 +105,76 @@
     };
   }
 
+  // ── Aérobie en segments (V5.4.10) ─────────────────────────────────────────
+  // « Moteur aérobie, 26 min sans arrêt : 7 min Bike, 2 min Box Step-Ups 20 po,
+  // 7 min Row, … » : un seul effort continu, mais l'athlète change d'appareil.
+  // Sans ça le chrono décomptait 26 min d'un bloc et ne disait jamais quand
+  // passer à l'appareil suivant (athlète, 2026-12-07). Chaque segment est une
+  // phase « travail » ; pas de repos. « …, 2 fois. » répète la suite.
+  // Même prudence que parse() : une seule phrase dont TOUS les morceaux sont
+  // « N min Nom », sinon null et le chrono générique reste.
+  var SEG_RX = /^(\d{1,2})\s*(?:min|mins|minutes?)\s+(.+)$/i;
+  function segmentName(n){
+    return String(n || '')
+      .replace(/\b\d+(?:\s*\/\s*\d+)?\s*(?:po|pouces|lb|lbs|kg)(?![A-Za-zÀ-ÿ])/ig, '')
+      .replace(/\bpoids du corps\b/ig, '')
+      .replace(/\s+/g, ' ').trim();
+  }
+  function parseSegments(text){
+    var src = String(text == null ? '' : text);
+    if(!src || src.indexOf(':') < 0) return null;
+    if(/\bAMRAP\b|\bEMOM\b|\bfor\s*time\b|\bpour\s+le\s+temps\b/i.test(src)) return null;
+    var body = src.slice(src.indexOf(':') + 1).trim().split(/\.(?:\s|$)/)[0];
+    var times = 1, rep = body.match(/,\s*(\d)\s*fois\s*$/i);
+    if(rep){ times = num(rep[1]); body = body.slice(0, rep.index); }
+    var parts = body.split(/\s*,\s*|\s+puis\s+/i).filter(Boolean);
+    if(parts.length < 2) return null;
+    var one = [];
+    for(var i = 0; i < parts.length; i++){
+      var m = SEG_RX.exec(parts[i].trim());
+      if(!m) return null;
+      var sec = num(m[1]) * 60, name = segmentName(m[2]);
+      if(sec < 60 || sec > MAX_PHASE_SEC || !name) return null;
+      one.push({sec:sec, name:name});
+    }
+    var segs = [];
+    for(var t = 0; t < Math.max(1, times); t++) segs = segs.concat(one);
+    if(segs.length > MAX_ROUNDS) return null;
+    var total = segs.reduce(function(a, x){ return a + x.sec; }, 0);
+    return {
+      segments: segs,
+      rounds: segs.length,
+      totalSec: total,
+      label: segs.length + ' segments, ' + Math.round(total / 60) + ' min',
+      source: src
+    };
+  }
+  function segmentAt(cfg, e){
+    var start = 0, segs = cfg.segments;
+    for(var i = 0; i < segs.length; i++){
+      if(e < start + segs[i].sec) return {idx:i, start:start};
+      start += segs[i].sec;
+    }
+    return null;
+  }
+
   // ── Position dans le format ───────────────────────────────────────────────
   // `elapsed` = secondes écoulées depuis le départ réel (décompte de départ
   // exclu). Retourne toujours un objet : un chrono n'a pas d'état « inconnu ».
   function phaseAt(cfg, elapsed){
     if(!cfg) return null;
+    if(cfg.segments){
+      var se = Math.max(0, Math.floor(num(elapsed)));
+      var at = se >= num(cfg.totalSec) ? null : segmentAt(cfg, se);
+      if(!at) return {phase:'done', round:cfg.segments.length, remaining:0, elapsedInPhase:0, phaseSec:0, label:'FINI', isWork:false};
+      var cur = cfg.segments[at.idx], nxt = cfg.segments[at.idx + 1];
+      return {
+        phase:'work', isWork:true, round:at.idx + 1, rounds:cfg.segments.length,
+        phaseSec:cur.sec, elapsedInPhase:se - at.start, remaining:cur.sec - (se - at.start),
+        name:cur.name, next:nxt ? nxt.name : '',
+        label:cur.name.toUpperCase() + ' ' + (at.idx + 1) + '/' + cfg.segments.length
+      };
+    }
     var cycle = num(cfg.workSec) + num(cfg.restSec);
     if(!(cycle > 0)) return null;
     var e = Math.max(0, Math.floor(num(elapsed)));
@@ -145,6 +210,7 @@
     var e = Math.floor(num(elapsed));
     if(e <= 0) return false;
     if(e >= num(cfg.totalSec)) return false;  // la fin a son propre signal
+    if(cfg.segments){ var at = segmentAt(cfg, e); return !!at && at.start === e; }
     var cycle = num(cfg.workSec) + num(cfg.restSec);
     if(!(cycle > 0)) return false;
     var inCycle = e % cycle;
@@ -158,12 +224,15 @@
     if(!p || p.phase === 'done') return null;
     var left = p.remaining;
     if(left <= 3) return {cls:'phase-red', label:String(left)};
+    // Segments : 10 s avant le changement, la bande annonce l'appareil suivant.
+    if(p.next && left <= 10) return {cls:'phase-yellow', label:'→ ' + p.next.toUpperCase()};
     if(left <= (p.phaseSec >= 30 ? 10 : 5)) return {cls:'phase-yellow', label:p.label};
     return {cls: p.isWork ? 'phase-work' : 'phase-rest', label:p.label};
   }
 
   var api = {
     parse: parse,
+    parseSegments: parseSegments,
     phaseAt: phaseAt,
     isTransition: isTransition,
     alertState: alertState,

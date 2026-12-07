@@ -678,7 +678,14 @@ function wodTimerConfig(block){
   // Sur « 4 × 3 min / 1 min » le créneau écrit vaut 15 ou 16 min selon qu'on
   // compte le dernier repos — le format, lui, dure exactement 15 min.
   var intervals=(window.CoachIntervalTimer)?CoachIntervalTimer.parse(txt):null;
-  if(intervals){
+  // Aérobie en segments (« 7 min Bike, 2 min Box Step-Ups, … ») : même
+  // moteur de phases, chaque appareil est une phase (V5.4.10).
+  if(!intervals && window.CoachIntervalTimer && CoachIntervalTimer.parseSegments) intervals=CoachIntervalTimer.parseSegments(txt);
+  if(intervals && intervals.segments){
+    seconds=intervals.totalSec;
+    label="Aérobie";  // la durée est déjà sur la ligne du bloc ; la bande prend la place
+  }
+  else if(intervals){
     seconds=intervals.totalSec;
     label="Intervalles "+intervals.label;
   }
