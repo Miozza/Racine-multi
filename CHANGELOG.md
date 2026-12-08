@@ -1,3 +1,12 @@
+## V5.4.11 — Pastille de metcon : « 6 MIN » sur une ligne, chiffre et nom agrandis
+
+**Pourquoi** : en V5.4.10, l'unité s'écrivait sous le chiffre. Elle grandissait la pastille, la carte passait en « dense » et le chiffre rapetissait au point de ne plus se lire de loin (athlète, 2026-12-07, Moteur aérobie S6).
+
+- **Pastille** (`scripts/session/view.js`, `styles.css`) : « 6 MIN » sur une ligne, l'unité à côté du chiffre (Orbitron, ≥ 20 px), chiffres alignés à droite dans leur colonne.
+- **Suite chronométrée** (pastilles avec unité) : chiffre et nom prennent la place libre de la ligne — chiffre 44 à 80 px, nom jusqu'à 50 px, nom court (Bike, Row) jusqu'à 68 px. « BOX STEP-UPS » tient sur une ligne. Vérifié en 430 × 932 et 430 × 860, S6 et S7.
+- **Inchangé** : une pastille sans unité (répétitions, calories) garde sa taille et sa mise en page.
+- **Données** : rien.
+
 ## V5.4.10 — Pastille de metcon : « 6 MIN », plus « 6 » seul ; chrono par appareil ; Step-Ups de 2 min le lundi S7
 
 **Pourquoi** : séance du 2026-12-07, Moteur + jambes S6, « Moteur aérobie » écrit `6 min Bike, 6 min Row, 6 min Box Step-Ups, 6 min Bike, 6 min Row`. La pastille affichait « 6 BIKE » : l'unité était jetée à l'analyse, et un « 6 » seul se lit en calories. L'athlète a fait des calories au lieu de minutes.

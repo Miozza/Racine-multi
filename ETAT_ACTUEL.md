@@ -1,8 +1,12 @@
-# ETAT ACTUEL — V5.4.10
+# ETAT ACTUEL — V5.4.11
 
-Version actuelle : V5.4.10
+Version actuelle : V5.4.11
 
 ## État courant
+
+### Pastille de metcon — « 6 MIN » sur une ligne
+
+L'unité de durée est à côté du chiffre, plus dessous : le chiffre et le nom du mouvement restent assez gros pour se lire de loin.
 
 ### Pastille de metcon — l'unité de durée s'affiche
 

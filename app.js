@@ -1,5 +1,5 @@
-// Racine V5.4.10 — Pastille de metcon : unité de durée affichée
-var APP_VERSION = "V5.4.10";
+// Racine V5.4.11 — Pastille de metcon : « 6 MIN » sur une ligne
+var APP_VERSION = "V5.4.11";
 
 // Architecture stable
 // programs/*.js = plan prévu

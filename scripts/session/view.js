@@ -505,17 +505,22 @@ function guidedWodNote(b){
 function renderGuidedWodMoves(moves, compact){
   var html="";
   if(moves&&moves.length){
-    html+="<div class='guided-wod-moves"+(compact?" compact":"")+"'>";
+    var hasUnit=moves.some(function(mv){ return !!mv.unit; });
+    var wide=hasUnit && moves.some(function(mv){ return mv.unit && String(mv.reps).length>1; });
+    html+="<div class='guided-wod-moves"+(compact?" compact":"")+(hasUnit?" has-unit":"")+(wide?" wide-reps":"")+"'>";
     // TOUS les mouvements, jamais les quatre premiers seulement : en plein
     // effort l'athlète ne retient rien, il relit la liste à chaque tour. Un
     // mouvement absent de l'écran est un mouvement oublié. La place se gagne
     // en resserrant les pastilles (fitGuidedWodMoves), pas en en retirant.
     moves.forEach(function(mv){
-      html+="<div class='guided-wod-move "+escHtml(mv.color)+"'>"+
-            // Unité de durée sous le chiffre (V5.4.10) : « 6 » seul se lisait
+      // Nom court d'une suite chronométrée (Bike, Row) : plus gros, la ligne est libre.
+      var shortName=hasUnit && String(mv.name||"").length<=8;
+      html+="<div class='guided-wod-move "+escHtml(mv.color)+(shortName?" short-name":"")+"'>"+
+            // Unité de durée à côté du chiffre (V5.4.10) : « 6 » seul se lisait
             // en calories. Une pastille sans unité reste des répétitions.
-            "<div class='guided-wod-reps'>"+escHtml(mv.reps)+
-              (mv.unit?"<span class='guided-wod-unit'>"+escHtml(mv.unit)+"</span>":"")+"</div>"+
+            "<div class='guided-wod-reps'>"+(mv.unit
+              ? "<span class='guided-wod-num'>"+escHtml(mv.reps)+"</span><span class='guided-wod-unit'>"+escHtml(mv.unit)+"</span>"
+              : escHtml(mv.reps))+"</div>"+
             "<div class='guided-wod-name'>"+escHtml(typeof displayMovementName==='function'?displayMovementName(mv.name):mv.name)+
               // Charge du programme à côté du nom, minute de l'EMOM dessous
               // (V5.2.21) : tout reste DANS la cellule du nom, la grille
