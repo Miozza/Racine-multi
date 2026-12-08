@@ -1,12 +1,16 @@
-# ETAT ACTUEL — V5.4.10
+# ETAT ACTUEL — V5.4.11
 
-Version actuelle : V5.4.10
+Version actuelle : V5.4.11
 
 ## État courant
 
+### Pastille de metcon — « 6 MIN » sur une ligne
+
+L'unité de durée est à côté du chiffre, plus dessous : le chiffre et le nom du mouvement restent assez gros pour se lire de loin.
+
 ### Pastille de metcon — l'unité de durée s'affiche
 
-« 6 min Bike » s'affichait « 6 BIKE » et se lisait en calories. La pastille écrit maintenant « 6 MIN » sur une ligne, chiffre et nom agrandis, et une suite chronométrée montre tous ses segments dans l'ordre (5 pour le Moteur aérobie de S6, plus 3).
+« 6 min Bike » s'affichait « 6 BIKE » et se lisait en calories. La pastille écrit maintenant « 6 / MIN » sous le chiffre, et une suite chronométrée montre tous ses segments dans l'ordre (5 pour le Moteur aérobie de S6, plus 3).
 
 Le chrono d'un aérobie en segments compte chaque appareil, annonce le suivant 10 s avant et sonne au changement.
 
