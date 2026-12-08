@@ -332,12 +332,6 @@ persiste persiste toujours localement.
     (Playwright) servi depuis ce dépôt, puis appeler `coachSuggestForExercise` ;
   - `racine/demandes/` : les demandes déposées pour Claude Code.
 
-  - `racine/sante/` : données Santé de l'athlète (décision du 2026-12-08) — FC,
-    FC au repos, VFC, sommeil, et tout ce qui sert l'entraînement. Déposées par un
-    **raccourci iPhone**, pas par Racine, avec sa propre clé limitée à ce dépôt.
-    Racine ne les lit pas et n'en dépend pas (sens unique, § 3.4) : elles servent à
-    l'agent quand l'athlète pose une question. Ne lire que la période dont on parle.
-
   Lecture seule : ne jamais y pousser. Ne jamais copier ces données dans ce dépôt
   (il est public), ni dans un fichier `data/`, ni dans un test : un cas tiré de
   l'historique s'écrit avec ses seuls chiffres utiles.
