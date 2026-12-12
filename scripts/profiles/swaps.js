@@ -145,6 +145,30 @@
   // ── Application runtime (profil actif) ─────────────────────────────────────
   function escapeRegExp(s){ return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
 
+  // Noms de mouvements connus (catalogues statiques + exercices du bloc) qui
+  // prolongent un nom remplacé sans être eux-mêmes remplacés. Pas de
+  // programMovementNames() ici : buildWorkout() appelle ce code à chaque rendu.
+  function longerKnownNames(swaps, block){
+    var pool = [];
+    function add(n){ n = String(n||"").trim(); if(n) pool.push(n); }
+    try{ Object.keys(window.COACH_BERTIN_MOVEMENT_VIDEOS || {}).forEach(add); }catch(e){}
+    try{ Object.keys(window.COACH_BERTIN_TUTORIALS || {}).forEach(add); }catch(e){}
+    try{
+      var mv = (typeof movements === "object" && movements) || {};
+      Object.keys(mv).forEach(function(k){ add(mv[k] && mv[k].name); });
+    }catch(e){}
+    try{ ((block && block.exercises) || []).forEach(function(e){ add(e && e.name); }); }catch(e){}
+    var swapped = {}, seen = {}, out = [];
+    swaps.forEach(function(s){ swapped[norm(s.from)] = true; });
+    pool.forEach(function(n){
+      var k = norm(n);
+      if(swapped[k] || seen[k]) return;
+      var extends_ = swaps.some(function(s){ var f = norm(s.from); return k.length > f.length && k.indexOf(f + " ") === 0; });
+      if(extends_){ seen[k] = true; out.push(n); }
+    });
+    return out;
+  }
+
   // Appliqué par buildWorkout() juste avant le return. Ne mute JAMAIS les
   // objets du programme : blocs et exercices touchés sont copiés (un programme
   // qui réutilise ses objets ne doit pas accumuler les remplacements).
@@ -176,7 +200,15 @@
         // de mouvement à l'intérieur d'un mot plus long.
         var src = String(nb.text);
         var out = "";
-        var re = new RegExp("\\b(" + swaps.map(function(s){ return escapeRegExp(s.from); }).join("|") + ")\\b", "gi");
+        // Alternatives triées du plus long au plus court : une regex « a|b »
+        // prend la première qui matche, donc avant V5.4.12 « Back Squat »
+        // capturait « Back Squat Pause » (ex. « 5x3 Goblet Squat Pause »).
+        // Les noms connus plus longs qui commencent par un nom remplacé
+        // (ex. « Burpees over the bar » quand seul « Burpees » est remplacé)
+        // sont ajoutés comme gardes : ils matchent en entier et restent tels quels.
+        var alts = swaps.map(function(s){ return s.from; }).concat(longerKnownNames(swaps, nb));
+        alts.sort(function(a,b){ return b.length - a.length; });
+        var re = new RegExp("\\b(" + alts.map(escapeRegExp).join("|") + ")\\b", "gi");
         var lastIndex = 0, m;
         while((m = re.exec(src))){
           var hit = byFrom[norm(m[0])];

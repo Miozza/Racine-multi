@@ -303,6 +303,22 @@
     return { ok:true };
   };
 
+  // Annexes d'un profil (`racineState::<id>::…`, ex. mémoire Brain). Avant
+  // V5.4.12, supprimer ou remplacer un profil les laissait orphelines dans
+  // localStorage. Suppression ciblée : uniquement le préfixe EXACT de ce
+  // profil (le « :: » final empêche de toucher un autre id qui commencerait
+  // pareil). Les clés sont listées d'abord, puis supprimées.
+  function removeProfileExtras(id){
+    if(!id) return;
+    var prefix = api.storageKeysFor(id).state + "::";
+    var doomed = [];
+    for(var i = 0; i < localStorage.length; i++){
+      var k = localStorage.key(i);
+      if(k && k.indexOf(prefix) === 0) doomed.push(k);
+    }
+    doomed.forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+  }
+
   api.remove = function(id){
     var reg = readRegistry();
     var idx = findIndex(reg, id);
@@ -316,6 +332,7 @@
       var keys = api.storageKeysFor(id);
       localStorage.removeItem(keys.state);
       localStorage.removeItem(keys.charges);
+      removeProfileExtras(id);
     }catch(e){}
     return true;
   };
@@ -443,6 +460,7 @@
           var oldKeys = api.storageKeysFor(opts.replaceId);
           localStorage.removeItem(oldKeys.state);
           localStorage.removeItem(oldKeys.charges);
+          removeProfileExtras(opts.replaceId);
         }catch(e){}
         reg.profiles[idx] = incoming;
         if(reg.activeProfileId === opts.replaceId) reg.activeProfileId = incoming.id;

@@ -643,21 +643,30 @@ function pcProgTrackerFor(label){
   }
   return null;
 }
+// « AAAA-MM-JJ » seul est lu comme minuit UTC par Date.parse/new Date : au
+// Québec (UTC-5), la séance du 12 s'affichait au 11 avant V5.4.12. Une date
+// sans heure est donc lue en heure locale ; le reste garde le parse natif.
+function pcProgParseDate(raw){
+  var str=String(raw).trim();
+  var m=str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(m)return new Date(Number(m[1]),Number(m[2])-1,Number(m[3]));
+  return new Date(raw);
+}
 function pcProgRowDate(row, fallbackIndex){
   var raw=row&&(row.date||row.actualDate||row.completedAt||row.time||row.timestamp);
-  var t=raw?Date.parse(raw):NaN;
+  var t=raw?pcProgParseDate(raw).getTime():NaN;
   return isNaN(t)?(fallbackIndex||0):t;
 }
 function pcProgIsRealDate(v){return Number(v)>946684800000;}
 function pcProgDateLabel(raw){
   if(!raw)return "—";
-  var d=new Date(raw);
+  var d=pcProgParseDate(raw);
   if(!isNaN(d.getTime()))return d.toLocaleDateString("fr-CA",{month:"short",day:"numeric"});
   return String(raw);
 }
 function pcProgFullDateLabel(raw){
   if(!raw)return "date n/d";
-  var d=new Date(raw);
+  var d=pcProgParseDate(raw);
   if(!isNaN(d.getTime()))return d.toLocaleDateString("fr-CA");
   return String(raw);
 }
@@ -693,7 +702,7 @@ function pcProgAddRow(map, tracker, rawLabel, row, source, order){
 function pcProgDateKey(row, fallbackIndex){
   var raw=row&&(row.date||row.actualDate||row.completedAt||row.time||row.timestamp);
   if(raw){
-    var t=Date.parse(raw);
+    var t=pcProgParseDate(raw).getTime();
     if(!isNaN(t)){
       var d=new Date(t);
       var m=String(d.getMonth()+1);if(m.length<2)m="0"+m;
@@ -1453,7 +1462,9 @@ function pcBind(){
     if(!window.RacineAIImport){ alert('Gestion Avis IA indisponible.'); return; }
     var kind=btn.getAttribute('data-ai-clear')||'';
     var ok=false;
-    if(kind==='cycle' && RacineAIImport.clearLatestCycleAdvice) ok=RacineAIImport.clearLatestCycleAdvice();
+    var recordId=btn.getAttribute('data-ai-record-id')||'';
+    if(kind!=='all' && recordId && RacineAIImport.removeById) ok=RacineAIImport.removeById(recordId);
+    else if(kind==='cycle' && RacineAIImport.clearLatestCycleAdvice) ok=RacineAIImport.clearLatestCycleAdvice();
     if(kind==='all' && RacineAIImport.clearAllAdvice) ok=RacineAIImport.clearAllAdvice();
     if(ok) renderPhoneWod(); else alert('Aucun avis IA à effacer.');
   };});

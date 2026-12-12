@@ -1,3 +1,19 @@
+## V5.4.12 — Correctifs de l'audit de bogues
+
+**Pourquoi** : audit du 2026-12-12 sur `main` (4ca520a). Huit bogues confirmés, reproduits hors de l'app, sont corrigés ici. Un neuvième touche une fonction gelée et attend l'accord écrit de l'athlète.
+
+- **Doublon de séance** (`scripts/session/save.js`, `sessionAlreadySaved`) : une deuxième sauvegarde le même jour, même jour de programme, même cycle était retirée du journal brut, mais ses effets (références, `rpeHistory`, `athleteState`, mémoire Brain, PR auto) étaient déjà appliqués, avec « ✅ ». Le doublon est maintenant refusé avant tout effet, avec un message. La semaine entre dans la clé ; une ancienne ligne sans semaine est comparée comme avant.
+- **Stockage plein silencieux** (`scripts/state/storage.js`, `app.js` `save()`, `save.js`) : l'alerte de quota ne s'affichait qu'une fois par chargement, puis l'app disait « ✅ Séance sauvegardée ». `writeState` et `save()` renvoient le résultat de l'écriture ; un échec affiche « Séance NON enregistrée » et invite à exporter le profil.
+- **« Effacer avis cycle actif »** (`scripts/ai/ai_import.js`, `scripts/ui_modals.js`, `scripts/view_pc.js`) : le bouton effaçait le dernier avis cycle importé, pas celui affiché. Il porte maintenant l'id de l'avis affiché (`data-ai-record-id`). Nouveau : `clearCycleAdviceForMovement`.
+- **Avis IA par profil** (`scripts/ai/ai_import.js`, `scripts/ai/ai_influence.js`, `scripts/ui_modals.js`) : les journaux d'avis et de suivi sont pour tout l'appareil ; un client voyait les avis de l'admin et leurs boutons « Effacer ». Les clés et leur format ne changent pas : chaque nouvel enregistrement porte `profileId`, la lecture filtre sur le profil actif, les anciens sans `profileId` restent à l'admin. « Effacer tous les avis IA » ne vide que le profil actif. Les boutons « Effacer » sont réservés à l'admin, et la boîte vide n'est plus affichée à un client.
+- **Remplacement Coach IA** (`scripts/coach_ai/patch.js`) : `RacineMovementSwaps.add` renvoie `{ok,error}` ; un refus était affiché « Remplacement actif ».
+- **Dates de la vue PC** (`scripts/view_pc.js`, `pcProgParseDate`) : « AAAA-MM-JJ » était lu en UTC et s'affichait un jour plus tôt au Québec. Une date sans heure est lue en heure locale.
+- **Remplacements dans un texte de bloc** (`scripts/profiles/swaps.js`) : alternatives triées du plus long au plus court, et les noms connus plus longs (catalogues, exercices du bloc) sont protégés. « 5x3 Back Squat Pause » ne devient plus « 5x3 Goblet Squat Pause ».
+- **Annexes orphelines** (`scripts/profiles/storage.js`) : supprimer ou remplacer un profil laissait `racineState::<id>::…` (mémoire Brain). Suppression ciblée sur le préfixe exact de ce profil.
+- **Non corrigé** : un jour « manqué » s'efface après un aller-retour entre semaines (`setActiveWeek` / `applyWeekTrackingForWeek`, fonctions gelées). Attend l'accord écrit.
+- **Garde-fous** : `dev/ai_advice_clear_smoke.js`, `dev/multi_profile_checks.js`, `dev/movement_swaps_checks.js`, `dev/wod_format_checks.js`, `dev/real_today_checks.js`.
+- **Données** : aucune clé renommée, aucun schéma changé ; export et import inchangés.
+
 ## V5.4.11 — Pastille de metcon : « 6 MIN » sur une ligne, chiffre et nom agrandis
 
 **Pourquoi** : en V5.4.10, l'unité s'écrivait sous le chiffre. Elle grandissait la pastille, la carte passait en « dense » et le chiffre rapetissait au point de ne plus se lire de loin (athlète, 2026-12-07, Moteur aérobie S6).

@@ -1,8 +1,20 @@
-# ETAT ACTUEL — V5.4.11
+# ETAT ACTUEL — V5.4.12
 
-Version actuelle : V5.4.11
+Version actuelle : V5.4.12
 
 ## État courant
+
+### Correctifs de l'audit de bogues (V5.4.12)
+
+- **Séance enregistrée deux fois le même jour** : la deuxième est refusée avant de toucher aux références, au RPE, à Brain ou aux PR. Message : « Séance déjà enregistrée aujourd'hui ». La semaine fait partie de la clé.
+- **Stockage plein** : si l'écriture locale échoue, l'app affiche « Séance NON enregistrée » au lieu de « ✅ Séance sauvegardée ».
+- **Avis IA par profil** : chaque nouvel avis porte le profil qui l'a importé. Un client ne voit plus les avis de l'admin ni ses boutons « Effacer ». Les anciens avis restent à l'admin.
+- **« Effacer avis cycle actif »** efface l'avis affiché, plus le dernier avis cycle importé.
+- **Coach IA** : un remplacement refusé n'est plus annoncé « actif ».
+- **Vue PC, progression** : une date de séance ne recule plus d'un jour au Québec.
+- **Remplacements dans un texte de bloc** : « Back Squat » ne capture plus « Back Squat Pause ».
+- **Suppression ou remplacement d'un profil** : sa mémoire Brain (`racineState::<id>::…`) part avec lui ; les autres profils ne sont pas touchés.
+- **Non corrigé, en attente d'accord** : un jour « manqué » s'efface après un aller-retour entre semaines (`setActiveWeek`, fonction gelée).
 
 ### Pastille de metcon — « 6 MIN » sur une ligne
 

@@ -152,6 +152,24 @@ c.state.week = 3; c.state.completedDays = [];
 c.state.history = []; c.state.weekTransitions = [];
 assert(c.CoachAIContext.build().indexOf("Aucune séance enregistrée aujourd'hui (2026-10-16).") !== -1, 'Sans séance du jour, le coach le sait aussi.');
 
+// 3b. V5.4.12 : doublon de séance détecté AVANT tout effet (refs, RPE, Brain).
+// La semaine fait partie de la clé : S3 · lundi le même jour que S2 · lundi
+// n'est pas un doublon. Les anciennes lignes sans semaine restent comparées.
+{
+  const pay = {date:'2026-10-16', semaine:3, jour:'lundi', cycle:'x'};
+  c.state.history = [{date:'2026-10-16', week:3, day:'lundi', cycle:'x', results:{}}];
+  assert(c.sessionAlreadySaved(pay) === true, 'Même date, semaine, jour et cycle : doublon détecté.');
+  c.state.history = [{date:'2026-10-16', week:2, day:'lundi', cycle:'x', results:{}}];
+  assert(c.sessionAlreadySaved(pay) === false, 'Autre semaine le même jour : pas un doublon.');
+  c.state.history = [{date:'2026-10-16', day:'lundi', cycle:'x', results:{}}];
+  assert(c.sessionAlreadySaved(pay) === true, 'Ancienne ligne sans semaine : comparée comme avant.');
+  c.state.history = [];
+  const saveSrc = read('scripts/session/save.js');
+  const btn = saveSrc.indexOf('sessionAlreadySaved()'), refs = saveSrc.indexOf('updateRefsFromResults(results)');
+  assert(btn !== -1 && refs !== -1 && btn < refs, 'Le refus du doublon passe avant la mise à jour des références.');
+  assert(/stored=save\(\)/.test(saveSrc) && /stored\s*\?\{ok:true/.test(saveSrc), 'Une écriture locale ratée n\'affiche plus « Séance sauvegardée ».');
+}
+
 // 4. « Passer à S3 » ouvre S3 au premier jour du programme (demande du
 // 2026-10-16), pas au jour où la semaine précédente s'est terminée.
 {

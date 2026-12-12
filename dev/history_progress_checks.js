@@ -76,7 +76,7 @@ function extractFn(src, name){
   }
   return end > 0 ? src.slice(start, end) + '\n' : '';
 }
-const trendFns = ['pcProgIsContextRow','pcProgCapacityRows','pcProgFinalizeItem','pcProgCondenseRowsByDate',
+const trendFns = ['pcProgParseDate','pcProgIsContextRow','pcProgCapacityRows','pcProgFinalizeItem','pcProgCondenseRowsByDate',
                   'pcProgDateKey','pcProgRowScore','pcProgContextNote','pcProgInsight','pcProgPointClass',
                   'pcProgSetText','pcProgFormatNumber','pcProgMetricValue','pcProgE1rmIsStretched'];
 let trendCode = '';

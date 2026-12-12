@@ -55,9 +55,9 @@
   }
 
   api.readState = function(){ return readJson([currentKeys().state]); };
-  api.writeState = function(state){ writeJson(currentKeys().state, state); };
+  api.writeState = function(state){ return writeJson(currentKeys().state, state); };
   api.readCustomCharges = function(){ return readJson([currentKeys().charges]); };
-  api.writeCustomCharges = function(charges){ writeJson(currentKeys().charges, charges); };
+  api.writeCustomCharges = function(charges){ return writeJson(currentKeys().charges, charges); };
 
   // Migration explicite uniquement (jamais automatique) : utilisée par l'écran
   // d'intégration si quelqu'un veut récupérer une ancienne installation
