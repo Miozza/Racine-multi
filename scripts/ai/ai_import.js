@@ -29,6 +29,27 @@
     try{ localStorage.setItem(ADVICE_LOG_KEY, JSON.stringify((Array.isArray(list)?list:[]).slice(-120))); }
     catch(e){}
   }
+  // Avis IA par profil (V5.4.12). Le journal reste UNE clé pour tout
+  // l'appareil (format inchangé), mais chaque nouvel avis porte le profileId
+  // du profil actif, et la lecture ne montre que ceux du profil actif. Les
+  // anciens avis sans profileId ont été importés par l'admin (seul profil qui
+  // a les boutons d'import) : ils restent visibles pour l'admin seulement.
+  // Sans CoachProfiles (tests node), tout reste visible comme avant.
+  function activeProfileId(){
+    try{ return (window.CoachProfiles&&typeof CoachProfiles.getActiveId==='function')?(CoachProfiles.getActiveId()||null):null; }
+    catch(e){ return null; }
+  }
+  function activeIsAdmin(){
+    try{ if(!window.CoachProfiles||typeof CoachProfiles.isActiveAdmin!=='function') return true; return !!CoachProfiles.isActiveAdmin(); }
+    catch(e){ return true; }
+  }
+  function visibleToActive(r){
+    var id=activeProfileId();
+    if(!id) return true;
+    if(r&&r.profileId) return r.profileId===id;
+    return activeIsAdmin();
+  }
+  function readVisibleLog(){ return readLog().filter(visibleToActive); }
   function promptMetaForId(pid){
     try{ if(window.RacineAIExport && typeof RacineAIExport.promptMetaForId==='function') return RacineAIExport.promptMetaForId(pid); }
     catch(e){}
@@ -175,7 +196,7 @@
   function latestCycleFindingForMovement(movement){
     var key=norm(movement);
     if(!key) return null;
-    var list=readLog();
+    var list=readVisibleLog();
     for(var i=list.length-1;i>=0;i--){
       var r=list[i]||{};
       var st=r.structured||{};
@@ -198,6 +219,7 @@
     record.created_at=record.created_at||nowIso();
     record.consultative_only=true;
     record.applied=false;
+    if(!record.profileId){ var pid=activeProfileId(); if(pid) record.profileId=pid; }
     list.push(record);
     writeLog(list);
     return record;
@@ -205,7 +227,7 @@
   function latestForMovement(movement){
     var key=norm(movement);
     if(!key) return null;
-    var list=readLog();
+    var list=readVisibleLog();
     for(var i=list.length-1;i>=0;i--){
       var r=list[i]||{};
       if(norm(r.movement)===key) return r;
@@ -215,14 +237,14 @@
   function latestForScope(scope){
     scope=str(scope||'');
     if(!scope) return null;
-    var list=readLog();
+    var list=readVisibleLog();
     for(var i=list.length-1;i>=0;i--){
       var r=list[i]||{};
       if(str(r.scope)===scope) return r;
     }
     return null;
   }
-  function listRecent(limit){ return readLog().slice(-(limit||20)).reverse(); }
+  function listRecent(limit){ return readVisibleLog().slice(-(limit||20)).reverse(); }
 
   function importAdvice(rawText, context){
     context=context||{};
@@ -257,7 +279,7 @@
     id=str(id);
     if(!id) return false;
     var list=readLog();
-    var next=list.filter(function(r){return str(r&&r.id)!==id;});
+    var next=list.filter(function(r){return str(r&&r.id)!==id || !visibleToActive(r);});
     if(next.length===list.length) return false;
     writeLog(next);
     return true;
@@ -270,11 +292,28 @@
     var rec=latestForScope('cycle');
     return rec?removeById(rec.id):false;
   }
+  // Efface l'avis cycle réellement affiché pour ce mouvement (même recherche
+  // que renderAdviceSummaryForMovement), pas simplement le dernier avis cycle.
+  function clearCycleAdviceForMovement(movement){
+    var hit=latestCycleFindingForMovement(movement);
+    return hit&&hit.record?removeById(hit.record.id):false;
+  }
+  // « Effacer tous les avis IA » ne vide que les avis du profil actif : avant
+  // V5.4.12, il vidait le journal de tout l'appareil (tous les profils).
   function clearAllAdvice(){
-    writeLog([]);
+    writeLog(readLog().filter(function(r){ return !visibleToActive(r); }));
     return true;
   }
 
+  // Effacer un avis IA est un outil de gestion : un profil client voit ses
+  // avis en lecture seule, sans bouton « Effacer » (V5.4.12).
+  function adminOnlyClearButtons(html){
+    if(activeIsAdmin()) return html;
+    return String(html).replace(/<button[^>]*ai-advice-clear-btn[^>]*>[^<]*<\/button>/g,'');
+  }
+  function hasAdviceForMovement(movement){
+    return !!(latestForMovement(movement)||latestCycleFindingForMovement(movement));
+  }
   function renderAdviceSummaryForMovement(movement){
     var rec=latestForMovement(movement);
     var cycle=latestCycleFindingForMovement(movement);
@@ -284,7 +323,7 @@
       if(!st){
         var rawExcerpt=str(rec.raw_text).slice(0,600);
         blocks.push('<div class="ai-advice-summary" data-ai-advice-kind="movement"><strong>Avis IA mouvement actif</strong><br><small>Texte brut seulement · aucune action structurée.</small><br>'+
-          (rec.via==='api'&&rawExcerpt?'<p>'+esc(rawExcerpt)+'</p>':'')+'<small>Importé : '+esc(dateLabel(rec.created_at))+'</small><button type="button" class="btn-secondary ai-advice-btn ai-advice-clear-btn" data-ai-clear="movement">Effacer avis mouvement actif</button></div>');
+          (rec.via==='api'&&rawExcerpt?'<p>'+esc(rawExcerpt)+'</p>':'')+'<small>Importé : '+esc(dateLabel(rec.created_at))+'</small><button type="button" class="btn-secondary ai-advice-btn ai-advice-clear-btn" data-ai-clear="movement" data-ai-record-id="'+esc(rec.id)+'">Effacer avis mouvement actif</button></div>');
       }else{
         blocks.push('<div class="ai-advice-summary" data-ai-advice-kind="movement">'+
           '<strong>Avis IA mouvement actif — '+esc(verdictLabel(st.verdict))+'</strong>'+
@@ -293,7 +332,7 @@
           '<small>'+(rec.via==='api'?'Reçu':'Importé')+' : '+esc(dateLabel(rec.created_at))+'</small><br>'+
           '<small>Action : '+esc(actionLabel(st.suggested_action))+' · Confiance IA : '+esc(confidenceLabel(st.confidence))+'</small><br>'+
           '<small>Aucune modification automatique.</small>'+
-          '<button type="button" class="btn-secondary ai-advice-btn ai-advice-clear-btn" data-ai-clear="movement">Effacer avis mouvement actif</button>'+
+          '<button type="button" class="btn-secondary ai-advice-btn ai-advice-clear-btn" data-ai-clear="movement" data-ai-record-id="'+esc(rec.id)+'">Effacer avis mouvement actif</button>'+
         '</div>');
       }
     }
@@ -309,18 +348,20 @@
           (stc.global_risk_level?' · Risque global : '+esc(stc.global_risk_level):'')+
         '</small><br>'+
         '<small>Aucune modification automatique.</small>'+
-        '<button type="button" class="btn-secondary ai-advice-btn ai-advice-clear-btn" data-ai-clear="cycle">Effacer avis cycle actif</button>'+
+        // Le bouton vise l'enregistrement AFFICHÉ (cycle.record), pas le dernier
+        // avis cycle importé : avant V5.4.12, il effaçait un autre avis.
+        '<button type="button" class="btn-secondary ai-advice-btn ai-advice-clear-btn" data-ai-clear="cycle" data-ai-record-id="'+esc(cycle.record&&cycle.record.id)+'">Effacer avis cycle actif</button>'+
       '</div>');
     }
     if(!blocks.length) return '<p class="ai-advice-note">Aucun avis importé pour ce mouvement.</p>';
-    return blocks.join('');
+    return adminOnlyClearButtons(blocks.join(''));
   }
   function renderAdviceSummaryForScope(scope){
     var rec=latestForScope(scope);
     if(!rec) return '<div class="ai-advice-summary pc-ai-cycle-summary"><strong>Aucun Avis IA '+esc(scope||'global')+' importé</strong><br><small>Copie le prompt, colle la réponse IA ici, puis Racine la garde en mémoire locale.</small></div>';
     var st=rec.structured;
     if(!st){
-      return '<div class="ai-advice-summary pc-ai-cycle-summary"><strong>Avis IA '+esc(scope)+' actif</strong><br><small>Texte brut seulement · aucune action structurée.</small><br><small>Importé : '+esc(dateLabel(rec.created_at))+'</small><button type="button" class="pcx-action secondary ai-advice-clear-btn" data-ai-clear="'+esc(scope)+'">Effacer avis '+esc(scope)+' actif</button></div>';
+      return adminOnlyClearButtons('<div class="ai-advice-summary pc-ai-cycle-summary"><strong>Avis IA '+esc(scope)+' actif</strong><br><small>Texte brut seulement · aucune action structurée.</small><br><small>Importé : '+esc(dateLabel(rec.created_at))+'</small><button type="button" class="pcx-action secondary ai-advice-clear-btn" data-ai-clear="'+esc(scope)+'" data-ai-record-id="'+esc(rec.id)+'">Effacer avis '+esc(scope)+' actif</button></div>');
     }
     var findings='';
     if(Array.isArray(st.cycle_findings)&&st.cycle_findings.length){
@@ -329,7 +370,7 @@
       }).join('')+'</ul>';
     }
     var risk=st.global_risk_level?'<small>Risque global : '+esc(st.global_risk_level)+'</small><br>':'';
-    return '<div class="ai-advice-summary pc-ai-cycle-summary">'+
+    return adminOnlyClearButtons('<div class="ai-advice-summary pc-ai-cycle-summary">'+
       '<strong>Avis IA '+esc(scope)+' actif — '+esc(verdictLabel(st.verdict))+'</strong>'+
       '<p>'+esc(st.summary||st.reason||'Avis consultatif importé.')+'</p>'+
       '<small>Importé : '+esc(dateLabel(rec.created_at))+'</small><br>'+
@@ -337,9 +378,9 @@
       '<small>Action globale : '+esc(actionLabel(st.suggested_action))+' · Confiance IA : '+esc(confidenceLabel(st.confidence))+'</small>'+
       findings+
       '<small>Aucune modification automatique.</small>'+
-      '<button type="button" class="pcx-action secondary ai-advice-clear-btn" data-ai-clear="'+esc(scope)+'">Effacer avis '+esc(scope)+' actif</button>'+
+      '<button type="button" class="pcx-action secondary ai-advice-clear-btn" data-ai-clear="'+esc(scope)+'" data-ai-record-id="'+esc(rec.id)+'">Effacer avis '+esc(scope)+' actif</button>'+
       '<button type="button" class="pcx-action secondary danger ai-advice-clear-btn" data-ai-clear="all">Effacer tous les avis IA</button>'+
-    '</div>';
+    '</div>');
   }
 
   function showImportModal(context, onSaved){
@@ -386,14 +427,18 @@
   api.ADVICE_LOG_KEY=ADVICE_LOG_KEY;
   api.importAdvice=importAdvice;
   api.readLog=readLog;
+  api.readVisibleLog=readVisibleLog;
+  api.isAdviceVisibleToActiveProfile=visibleToActive;
   api.listRecent=listRecent;
   api.latestForScope=latestForScope;
   api.latestForMovement=latestForMovement;
   api.latestCycleFindingForMovement=latestCycleFindingForMovement;
   api.clearLatestMovementAdvice=clearLatestMovementAdvice;
   api.clearLatestCycleAdvice=clearLatestCycleAdvice;
+  api.clearCycleAdviceForMovement=clearCycleAdviceForMovement;
   api.clearAllAdvice=clearAllAdvice;
   api.removeById=removeById;
+  api.hasAdviceForMovement=hasAdviceForMovement;
   api.renderAdviceSummaryForMovement=renderAdviceSummaryForMovement;
   api.renderAdviceSummaryForScope=renderAdviceSummaryForScope;
   api.showImportModal=showImportModal;

@@ -1,5 +1,5 @@
-// Racine V5.4.11 — Pastille de metcon : « 6 MIN » sur une ligne
-var APP_VERSION = "V5.4.11";
+// Racine V5.4.12 — Correctifs de l’audit : doublon de séance, stockage plein, Avis IA par profil
+var APP_VERSION = "V5.4.12";
 
 // Architecture stable
 // programs/*.js = plan prévu
@@ -389,7 +389,10 @@ function load(){
   }catch(e){coachLogError("load",e);}
   recomputeCompetitionDate();
 }
-function save(){try{CoachState.writeState(state);}catch(e){coachLogError("save",e);}}
+// Retourne false si l'écriture a échoué (quota plein, stockage bloqué) : un
+// appelant qui annonce « sauvegardé » doit pouvoir le savoir. L'alerte de
+// storage.js ne s'affiche qu'une fois par chargement ; ce retour, à chaque fois.
+function save(){try{return CoachState.writeState(state)!==false;}catch(e){coachLogError("save",e);return false;}}
 
 function loadCustomCharges(){
   try{

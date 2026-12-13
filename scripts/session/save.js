@@ -29,6 +29,23 @@ function buildSessionPayload(results){
   };
 }
 
+// Une séance du journal est identifiée par sa date réelle, sa semaine, son
+// jour de programme et son cycle. La semaine compte : rattraper S2 lundi le
+// même jour que S1 lundi est une autre séance. Une entrée ancienne sans
+// semaine reste comparée comme avant (date + jour + cycle).
+function sessionAlreadySaved(payload){
+  var date=payload?payload.date:realToday(new Date()).iso;
+  var week=Number(payload?payload.semaine:state.week);
+  var day=payload?payload.jour:state.day;
+  var cycle=payload?payload.cycle:(state.cycle&&state.cycle.goal?state.cycle.goal:null);
+  return (state.history||[]).some(function(h){
+    if(!h)return false;
+    var hw=Number(h.week!==undefined?h.week:h.semaine);
+    var weekMatches=!(hw>0)||hw===week;
+    return h.date===date&&(h.day||h.jour)===day&&h.cycle===cycle&&weekMatches;
+  });
+}
+
 function returnFromResultsToWod(){
   // Édition d'une séance passée : retour à l'Historique, et le cache de la
   // séance en cours est restauré tel quel — jamais vidé au passage.
@@ -61,6 +78,16 @@ function setupSessionSave(){
     var results=collectSessionResults();
     var hasData=Object.keys(results).length>0;
     if(!hasData){var s=$("saveStatus");if(s){s.textContent="Aucun résultat saisi.";s.className="session-note";}return;}
+    // Séance déjà enregistrée (même date réelle, semaine, jour et cycle) :
+    // on s'arrête AVANT tout effet. Avant V5.4.12, ce test venait après la
+    // mise à jour des références, de athlete_state, de la mémoire Brain et des
+    // PR : une seconde sauvegarde comptait deux fois dans l'état dérivé, mais
+    // n'entrait jamais dans le journal brut, sous un message « sauvegardée ».
+    if(sessionAlreadySaved()){
+      var dup=$("saveStatus");
+      if(dup){dup.textContent="Séance déjà enregistrée aujourd’hui : rien n’a été ajouté. Pour corriger une valeur : Historique → Modifier.";dup.className="session-note err";}
+      return;
+    }
     try{
     btn.disabled=true;btn.textContent="Envoi en cours...";
     results=CoachCharge.enrichSessionResults(results);
@@ -86,15 +113,13 @@ function setupSessionSave(){
     // 4. Vérifier alerte deload
     checkDeloadAlert();
     // 5. Ajouter à l'historique local
-    var alreadySaved=state.history.some(function(h){
-      return h.date===payload.date&&h.day===payload.jour&&h.cycle===payload.cycle;
-    });
-    if(!alreadySaved){
+    var stored=true;
+    if(!sessionAlreadySaved(payload)){
       var entry = {date:payload.date,time:payload.time,week:state.week,day:state.day,plannedDay:state.day,actualDate:payload.actualDate,actualDayName:payload.actualDayName,cycle:payload.cycle,focus:focus().label,results:results,version:APP_VERSION};
       // Rétention long terme (La Saison) : agrégat mensuel par mouvement.
       try{ if(window.CoachRetention)CoachRetention.recordSession(state, results, entry.date); }catch(e){ /* jamais bloquant */ }
       state.history.push(entry);
-      save();
+      stored=save();
       // Copie GitHub du profil admin (scripts/sync/github_backup.js) : différée,
       // jamais bloquante, inerte sans jeton ou sur un autre profil.
       try{ if(window.RacineGitHubBackup)RacineGitHubBackup.schedule(); }catch(e){ /* jamais bloquant */ }
@@ -153,7 +178,12 @@ function setupSessionSave(){
     }catch(e){ /* silencieux — jamais de crash */ }
     if(autoPrUpdates.length){ renderProfile(); renderReferences(); }
     // 6. Séance déjà sauvegardée localement (étape 5). Plus d'envoi réseau : tout reste sur l'appareil.
-    var result={ok:true,msg:"✅ Séance sauvegardée."};
+    // L'écriture locale peut échouer (quota plein, stockage bloqué) : ne jamais
+    // annoncer « sauvegardée » dans ce cas. La séance reste en mémoire tant que
+    // la page est ouverte : un export du profil la récupère.
+    var result=stored
+      ?{ok:true,msg:"✅ Séance sauvegardée."}
+      :{ok:false,msg:"⚠️ Séance NON enregistrée : stockage local plein ou bloqué. Ne ferme pas l’app : exporte ton profil (Réglages → Profil → Exporter mon profil)."};
     var stateMsg="";
     var s=$("saveStatus");
     if(s){s.textContent=result.msg+stateMsg;s.className="session-note"+(result.ok?" ok":" err");}

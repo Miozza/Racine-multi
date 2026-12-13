@@ -501,7 +501,10 @@ function renderLoadInfoModalBody(msg){
       var aiAdmin=!!(window.CoachProfiles&&CoachProfiles.isActiveAdmin&&CoachProfiles.isActiveAdmin());
       // Client (non-admin) : pas d'outils de gestion Avis IA. Un avis déjà importé
       // reste visible en lecture seule ; sinon on n'affiche pas la boîte vide.
-      if(!aiAdmin && !summary && !influence) return '';
+      // renderAdviceSummaryForMovement renvoie toujours du HTML (« Aucun avis
+      // importé ») : avant V5.4.12, ce test n'était donc jamais vrai.
+      var hasAdvice=!!(window.RacineAIImport&&typeof RacineAIImport.hasAdviceForMovement==='function'&&RacineAIImport.hasAdviceForMovement(movement));
+      if(!aiAdmin && !hasAdvice && !influence) return '';
       // V5.2.16 — avec une clé et du réseau, « Avis IA » envoie à l'API
       // (scripts/ai/ai_ask.js). Sinon, ou après une erreur, le même endroit
       // repasse au copier-coller + import, avec la raison au-dessus.
@@ -686,8 +689,13 @@ function showLoadInfoModal(msg){
         var h=window.__racineLastLoadInfoHint||{};
         var movement=h.name||h.label||h.movement||'';
         var ok=false;
-        if(kind==='movement' && RacineAIImport.clearLatestMovementAdvice) ok=RacineAIImport.clearLatestMovementAdvice(movement);
-        if(kind==='cycle' && RacineAIImport.clearLatestCycleAdvice) ok=RacineAIImport.clearLatestCycleAdvice();
+        // Effacer l'avis affiché sur CE bouton (id de l'enregistrement). Avant
+        // V5.4.12, « cycle » effaçait le dernier avis cycle importé, qui
+        // pouvait être un autre que celui affiché.
+        var recordId=clearBtn.getAttribute('data-ai-record-id')||'';
+        if(kind!=='all' && recordId && RacineAIImport.removeById) ok=RacineAIImport.removeById(recordId);
+        else if(kind==='movement' && RacineAIImport.clearLatestMovementAdvice) ok=RacineAIImport.clearLatestMovementAdvice(movement);
+        else if(kind==='cycle' && RacineAIImport.clearCycleAdviceForMovement) ok=RacineAIImport.clearCycleAdviceForMovement(movement);
         if(kind==='all' && RacineAIImport.clearAllAdvice) ok=RacineAIImport.clearAllAdvice();
         refreshLoadInfoModalBody();
         if(!ok){

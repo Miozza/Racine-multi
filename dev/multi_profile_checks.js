@@ -95,6 +95,38 @@ try{
   errors.push('Migration programme privé actif impossible : ' + (e && e.stack ? e.stack : e));
 }
 
+// V5.4.12 : supprimer ou remplacer un profil retire aussi ses annexes
+// (`racineState::<id>::…`, ex. mémoire Brain), et SEULEMENT les siennes.
+try{
+  const mem = {};
+  const localStorage = {
+    getItem: key => Object.prototype.hasOwnProperty.call(mem, key) ? mem[key] : null,
+    setItem: (key, value) => { mem[key] = String(value); },
+    removeItem: key => { delete mem[key]; },
+    key: i => Object.keys(mem)[i] || null,
+    get length(){ return Object.keys(mem).length; }
+  };
+  mem.racineProfileRegistry = JSON.stringify({version:1, activeProfileId:'p_a', profiles:[
+    {id:'p_a',name:'A',onboarded:true},{id:'p_ab',name:'AB',onboarded:true},{id:'p_c',name:'C',onboarded:true}]});
+  ['p_a','p_ab','p_c'].forEach(id => {
+    mem['racineState::'+id] = JSON.stringify({history:[]});
+    mem['racineState::'+id+'::brain-memory-v1'] = '{"x":1}';
+    mem['racineState::'+id+'::other-v2'] = '{"y":2}';
+  });
+  const ctx = { window:{}, localStorage, console };
+  ctx.window.window = ctx.window;
+  vm.runInNewContext(read('scripts/profiles/storage.js'), ctx, {filename:'storage.js'});
+  const P = ctx.window.CoachProfiles;
+  P.remove('p_a');
+  assert(!Object.keys(mem).some(k => k.indexOf('racineState::p_a::') === 0), 'Suppression de profil : annexes du profil retirées.');
+  assert(mem['racineState::p_ab::brain-memory-v1'] && mem['racineState::p_ab::other-v2'], 'Suppression de profil : annexes d’un id voisin (p_ab) intactes.');
+  P.importProfileBlob({profile:{name:'C2'}, state:{history:[]}}, {replaceId:'p_c', setActive:false});
+  assert(!Object.keys(mem).some(k => k.indexOf('racineState::p_c::') === 0), 'Remplacement par import : annexes de l’ancien profil retirées.');
+  assert(mem['racineState::p_ab::brain-memory-v1'], 'Remplacement par import : annexes des autres profils intactes.');
+}catch(e){
+  errors.push('Annexes de profil supprimé impossibles à vérifier : ' + (e && e.stack ? e.stack : e));
+}
+
 // ── Bascule one-shot d'un programme archivé vers son remplaçant ─────────────
 // Une migration qui écrit dans le localStorage d'un athlète réel doit être
 // vérifiée : il n'existe aucune copie serveur (CLAUDE.md § 2.1). Trois choses

@@ -471,7 +471,9 @@
         // Passe par le mécanisme EXISTANT (scripts/profiles/swaps.js) : pas de
         // second chemin d'écriture pour la même chose.
         var done = RacineMovementSwaps.add(profileId, str(input.de), str(input.vers), str(input.raison));
-        if(!done) return {ok:false, error:"Écriture du remplacement impossible."};
+        // add() renvoie un objet { ok, error } : avant V5.4.12, un refus
+        // (même mouvement, écriture impossible) était affiché comme accepté.
+        if(!done || done.ok === false) return {ok:false, error:(done && done.error) || "Écriture du remplacement impossible."};
         logPatch(patch, "accepted");
         return {ok:true, message:"Remplacement actif : " + str(input.de) + " → " + str(input.vers) + "."};
       }

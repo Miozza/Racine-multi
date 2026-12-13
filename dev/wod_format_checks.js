@@ -194,6 +194,15 @@ assert(!ghost2.ok, 'proposer_ajustement sur un exercice absent : refusé');
 const real = Patch.apply({name:'proposer_ajustement', input:{semaine:2, jour:'jeudi', mouvement:'Pallof Press', format:'3×12', raison:'x'}});
 assert(real.ok, 'proposer_ajustement sur un vrai exercice : accepté comme avant');
 
+// V5.4.12 : un remplacement refusé par RacineMovementSwaps.add ({ok:false})
+// n'est plus annoncé « Remplacement actif ».
+ctx.RacineMovementSwaps = {add: () => ({ok:false, error:'Le remplaçant doit être différent du mouvement d\'origine.'})};
+const badSwap = Patch.apply({name:'proposer_remplacement', input:{de:'Back Squat', vers:'Back Squat', raison:'x'}});
+assert(!badSwap.ok && /différent/.test(badSwap.error), 'proposer_remplacement refusé par swaps.add : échec affiché, pas « Remplacement actif »');
+ctx.RacineMovementSwaps = {add: () => ({ok:true})};
+assert(Patch.apply({name:'proposer_remplacement', input:{de:'Back Squat', vers:'Goblet Squat', raison:'x'}}).ok, 'proposer_remplacement accepté : ok comme avant');
+delete ctx.RacineMovementSwaps;
+
 // Portée « séance »
 const s2Before = emomText(2), s3Before = emomText(3);
 const one = {name:'proposer_metcon', input:{semaine:2, jour:'jeudi', portee:'seance',

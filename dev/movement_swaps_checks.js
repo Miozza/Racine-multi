@@ -59,6 +59,14 @@ try{
   const w3 = api.applyToWorkout({day:{}, blocks:[block], progress:[]});
   assert(w3.blocks[0].exercises[0].name === 'Bench Press', 'Sans remplacement, la séance est inchangée.');
 
+  // V5.4.12 : un nom court ne capture plus un nom plus long dans le texte.
+  ctx.state = { movementSwaps: [{from:'Back Squat', to:'Goblet Squat'}, {from:'Back Squat Pause', to:'Box Squat'}] };
+  const wl = api.applyToWorkout({day:{}, blocks:[{text:'5x3 Back Squat Pause, 3x5 Back Squat'}], progress:[]});
+  assert(wl.blocks[0].text === '5x3 Box Squat, 3x5 Goblet Squat', 'Texte : le nom le plus long est remplacé en entier.');
+  ctx.state = { movementSwaps: [{from:'Burpees', to:'Air Squat'}] };
+  const wg = api.applyToWorkout({day:{}, blocks:[{text:'10 Burpees over the bar + 10 Burpees', exercises:[{name:'Burpees over the bar'}]}], progress:[]});
+  assert(wg.blocks[0].text === '10 Burpees over the bar + 10 Air Squat', 'Texte : un nom connu plus long reste intact.');
+
   // CRUD sur profil NON actif : écriture isolée dans sa clé localStorage.
   const store = {};
   ctx.localStorage = {

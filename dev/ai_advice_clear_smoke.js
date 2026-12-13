@@ -44,4 +44,43 @@ context.RacineAIImport.importAdvice(movementJson, {scope:'movement', movement:'B
 context.RacineAIImport.importAdvice(cycleJson, {scope:'cycle'});
 context.RacineAIImport.clearAllAdvice();
 if(context.RacineAIImport.readLog().length !== 0) throw new Error('clearAllAdvice did not empty log');
+// V5.4.12 : « Effacer avis cycle actif » vise l'avis AFFICHÉ. Un avis cycle plus
+// récent qui ne parle pas de ce mouvement ne doit pas être effacé à sa place.
+const otherCycleJson = JSON.stringify({
+  racine_ai_response_version:'1.0', prompt_version:'RACINE_AI_PROMPT_V1', prompt_id:'RACINE-TEST-CYCLE-B',
+  scope:'cycle', verdict:'agree', confidence:0.7, summary:'Autre cycle',
+  cycle_findings:[{movement:'Back Squat', status:'reliable', suggested_action:'confirm_current_load', reason:'OK'}],
+  suggested_action:'confirm_current_load', reason:'global', do_not_auto_apply:true
+});
+context.RacineAIImport.importAdvice(cycleJson, {scope:'cycle'});
+context.RacineAIImport.importAdvice(otherCycleJson, {scope:'cycle'});
+const shown = context.RacineAIImport.latestCycleFindingForMovement('Barbell Row');
+html = context.RacineAIImport.renderAdviceSummaryForMovement('Barbell Row');
+if(!html.includes('data-ai-record-id="'+shown.record.id+'"')) throw new Error('Cycle clear button must carry the displayed record id');
+if(!context.RacineAIImport.clearCycleAdviceForMovement('Barbell Row')) throw new Error('Could not clear displayed cycle advice');
+if(context.RacineAIImport.latestCycleFindingForMovement('Barbell Row')) throw new Error('Displayed cycle advice still present');
+if(!context.RacineAIImport.latestCycleFindingForMovement('Back Squat')) throw new Error('Unrelated newer cycle advice was deleted');
+context.RacineAIImport.clearAllAdvice();
+// V5.4.12 : avis IA par profil. Le journal reste une seule clé ; chaque nouvel
+// avis porte le profileId, les anciens (sans profileId) restent à l'admin.
+store[context.RacineAIImport.ADVICE_LOG_KEY] = JSON.stringify([{id:'LEGACY-1', scope:'movement', movement:'Barbell Row', created_at:'2026-01-01T00:00:00Z', structured:{verdict:'agree'}}]);
+let active = {id:'admin', isAdmin:true};
+context.CoachProfiles = { getActiveId: () => active.id, isActiveAdmin: () => !!active.isAdmin };
+if(!context.RacineAIImport.latestForMovement('Barbell Row')) throw new Error('Admin must still see legacy advice');
+context.RacineAIImport.importAdvice(movementJson, {scope:'movement', movement:'Barbell Row'});
+const adminRec = context.RacineAIImport.latestForMovement('Barbell Row');
+if(adminRec.profileId !== 'admin') throw new Error('New advice must carry the active profileId');
+active = {id:'client-1', isAdmin:false};
+if(context.RacineAIImport.latestForMovement('Barbell Row')) throw new Error('Client must not see admin advice');
+if(context.RacineAIImport.hasAdviceForMovement('Barbell Row')) throw new Error('Client has no advice of its own');
+context.RacineAIImport.importAdvice(movementJson, {scope:'movement', movement:'Barbell Row'});
+html = context.RacineAIImport.renderAdviceSummaryForMovement('Barbell Row');
+if(!html.includes('Avis IA mouvement actif')) throw new Error('Client must see its own advice');
+if(html.includes('ai-advice-clear-btn')) throw new Error('Client must not get clear buttons');
+context.RacineAIImport.clearAllAdvice();
+active = {id:'admin', isAdmin:true};
+if(context.RacineAIImport.readLog().length !== 2) throw new Error('Client clearAll must not delete admin advice');
+if(!context.RacineAIImport.removeById('LEGACY-1')) throw new Error('Admin can remove legacy advice');
+delete context.CoachProfiles;
+context.RacineAIImport.clearAllAdvice();
 console.log('✓ ai_advice_clear_smoke ok');

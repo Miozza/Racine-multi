@@ -33,9 +33,23 @@
     try{ localStorage.setItem(LOG_KEY, JSON.stringify((Array.isArray(list)?list:[]).slice(-160))); }
     catch(e){}
   }
+  // Même règle que scripts/ai/ai_import.js (V5.4.12) : chaque suivi porte le
+  // profileId ; les anciens sans profileId restent visibles pour l'admin seulement.
+  function activeProfileId(){
+    try{ return (window.CoachProfiles&&typeof CoachProfiles.getActiveId==='function')?(CoachProfiles.getActiveId()||null):null; }
+    catch(e){ return null; }
+  }
+  function visibleToActive(r){
+    if(window.RacineAIImport&&typeof RacineAIImport.isAdviceVisibleToActiveProfile==='function') return RacineAIImport.isAdviceVisibleToActiveProfile(r);
+    var id=activeProfileId();
+    if(!id) return true;
+    if(r&&r.profileId) return r.profileId===id;
+    try{ return !!(window.CoachProfiles&&CoachProfiles.isActiveAdmin&&CoachProfiles.isActiveAdmin()); }catch(e){ return false; }
+  }
   function saveInfluence(rec){
     if(!rec) return null;
     rec.created_at = rec.created_at || nowIso();
+    if(!rec.profileId){ var pid=activeProfileId(); if(pid) rec.profileId=pid; }
     var list=readLog();
     list.push(rec);
     writeLog(list);
@@ -46,7 +60,9 @@
       if(!window.RacineAIImport || typeof RacineAIImport.readLog!=='function') return null;
       var key=norm(movement);
       if(!key) return null;
-      var list=RacineAIImport.readLog();
+      // Avis du profil actif seulement (V5.4.12) : un client ne doit pas voir
+      // ses séances annotées avec les avis IA de l'admin.
+      var list=typeof RacineAIImport.readVisibleLog==='function'?RacineAIImport.readVisibleLog():RacineAIImport.readLog();
       for(var i=list.length-1;i>=0;i--){
         var r=list[i]||{};
         if(norm(r.movement)!==key) continue;
@@ -143,7 +159,7 @@
   }
   function latestInfluenceForMovement(movement){
     var key=norm(movement); if(!key) return null;
-    var list=readLog();
+    var list=readLog().filter(visibleToActive);
     for(var i=list.length-1;i>=0;i--){ if(norm(list[i]&&list[i].movement)===key) return list[i]; }
     return null;
   }
