@@ -1,3 +1,15 @@
+## V5.4.13 — Jour manqué gardé entre semaines, pyramides de metcon lisibles
+
+**Pourquoi** : le bogue 3 de l'audit du 2026-12-12 attendait l'accord écrit de l'athlète pour toucher des fonctions gelées ; il l'a donné le 2026-12-13 (« Corrige le 3 »). Le même jour, il signale qu'au metcon de vendredi il voyait les mouvements sans savoir combien en faire.
+
+- **Jour manqué effacé** (`app.js` : `setActiveWeek`, `buildWeekTrackingForWeek`, nouvelles `archiveMissedDaysForWeek` et `clearMissedDaysArchiveForCycle` ; `scripts/season/ui.js`) : `missedDays` ne vit que pour la semaine affichée et la reconstruction ne relisait que `weekTransitions`. Un jour marqué manqué sans passer à la semaine suivante disparaissait après S2 → S3 → S2. En quittant une semaine, ses jours manqués sont copiés dans `state.missedDaysArchive` (champ AJOUTÉ, additif), relus par la reconstruction et par l'historique, exportés et réimportés avec le cycle. Un nouveau cycle vide l'archive de son programme. Aucune clé renommée.
+- **Pyramides dans les pastilles** (`scripts/session/view.js`, `styles.css`) : « 21-15-9 » dans la colonne des reps (24vw), à la taille d'un « 20 », débordait sous le nom ou se coupait aux tirets. Classe `ladder-reps` (et `long-ladder` au-delà de 8 caractères) : la colonne prend la largeur du libellé, sur une ligne, chiffre un cran plus petit. Les autres pastilles ne changent pas.
+- **Analyse des pyramides** (`app.js` `parseWodStructure`) : 3 marches OU PLUS (« 50-40-30-20-10 » donnait « 50-40-30 ») ; une date dans la consigne n'est plus prise pour une pyramide ; une pyramide écrite avant le premier « : » (« Fran | For Time | 21-15-9 Thrusters … ») donne ses mouvements, plus des mots de la consigne. Sur les 456 textes de metcon des programmes, seuls Fran et Annie changent.
+- **Coach IA, metcons** (`programs/wod_format.js` `applyOps`) : un changement qui ferait perdre leur chiffre aux mouvements (ajout sans reps, format qui retire la pyramide du texte) est refusé. Un ajustement déjà enregistré dans ce cas n'est plus appliqué : le metcon du programme revient.
+- **Metcon du vendredi S6 (2026-12-11)** : le programme tel qu'écrit affiche 20 / 20 / 8 / 20 ; le symptôme n'est pas reproduit sans les données de l'athlète. Les corrections ci-dessus couvrent les chemins qui donnent des pastilles sans chiffre.
+- **Garde-fous** : `dev/regression_checks.js` (aller-retour de semaine exécuté hors navigateur), `dev/wod_moves_checks.js`, `dev/wod_format_checks.js`.
+- **Données** : un champ ajouté (`missedDaysArchive`), aucun renommé ; export et import restent compatibles dans les deux sens.
+
 ## V5.4.12 — Correctifs de l'audit de bogues
 
 **Pourquoi** : audit du 2026-12-12 sur `main` (4ca520a). Huit bogues confirmés, reproduits hors de l'app, sont corrigés ici. Un neuvième touche une fonction gelée et attend l'accord écrit de l'athlète.

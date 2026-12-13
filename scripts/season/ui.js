@@ -153,6 +153,7 @@
     } else if(window.CoachSeason){
       CoachSeason.recordCycleEnd(state, today);
     }
+    if(typeof clearMissedDaysArchiveForCycle === "function") clearMissedDaysArchiveForCycle(id);
     state.cycle.goal = id;
     state.missingCycle = null;
     if(typeof previewCycleGoal !== "undefined") previewCycleGoal = id;

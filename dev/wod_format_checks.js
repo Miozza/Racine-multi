@@ -94,6 +94,17 @@ r = W.applyOps({format:"emom", style:"sequence", minutes:8, moves:[{reps:"12", u
 assert(!r.ok, '« Row » ne vise jamais « Ring Row » (pas de correspondance par sous-chaîne)');
 r = W.applyOps({format:"amrap", minutes:8, moves:[{reps:"10", name:"Wall Balls", load:"20 lb"}]}, [{op:"modifier", mouvement:"Wall Ball", reps:"8"}]);
 assert(r.ok && r.spec.moves[0].reps === "8", 'Singulier / pluriel toléré : « Wall Ball » vise « Wall Balls »');
+// V5.4.13 — un metcon qui disait combien en faire le dit encore après un
+// changement de Coach IA : sinon les pastilles montrent des noms sans chiffre.
+const ladder = {format:"fortime", ladder:"21-15-9", cap:20, sep:", ", moves:[{reps:"", unit:"cal", name:"Bike"}, {reps:"", name:"Box Step-Ups"}]};
+r = W.applyOps(emom, [{op:"ajouter", nom:"Air Squats"}]);
+assert(!r.ok && /répétitions/.test(r.error), 'ajouter un mouvement sans reps dans un metcon chiffré : refusé');
+r = W.applyOps(ladder, [{op:"regler", format:"amrap", minutes:15}]);
+assert(!r.ok && /répétitions/.test(r.error), 'pyramide 21-15-9 passée en AMRAP : refusé, la pyramide sortirait du texte');
+r = W.applyOps(ladder, [{op:"regler", cap:18}]);
+assert(r.ok && /^21-15-9 pour le temps \(cap 18\)/.test(W.render(r.spec)), 'pyramide : changer le cap reste permis, la pyramide reste écrite');
+r = W.applyOps(ladder, [{op:"ajouter", nom:"Air Squats"}]);
+assert(r.ok, 'pyramide : un mouvement ajouté sans reps prend la pyramide');
 const aero = {format:"steady", minutes:24, template:"Moteur aérobie, {minutes} min sans arrêt : {moves}.", sep:", ",
   moves:[{reps:"10", unit:"min", name:"Bike"}, {reps:"4", unit:"min", name:"Row"}, {reps:"10", unit:"min", name:"Bike"}]};
 r = W.applyOps(aero, [{op:"modifier", mouvement:"Row", reps:"6"}]);

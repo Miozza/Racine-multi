@@ -305,6 +305,15 @@
     return {ok:false, error:"Opération inconnue : " + kind};
   }
 
+  // Chaque mouvement a son chiffre à l'écran : ses reps ou sa durée, ou la
+  // pyramide (« 21-15-9 ») écrite dans le texte rendu.
+  function showsDose(spec){
+    var list = (spec && spec.moves) || [];
+    if(!list.length) return false;
+    var ladderShown = !!str(spec.ladder) && render(spec).indexOf(str(spec.ladder)) >= 0;
+    return list.every(function(m){ return str(m.reps) !== "" || ladderShown; });
+  }
+
   // Applique toutes les opérations sur une COPIE. Une opération qui vise un
   // mouvement absent de ce metcon est sautée (portée « cycle » : la semaine
   // suivante n'a pas forcément le même mouvement) ; toute autre erreur annule.
@@ -317,6 +326,11 @@
       return {ok:false, error:r.error};
     }
     if(!applied) return {ok:false, error:skipped[0] || "Aucune opération applicable.", skipped:skipped};
+    // V5.4.13 — un metcon qui disait à l'athlète combien en faire le dit encore
+    // après le changement. Sans ce garde, un mouvement ajouté sans reps, ou un
+    // changement de format qui retirait la pyramide du texte (« 21-15-9 » absent
+    // d'un AMRAP), donnait des pastilles sans chiffre.
+    if(showsDose(spec) && !showsDose(next)) return {ok:false, error:"Les répétitions disparaîtraient de l'écran : donne le nombre de chaque mouvement (reps) ou garde la pyramide dans le texte."};
     var errors = validate(next);
     if(errors.length) return {ok:false, error:errors[0]};
     return {ok:true, spec:next, applied:applied, skipped:skipped};

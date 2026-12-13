@@ -9790,3 +9790,20 @@ ol.cai-list { padding-left: 20px; }
 /* Zéro alerte : le libellé seul, en toutes lettres. */
 #phoneView.view-active .pcx-alert-badge.is-zero{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.04);}
 #phoneView.view-active .pcx-alert-badge.is-zero span{margin:0;font-size:12px;color:var(--text2);}
+
+/* ── V5.4.13 — Pyramides et plages dans les pastilles ─────────────────────
+   « 21-15-9 » dans la colonne des reps (24vw) : à la taille d'un « 20 », le
+   libellé débordait sous le nom ou se coupait aux tirets. La colonne prend la
+   largeur du libellé, sur une ligne, et le chiffre descend d'un cran. Posé par
+   renderGuidedWodMoves() (classe ladder-reps, long-ladder au-delà de 8
+   caractères). Placé APRÈS dense/tight/compact : même spécificité, il gagne. */
+.guided-card.kind-wod .guided-wod-moves.ladder-reps .guided-wod-move{ grid-template-columns:max-content minmax(0,1fr) !important; gap:12px !important; }
+.guided-card.kind-wod .guided-wod-moves.ladder-reps .guided-wod-reps{ white-space:nowrap; font-size:clamp(28px, 9vw, 52px) !important; }
+.guided-card.kind-wod .guided-wod-moves.ladder-reps.dense .guided-wod-reps,
+.guided-card.kind-wod .guided-wod-moves.ladder-reps.compact .guided-wod-reps{ font-size:30px !important; }
+.guided-card.kind-wod .guided-wod-moves.ladder-reps.tight .guided-wod-reps{ font-size:24px !important; }
+.guided-card.kind-wod .guided-wod-moves.long-ladder .guided-wod-reps{ font-size:clamp(20px, 6vw, 34px) !important; }
+.guided-card.kind-wod .guided-wod-moves.long-ladder.tight .guided-wod-reps{ font-size:18px !important; }
+.guided-card.kind-wod .guided-wod-moves.ladder-reps .guided-wod-name{ min-width:0; overflow-wrap:anywhere; }
+.guided-card.kind-wod .guided-wod-moves.long-ladder.dense .guided-wod-reps,
+.guided-card.kind-wod .guided-wod-moves.long-ladder.compact .guided-wod-reps{ font-size:20px !important; }

@@ -1,5 +1,5 @@
-// Racine V5.4.12 — Correctifs de l’audit : doublon de séance, stockage plein, Avis IA par profil
-var APP_VERSION = "V5.4.12";
+// Racine V5.4.13 — Jour manqué gardé entre semaines, pyramides de metcon lisibles
+var APP_VERSION = "V5.4.13";
 
 // Architecture stable
 // programs/*.js = plan prévu
@@ -177,7 +177,34 @@ function buildWeekTrackingForWeek(wk, cycle){
     var day=(s&&s.day)||(s&&s.jour);
     addCompleted(day);
   });
+  // Jours manqués d'une semaine quittée sans passage (V5.4.13, accord écrit
+  // de l'athlète du 2026-12-13 pour toucher ces fonctions gelées) : avant, un
+  // « manqué » en S2 disparaissait après S2 → S3 → S2, car il ne vivait que
+  // dans state.missedDays (semaine courante) et dans weekTransitions.
+  (state.missedDaysArchive||[]).forEach(function(x){
+    if(!x||Number(x.week)!==wk||x.cycle!==cycle||validDays.indexOf(x.day)<0)return;
+    if(completed.indexOf(x.day)>=0)return;
+    if(missed.some(function(m){return m&&m.day===x.day;}))return;
+    missed.push(x);
+  });
   return {completedDays:completed,missedDays:missed};
+}
+// Range les « manqués » de la semaine qu'on quitte dans state.missedDaysArchive
+// (champ additif : absent d'un ancien profil = liste vide). Remplace ceux de
+// cette semaine et de ce programme : un « manqué » retiré avant de partir
+// (séance faite ensuite) ne revient pas.
+function archiveMissedDaysForWeek(wk, cycle){
+  wk=Number(wk);
+  if(!wk||!cycle)return;
+  var current=(state.missedDays||[]).filter(function(x){return x&&Number(x.week)===wk&&x.cycle===cycle;});
+  var rest=(state.missedDaysArchive||[]).filter(function(x){return !(x&&Number(x.week)===wk&&x.cycle===cycle);});
+  state.missedDaysArchive=rest.concat(current.map(function(x){return Object.assign({},x);}));
+}
+// Nouveau départ d'un programme (semaine 1) : ses anciens « manqués » rangés
+// ne doivent pas réapparaître dans le nouveau cycle.
+function clearMissedDaysArchiveForCycle(cycle){
+  if(!cycle||!Array.isArray(state.missedDaysArchive))return;
+  state.missedDaysArchive=state.missedDaysArchive.filter(function(x){return !(x&&x.cycle===cycle);});
 }
 function applyWeekTrackingForWeek(wk){
   var tracking=buildWeekTrackingForWeek(wk,activeProgramId());
@@ -188,6 +215,7 @@ function setActiveWeek(wk, opts){
   opts=opts||{};
   var next=Math.max(1,Math.min(totalWeeks(),Number(wk)||Number(state.week)||1));
   if(next===Number(state.week))return false;
+  archiveMissedDaysForWeek(state.week,activeProgramId());
   state.week=next;
   if(!opts.keepTracking)applyWeekTrackingForWeek(next);
   state.cycleState=buildCycleStatePayload();
@@ -413,6 +441,7 @@ function buildCycleStatePayload(){
     activeDays:currentDayOrder(),
     completedDays:state.completedDays||[],
     missedDays:state.missedDays||[],
+    missedDaysArchive:state.missedDaysArchive||[],
     weekTransitions:state.weekTransitions||[],
     savedCycles:state.savedCycles||[],
     archivedCycles:state.archivedCycles||[],
@@ -430,6 +459,7 @@ function applyCycleStatePayload(cycleData){
   if(cycleData.activeWeek)state.week=Math.max(1,Math.min(totalWeeks(),Number(cycleData.activeWeek)||state.week));
   if(cycleData.activeDay)state.day=cycleData.activeDay;
   if(Array.isArray(cycleData.weekTransitions))state.weekTransitions=cycleData.weekTransitions;
+  if(Array.isArray(cycleData.missedDaysArchive))state.missedDaysArchive=cycleData.missedDaysArchive;
   if(Array.isArray(cycleData.savedCycles))state.savedCycles=cycleData.savedCycles;
   if(Array.isArray(cycleData.archivedCycles))state.archivedCycles=cycleData.archivedCycles;
   if(Array.isArray(cycleData.completedDays)){
@@ -1199,8 +1229,11 @@ function parseWodStructure(text){
   }
 
   // For time 21-15-9 : les reps sont une pyramide, donc on affiche "21-15-9" pour chaque mouvement.
+  // V5.4.13 : une pyramide a 3 marches OU PLUS (« 50-40-30-20-10 » d'Annie
+  // s'affichait « 50-40-30 »), et chaque marche a 1 à 3 chiffres (une date
+  // « 2026-12-11 » dans la consigne n'est pas une pyramide).
   var scheme = null;
-  var schemeMatch = raw.match(/(\d+\s*[-–]\s*\d+\s*[-–]\s*\d+)/);
+  var schemeMatch = raw.match(/(?:^|[^\d])(\d{1,3}(?:\s*[-–]\s*\d{1,3}){2,})(?![\d])/);
   if(wodIsForTime(raw) && schemeMatch){ scheme = schemeMatch[1].replace(/\s/g,''); }
 
   var main = raw
@@ -1214,7 +1247,14 @@ function parseWodStructure(text){
     .trim();
 
   if(scheme){
-    main = main.replace(/^(\d+\s*[-–]\s*\d+\s*[-–]\s*\d+)\s*:?\s*/,'');
+    // Pyramide AVANT le premier « : » (« Annie | For Time | 50-40-30-20-10
+    // Double-Unders + Sit-Ups. … Stimulus : Respiration ») : les mouvements la
+    // suivent. Couper au premier « : » donnait des pastilles « Respiration ».
+    // Seulement quand la phrase de la pyramide n'a pas de « : » à elle
+    // (« 21-15-9 : Wall Balls » garde la lecture habituelle).
+    var afterScheme = raw.slice(raw.indexOf(schemeMatch[1]) + schemeMatch[1].length).split('.')[0];
+    if(afterScheme.indexOf(':') < 0 && raw.indexOf(':') > raw.indexOf(schemeMatch[1])) main = afterScheme.trim();
+    main = main.replace(/^(\d{1,3}(?:\s*[-–]\s*\d{1,3}){2,})\s*:?\s*/,'');
     splitWodSegments(main).forEach(function(part){
       var seg = part;
       part = stripWodSegmentLabel(part);
@@ -2138,6 +2178,7 @@ function saveCycle(){
     : "Le cycle actuel sera mis en pause.";
   if(!confirm("Démarrer “"+focusConfigs[selected].label+"” comme cycle actif?\n\nDate de départ : "+startDate+"\nPosition calculée : S"+wk+" · "+dayText+"\n\n"+fate+" Les charges et l’historique réel ne seront pas modifiés."))return;
   closeActiveCycleBefore(focusConfigs[selected].label);
+  clearMissedDaysArchiveForCycle(selected);
   state.cycle.goal=selected;state.missingCycle=null;previewCycleGoal=selected;state.week=1;state.day=(focusConfigs[selected].days||DEFAULT_PROGRAM_DAYS)[0]||"lundi";state.completedDays=[];state.missedDays=[];state.deloadAlert=false;state.activeCycleStartDate=startDate;
   applyCycleStartDate(startDate,{setDayFromToday:true,resetWeekTracking:true});
   resetPreviewPosition(selected);
@@ -2308,7 +2349,7 @@ var historyRenderLimit = 30; // affichage seulement — les données complètes 
 var historyActiveSubtab="sessions";
 // Jours manqués, pour l'affichage seulement. state.missedDays ne garde que la
 // semaine courante (applyWeekTrackingForWeek) ; ceux des semaines passées
-// vivent dans weekTransitions[].missedDays. Lecture seule, dédoublonnée par
+// vivent dans weekTransitions[].missedDays et missedDaysArchive. Lecture seule, dédoublonnée par
 // programme/semaine/jour, triée du plus récent au plus ancien.
 function missedDayEntriesForHistory(){
   var seen={}, out=[];
@@ -2320,6 +2361,7 @@ function missedDayEntriesForHistory(){
   }
   (state.missedDays||[]).forEach(add);
   (state.weekTransitions||[]).forEach(function(t){(t&&t.missedDays||[]).forEach(add);});
+  (state.missedDaysArchive||[]).forEach(add);
   return out.sort(function(a,b){return String(b.date||"")<String(a.date||"")?-1:String(b.date||"")>String(a.date||"")?1:0;});
 }
 function missedDayHistoryItem(m){
