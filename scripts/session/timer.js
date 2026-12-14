@@ -117,6 +117,12 @@ function guidedTimerEmomSuffix(cfg){
   if(!cfg || !cfg.isEmom) return "";
   return " · bip/"+guidedTimerIntervalText(cfg.intervalSec||60);
 }
+// V5.4.14 — « CAP 25 min · 3 tours » : le nombre de tours suit le format sur
+// le chrono, comme le bip de l'EMOM. Une édition de durée ne le touche pas.
+function guidedTimerRoundsSuffix(cfg){
+  var n=cfg ? Number(cfg.rounds)||0 : 0;
+  return n>=2 ? " · "+n+" tours" : "";
+}
 function guidedTimerIsEdited(cfg){
   if(!cfg) return false;
   guidedTimerNormalizeConfig(cfg);
@@ -738,6 +744,7 @@ function guidedTimerLabelHtml(cfg){
   return "<span class='guided-timer-label-text'>"
        + guidedTimerEsc((cfg&&cfg.label)||"Timer")
        + guidedTimerEsc(guidedTimerEmomSuffix(cfg))
+       + guidedTimerEsc(guidedTimerRoundsSuffix(cfg))
        + "</span><span class='guided-timer-pencil' aria-hidden='true'>✎</span>";
 }
 

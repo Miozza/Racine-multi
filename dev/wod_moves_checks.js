@@ -50,7 +50,7 @@ function extractFunction(src, name){
   return null;
 }
 
-const NAMES = ['splitWodSegments','stripWodSegmentLabel','parseWodLeadingReps','boundWodMoveName','wodSegmentLoad','wodSegmentSlot','parseWodStructure','wodFormatMinutes','wodIsForTime'];
+const NAMES = ['splitWodSegments','stripWodSegmentLabel','parseWodLeadingReps','boundWodMoveName','wodSegmentLoad','wodSegmentSlot','parseWodStructure','wodFormatMinutes','wodIsForTime','wodRoundsCount'];
 const CONSTS = [
   ['WOD_TIME_UNIT_RE',     /var WOD_TIME_UNIT_RE\s*=\s*[^\n]+\n/],
   ['WOD_DURATION_PREP_RE', /var WOD_DURATION_PREP_RE\s*=\s*[^\n]+\n/],
@@ -283,6 +283,31 @@ assert(h && /^wall balls$/i.test(h[0].name) && h[0].load === '20/14 lb', 'Charge
   assert(/\.guided-wod-moves\.ladder-reps \.guided-wod-move\{ grid-template-columns:max-content/.test(css) && /\.ladder-reps \.guided-wod-reps\{ white-space:nowrap;/.test(css),
     'Pyramide : la colonne des reps prend sa largeur, sur une ligne');
   assert(css.lastIndexOf('.ladder-reps.tight .guided-wod-reps') > css.lastIndexOf('.guided-wod-moves.tight .guided-wod-reps'), 'Les tailles de pyramide viennent après dense/tight (même spécificité, elles gagnent)');
+}
+
+// V5.4.14 — nombre de tours : sur le chrono, jamais dans les reps du premier
+// mouvement. Le metcon du vendredi S6 (« Pour le temps, 3 tours : … ») ne
+// disait nulle part qu'il fallait trois tours.
+{
+  const names = t => (parse(t) || []).map(m => m.reps + ' ' + m.name).join(' | ');
+  const rc = sandbox.wodRoundsCount;
+  assert(rc("Pour le temps, 3 tours : 20 cal Row, 20 Reverse Lunge, 8 Shuttle Runs (allers-retours de 10 m), 20 Air Squats. Cap 25 min.") === 3,
+    'Vendredi S6 : 3 tours lus dans le format');
+  assert(rc('Benchmark RX connu — DT | 5 rounds for time | 12 Deadlifts + 9 Hang Power Cleans + 6 Push Jerks.') === 5 && rc('3 RFT : 10 Shuttle Runs, 15 Air Squats.') === 3 && rc('2 rondes : 20 frog pump + 20 glute bridge.') === 2,
+    'Tours : rounds, RFT et rondes');
+  assert(rc('EMOM 16 en 4 stations, une station par minute, 4 tours : 1) 12 KB Swing') === null && rc('AMRAP 20 : 12 cal Row, 15 Air Squats.') === null && rc('Pour le temps : 50 cal Bike.') === null,
+    'Aucun nombre de tours pour EMOM, AMRAP, ou un format sans tours');
+  assert(names('For Time cap 10 : 3 rounds 12 wall balls + 9 hang cleans + 6 burpees.') === '12 wall balls | 9 hang cleans | 6 burpees',
+    '« 3 rounds 12 wall balls » : la pastille dit 12, pas 3');
+  assert(names('Pour le temps (cap 12) : 3 tours de 15 cal vélo + 12 Sit-Up.') === '15 Cal Vélo | 12 Sit-Up',
+    '« 3 tours de 15 cal vélo » : la pastille dit 15 Cal Vélo');
+  assert(/var rounds=intervals\?null:wodRoundsCount\(txt\);/.test(app) && /rounds:rounds\}/.test(app), 'wodTimerConfig : le nombre de tours voyage avec le chrono');
+  const timer = read('scripts/session/timer.js');
+  const tsb = {}; vm.createContext(tsb);
+  vm.runInContext(extractFunction(timer, 'guidedTimerRoundsSuffix'), tsb);
+  assert(tsb.guidedTimerRoundsSuffix({rounds:3}) === ' · 3 tours' && tsb.guidedTimerRoundsSuffix({rounds:null}) === '' && tsb.guidedTimerRoundsSuffix(null) === '',
+    'Chrono : « · 3 tours » après le format, rien sans tours');
+  assert(/guidedTimerEsc\(guidedTimerRoundsSuffix\(cfg\)\)/.test(extractFunction(timer, 'guidedTimerLabelHtml') || ''), 'Le libellé du chrono affiche le nombre de tours');
 }
 
 console.log(failures ? '\n' + failures + ' échec(s).' : '\nTous les garde-fous passent.');
