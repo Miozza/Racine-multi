@@ -123,6 +123,19 @@ function guidedTimerRoundsSuffix(cfg){
   var n=cfg ? Number(cfg.rounds)||0 : 0;
   return n>=2 ? " · "+n+" tours" : "";
 }
+// V5.4.15 — Le format du metcon (« CAP 25 min · 3 tours », « AMRAP 20 min »,
+// « EMOM 16 min ») prend la place du titre du bloc, à la taille du titre :
+// l'athlète doit le lire sans lunettes, et le libellé du chrono est petit.
+// Le chrono garde aussi son libellé (demande de l'athlète, 2026-12-14).
+// Vide pour un chrono sans format (Timer, Aérobie, Intervalles, Zone 2) :
+// le titre du bloc reste alors affiché.
+function guidedWodFormatTitle(cfg){
+  if(!cfg) return "";
+  guidedTimerNormalizeConfig(cfg);
+  var head=String(cfg.baseLabel||cfg.label||"").trim().split(/\s+/)[0]||"";
+  if(!/^(?:AMRAP|EMOM|CAP)$/i.test(head)) return "";
+  return guidedTimerLabelFor(cfg)+guidedTimerRoundsSuffix(cfg);
+}
 function guidedTimerIsEdited(cfg){
   if(!cfg) return false;
   guidedTimerNormalizeConfig(cfg);
@@ -762,6 +775,10 @@ function refreshGuidedTimerCard(cfg){
   if(label) label.innerHTML=guidedTimerLabelHtml(cfg);
   var kicker=document.querySelector(".guided-wod-kicker");
   if(kicker) kicker.textContent=(cfg.label||"WOD");
+  // Le titre suit une durée éditée, comme le libellé du chrono.
+  var fmtTitle=guidedWodFormatTitle(cfg);
+  var title=document.querySelector(".guided-wod-title.is-format");
+  if(title && fmtTitle) title.textContent=fmtTitle;
   refitGuidedWodTimerSoon();
 }
 function applyGuidedTimerEdit(cfg, patch){

@@ -1,8 +1,12 @@
-# ETAT ACTUEL — V5.4.14
+# ETAT ACTUEL — V5.4.15
 
-Version actuelle : V5.4.14
+Version actuelle : V5.4.15
 
 ## État courant
+
+### Format du metcon en gros à la place du titre
+
+- **Titre du metcon** : en séance, le format (« CAP 25 min · 3 tours », « AMRAP 20 min », « EMOM 16 min ») remplace le nom du bloc, à la taille du titre, pour se lire sans lunettes (demande de l'athlète, 2026-12-14). Le libellé du chrono le garde aussi. Une durée éditée met le titre à jour. Sans format (aérobie, intervalles, timer libre), le nom du bloc reste.
 
 ### Nombre de tours des metcons affiché
 

@@ -1,5 +1,5 @@
-// Racine V5.4.14 — Nombre de tours des metcons affiché
-var APP_VERSION = "V5.4.14";
+// Racine V5.4.15 — Format du metcon en gros à la place du titre
+var APP_VERSION = "V5.4.15";
 
 // Architecture stable
 // programs/*.js = plan prévu
