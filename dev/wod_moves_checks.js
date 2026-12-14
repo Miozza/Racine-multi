@@ -310,5 +310,25 @@ assert(h && /^wall balls$/i.test(h[0].name) && h[0].load === '20/14 lb', 'Charge
   assert(/guidedTimerEsc\(guidedTimerRoundsSuffix\(cfg\)\)/.test(extractFunction(timer, 'guidedTimerLabelHtml') || ''), 'Le libellé du chrono affiche le nombre de tours');
 }
 
+// V5.4.15 — le format du metcon à la place du titre, à la taille du titre ;
+// le libellé du chrono le garde aussi.
+{
+  const timer = read('scripts/session/timer.js'), view = read('scripts/session/view.js');
+  const tsb = {};
+  vm.createContext(tsb);
+  ['guidedTimerNormalizeConfig','formatGuidedTimerClock','guidedTimerDurationText','guidedTimerLabelFor','guidedTimerRoundsSuffix','guidedWodFormatTitle']
+    .forEach(n => { const f = extractFunction(timer, n); assert(!!f, 'timer.js : ' + n + '() existe'); if(f) vm.runInContext(f, tsb); });
+  const t = tsb.guidedWodFormatTitle;
+  assert(t({seconds:1500, label:'CAP 25 min', mode:'up', rounds:3}) === 'CAP 25 min · 3 tours', 'Vendredi S6 : titre « CAP 25 min · 3 tours »');
+  assert(t({seconds:1200, label:'AMRAP 20 min'}) === 'AMRAP 20 min' && t({seconds:960, label:'EMOM 16 min', isEmom:true}) === 'EMOM 16 min', 'AMRAP et EMOM : le format en titre, sans le bip');
+  assert(t({seconds:480, label:'Timer 8 min'}) === '' && t({seconds:1800, label:'Aérobie'}) === '' && t({seconds:900, label:'Intervalles 5 × 3 min'}) === '' && t(null) === '', 'Sans format, le titre du bloc reste');
+  const edited = {seconds:1500, label:'CAP 25 min', mode:'up', rounds:3};
+  t(edited); edited.seconds = 1200;
+  assert(t(edited) === 'CAP 20 min · 3 tours', 'Durée éditée : le titre suit, les tours restent');
+  assert(/guidedWodFormatTitle\(cfg\)/.test(view) && /guided-wod-title is-format/.test(view), 'Vue séance : le format remplace le titre');
+  assert(/guidedTimerEsc\(guidedTimerRoundsSuffix\(cfg\)\)/.test(extractFunction(timer, 'guidedTimerLabelHtml') || ''), 'Le chrono garde « · 3 tours » dans son libellé');
+  assert(/\.guided-wod-title\.is-format/.test(extractFunction(timer, 'refreshGuidedTimerCard') || ''), 'Une édition du chrono met le titre à jour');
+}
+
 console.log(failures ? '\n' + failures + ' échec(s).' : '\nTous les garde-fous passent.');
 process.exit(failures ? 1 : 0);

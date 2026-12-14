@@ -1,3 +1,11 @@
+## V5.4.15 — Format du metcon en gros à la place du titre
+
+**Pourquoi** : le 2026-12-14, l'athlète demande que le temps et le nombre de tours soient dans le titre ou à sa place, à la même grosseur, pour les lire sans lunettes, et qu'ils restent aussi sur le chrono.
+
+- **Format en titre** (`scripts/session/timer.js` : nouvelle `guidedWodFormatTitle`, `refreshGuidedTimerCard` ; `scripts/session/view.js`) : pour un chrono AMRAP, EMOM ou CAP, `.guided-wod-title` affiche le format (« CAP 25 min · 3 tours ») au lieu du nom du bloc (« B. Metcon long »), même classe, même taille. Le nom reste dans `aria-label`. Les notes, l'historique et les résultats gardent leur clé (`st.title`). Une durée éditée met le titre à jour. Le libellé du chrono ne change pas. Aérobie, intervalles, Zone 2 et timer libre gardent le nom du bloc.
+- **Garde-fous** : `dev/wod_moves_checks.js`.
+- **Données** : aucune clé, aucun schéma touché.
+
 ## V5.4.14 — Nombre de tours des metcons affiché
 
 **Pourquoi** : le 2026-12-14, l'athlète envoie la capture du metcon du vendredi S6 (2026-12-11) : les quatre mouvements et leurs reps s'affichent, mais rien ne dit de faire trois tours. C'était le vrai sens du signalement traité en V5.4.13.

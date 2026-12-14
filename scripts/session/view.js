@@ -763,6 +763,7 @@ function renderGuidedSession(){
     // même gabarit, même ligne, à gauche de l'historique.
     var wodCardioBtn = "";
     try{ if(window.CoachWodCardio) wodCardioBtn = CoachWodCardio.buttonHtml("wod_"+st.title, st.text||"")||""; }catch(e){}
+    var fmtTitle=(typeof guidedWodFormatTitle==="function") ? guidedWodFormatTitle(cfg) : "";
     html+="<div class='guided-wod-head'>"+
           "<div class='guided-wod-kicker-row'>"+
             // V5.4.7 — le format (« AMRAP 15 min ») est déjà écrit sur le
@@ -771,7 +772,12 @@ function renderGuidedSession(){
             "<div class='guided-wod-kicker'>"+((wodCardioBtn||wodHistoBtn||wodNoteBtn)?"":escHtml((cfg&&cfg.label)||"WOD"))+"</div>"+
             "<div class='guided-wod-kicker-actions'>"+wodCardioBtn+wodHistoBtn+wodNoteBtn+"</div>"+
           "</div>"+
-          "<div class='guided-wod-title'>"+escHtml(st.title)+"</div>"+
+          // V5.4.15 — le format (« CAP 25 min · 3 tours ») à la place du nom
+          // du bloc, à la taille du titre. Le nom reste pour les lecteurs
+          // d'écran ; les notes et l'historique gardent leur clé (st.title).
+          (fmtTitle
+            ? "<div class='guided-wod-title is-format' aria-label='"+escHtml(st.title+" · "+fmtTitle)+"'>"+escHtml(fmtTitle)+"</div>"
+            : "<div class='guided-wod-title'>"+escHtml(st.title)+"</div>")+
           "</div>";
     // Panneau des rounds AMRAP : au-dessus de la boîte du chrono, jamais
     // dedans. La taille de police du chrono se calcule sur la largeur et reste
