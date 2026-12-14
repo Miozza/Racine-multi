@@ -507,7 +507,14 @@ function renderGuidedWodMoves(moves, compact){
   if(moves&&moves.length){
     var hasUnit=moves.some(function(mv){ return !!mv.unit; });
     var wide=hasUnit && moves.some(function(mv){ return mv.unit && String(mv.reps).length>1; });
-    html+="<div class='guided-wod-moves"+(compact?" compact":"")+(hasUnit?" has-unit":"")+(wide?" wide-reps":"")+"'>";
+    // Pyramide ou plage (« 21-15-9 », « 8–10 ») : le libellé est plus large que
+    // la colonne des reps (24vw). À la taille d'un « 20 », il en débordait sous
+    // le nom ou se coupait aux tirets. La colonne prend sa largeur, le chiffre
+    // descend d'un cran pour tenir sur UNE ligne (V5.4.13).
+    var longest=0;
+    if(!hasUnit) moves.forEach(function(mv){ longest=Math.max(longest, String(mv.reps==null?"":mv.reps).length); });
+    var ladder=longest>=4, longLadder=longest>=9;
+    html+="<div class='guided-wod-moves"+(compact?" compact":"")+(hasUnit?" has-unit":"")+(wide?" wide-reps":"")+(ladder?" ladder-reps":"")+(longLadder?" long-ladder":"")+"'>";
     // TOUS les mouvements, jamais les quatre premiers seulement : en plein
     // effort l'athlète ne retient rien, il relit la liste à chaque tour. Un
     // mouvement absent de l'écran est un mouvement oublié. La place se gagne

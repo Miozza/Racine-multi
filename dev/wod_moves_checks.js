@@ -266,5 +266,24 @@ assert(h && /^wall balls$/i.test(h[0].name) && h[0].load === '20/14 lb', 'Charge
   assert(/function scrollActivePillIntoView/.test(app) && !/scrollIntoView\(/.test(extractFunction(app,'scrollActivePillIntoView')||'x.scrollIntoView('), 'La pastille active est amenée en vue sans faire défiler la page');
 }
 
+// V5.4.13 — pyramides : toutes les marches, les mouvements qui la suivent, et
+// la colonne des reps qui s'élargit pour la montrer sur une ligne.
+{
+  const names = t => (parse(t) || []).map(m => m.reps + ' ' + m.name).join(' | ');
+  assert(names('Metcon connu — Annie | For Time | 50-40-30-20-10 Double-Unders + Sit-Ups. 12 min. Stimulus : Respiration + coordination.') === '50-40-30-20-10 Double-Unders | 50-40-30-20-10 Sit-Ups',
+    'Annie : les cinq marches, et les mouvements qui suivent la pyramide (pas « Respiration »)');
+  assert(names('Benchmark RX connu — Fran | For Time | 21-15-9 Thrusters 95/65 lb + Pull-Ups. Cap 10 min. Court : épaules.') === '21-15-9 Thrusters | 21-15-9 Pull-Ups',
+    'Fran : Thrusters et Pull-Ups, pas les mots de la consigne');
+  assert(names('21-15-9 pour le temps (cap 20) : cal Bike, KB Swing 24 kg, Box Step-Ups 24 po. Court et intense.') === '21-15-9 Cal Bike | 21-15-9 KB Swing | 21-15-9 Box Step-Ups',
+    'Pyramide suivie d\'un « : » : lecture habituelle');
+  assert(names('Pour le temps, 3 tours : 20 cal Row, 20 Air Squats. Cap 25 min. Re-test du 2026-12-11.') === '20 Cal Row | 20 Air Squats',
+    'Une date dans la consigne n\'est pas une pyramide');
+  const view = read('scripts/session/view.js'), css = read('styles.css');
+  assert(/ladder\?" ladder-reps":""/.test(view) && /longLadder\?" long-ladder":""/.test(view), 'Pastilles : classe ladder-reps / long-ladder posée selon la longueur des reps');
+  assert(/\.guided-wod-moves\.ladder-reps \.guided-wod-move\{ grid-template-columns:max-content/.test(css) && /\.ladder-reps \.guided-wod-reps\{ white-space:nowrap;/.test(css),
+    'Pyramide : la colonne des reps prend sa largeur, sur une ligne');
+  assert(css.lastIndexOf('.ladder-reps.tight .guided-wod-reps') > css.lastIndexOf('.guided-wod-moves.tight .guided-wod-reps'), 'Les tailles de pyramide viennent après dense/tight (même spécificité, elles gagnent)');
+}
+
 console.log(failures ? '\n' + failures + ' échec(s).' : '\nTous les garde-fous passent.');
 process.exit(failures ? 1 : 0);

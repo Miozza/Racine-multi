@@ -146,6 +146,33 @@ if(version){
   assert(!!swipeNav && swipeNav[0].includes('setActiveWeek(Number(state.week)+1)'), 'weekNext doit passer par setActiveWeek.');
   assert(!!swipeNav && !/state\.week\+\+|state\.week--/.test(swipeNav[0]), 'setupSwipeNav ne doit plus muter state.week directement.');
   assert(!!weeksRender && weeksRender[0].includes('setActiveWeek(wk)'), 'Les onglets de semaine doivent passer par setActiveWeek.');
+  // V5.4.13 — un jour marqué manqué SANS passer à la semaine suivante survit à
+  // un aller-retour de semaine (S2 → S3 → S2). Avant, applyWeekTrackingForWeek
+  // ne relisait que les transitions et l'effaçait. Accord écrit de l'athlète
+  // (2026-12-13) pour toucher ces fonctions gelées.
+  const vmWeek = require('vm');
+  const grabFn = name => { const i = app.indexOf('function ' + name + '('); if(i < 0) return ''; let d = 0; for(let k = app.indexOf('{', i); k < app.length; k++){ if(app[k] === '{') d++; else if(app[k] === '}'){ d--; if(!d) return app.slice(i, k + 1); } } return ''; };
+  const weekFns = ['isDayMissed','addUniqueDay','archiveMissedDaysForWeek','clearMissedDaysArchiveForCycle','buildWeekTrackingForWeek','applyWeekTrackingForWeek','setActiveWeek','markDayMissed'];
+  assert(weekFns.every(n => grabFn(n)), 'Fonctions de suivi de semaine présentes (archive des jours manqués comprise).');
+  const wctx = {state:{week:2, day:'mercredi', completedDays:['lundi'], missedDays:[],
+      weekTransitions:[{cycle:'P', fromWeek:1, toWeek:2, completedDays:['lundi','mercredi','vendredi'], missedDays:[]}],
+      history:[{week:2, day:'lundi', cycle:'P'}]},
+    activeProgramId:() => 'P', currentDayOrder:() => ['lundi','mercredi','vendredi'], totalWeeks:() => 4,
+    buildCycleStatePayload:() => ({}), save(){}, render(){}, todayIsoDate:() => '2026-12-12', actualDayName:() => 'samedi', console};
+  vmWeek.createContext(wctx);
+  try{
+    vmWeek.runInContext(weekFns.map(grabFn).join('\n'), wctx);
+    vmWeek.runInContext('markDayMissed("mercredi","Horaire impossible"); setActiveWeek(3); setActiveWeek(2);', wctx);
+    const missed = wctx.state.missedDays.map(x => x.day);
+    assert(missed.length === 1 && missed[0] === 'mercredi', 'Jour manqué en S2 encore là après S2 → S3 → S2 (reçu : ' + JSON.stringify(missed) + ').');
+    assert(JSON.stringify(wctx.state.completedDays) === '["lundi"]', 'Aller-retour de semaine : les jours faits restent ceux de l’historique.');
+    vmWeek.runInContext('setActiveWeek(3);', wctx);
+    assert(wctx.state.missedDays.length === 0, 'Le jour manqué de S2 ne déborde pas sur S3.');
+    vmWeek.runInContext('clearMissedDaysArchiveForCycle("P"); setActiveWeek(2);', wctx);
+    assert(wctx.state.missedDays.length === 0, 'Nouveau cycle : l’archive des jours manqués de l’ancien cycle est vidée.');
+  }catch(e){ assert(false, 'Suivi de semaine exécutable hors navigateur : ' + e.message); }
+  assert(/missedDaysArchive:state\.missedDaysArchive\|\|\[\]/.test(app) && /Array\.isArray\(cycleData\.missedDaysArchive\)/.test(app),
+    'missedDaysArchive part avec l’export de cycle et revient à l’import.');
 }
 
 // 5. Documents et contrats stables.
