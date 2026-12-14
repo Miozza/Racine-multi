@@ -1,15 +1,19 @@
-# ETAT ACTUEL — V5.4.13
+# ETAT ACTUEL — V5.4.14
 
-Version actuelle : V5.4.13
+Version actuelle : V5.4.14
 
 ## État courant
+
+### Nombre de tours des metcons affiché
+
+- **Nombre de tours** : un metcon en tours (« Pour le temps, 3 tours : … », « 5 rounds for time », « 3 RFT ») affiche « CAP 25 min · 3 tours » sur le chrono. Avant, la phrase du format était retirée de l'écran de séance et rien ne disait combien de tours faire (vendredi S6, 2026-12-11, capture de l'athlète).
+- **« 3 rounds 12 Wall Balls »** : la pastille dit 12, plus 3 (sept metcons de programmes clients, dont Stéphanie).
 
 ### Jour manqué gardé, pyramides de metcon lisibles
 
 - **Jour manqué** : un jour marqué « manqué » sans passer à la semaine suivante reste manqué après un aller-retour entre semaines (S2 → S3 → S2). Fonctions gelées touchées avec l'accord écrit de l'athlète (2026-12-13).
 - **Pyramides dans les pastilles** : « 21-15-9 » (vendredi S7) tient sur une ligne, la colonne des reps prend sa largeur. Les pyramides de plus de trois marches (« 50-40-30-20-10 ») s'affichent entières, et les mouvements de Fran et Annie ne sont plus des mots de la consigne.
 - **Coach IA** : un changement de metcon qui ferait disparaître les répétitions de l'écran est refusé (mouvement ajouté sans reps, pyramide retirée du texte).
-- **Metcon du vendredi S6 sans répétitions (2026-12-11)** : non reproduit sur le programme tel qu'écrit, qui affiche 20 / 20 / 8 / 20. Cause à confirmer avec les données de l'athlète.
 
 ### Correctifs de l'audit de bogues
 

@@ -1,3 +1,12 @@
+## V5.4.14 — Nombre de tours des metcons affiché
+
+**Pourquoi** : le 2026-12-14, l'athlète envoie la capture du metcon du vendredi S6 (2026-12-11) : les quatre mouvements et leurs reps s'affichent, mais rien ne dit de faire trois tours. C'était le vrai sens du signalement traité en V5.4.13.
+
+- **Nombre de tours sur le chrono** (`app.js` : nouvelle `wodRoundsCount`, `wodTimerConfig` ; `scripts/session/timer.js` : `guidedTimerRoundsSuffix`, `guidedTimerLabelHtml`) : la phrase du format (« Pour le temps, 3 tours ») est retirée de l'écran de séance et le libellé du chrono ne disait que « CAP 25 min ». Il dit maintenant « CAP 25 min · 3 tours ». Lu dans le texte : « N tours / rounds / rondes / RFT », 2 ou plus. Rien pour EMOM (les tours découlent des minutes), AMRAP et intervalles. Une édition de la durée du chrono garde les tours. 35 des 456 textes de metcon des programmes ont un nombre de tours.
+- **Tours pris pour des reps** (`app.js` `parseWodStructure`) : « For Time cap 10 : 3 rounds 12 wall balls + … » donnait la pastille « 3 | rounds 12 wall balls ». Un « N rounds / tours (de) » en tête, suivi d'un nombre, est retiré avant de lire les mouvements. Sur les 456 textes, seuls ces dix changent (programmes clients RX, haltéro, metcon prep, réadaptation de Stéphanie).
+- **Garde-fous** : `dev/wod_moves_checks.js`.
+- **Données** : aucune clé, aucun schéma touché.
+
 ## V5.4.13 — Jour manqué gardé entre semaines, pyramides de metcon lisibles
 
 **Pourquoi** : le bogue 3 de l'audit du 2026-12-12 attendait l'accord écrit de l'athlète pour toucher des fonctions gelées ; il l'a donné le 2026-12-13 (« Corrige le 3 »). Le même jour, il signale qu'au metcon de vendredi il voyait les mouvements sans savoir combien en faire.

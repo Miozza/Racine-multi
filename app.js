@@ -1,5 +1,5 @@
-// Racine V5.4.13 — Jour manqué gardé entre semaines, pyramides de metcon lisibles
-var APP_VERSION = "V5.4.13";
+// Racine V5.4.14 — Nombre de tours des metcons affiché
+var APP_VERSION = "V5.4.14";
 
 // Architecture stable
 // programs/*.js = plan prévu
@@ -702,6 +702,18 @@ function wodFormatMinutes(text){
 function wodIsForTime(text){
   return /\bfor\s*time\b|\bpour\s+le\s+temps\b|\bRFT\b|\btime\s*cap\b|\bcap\b\s*[:=]?\s*\d|\(cap\b/i.test(String(text||""));
 }
+// V5.4.14 — Nombre de tours d'un metcon (« Pour le temps, 3 tours : … »,
+// « 5 rounds for time », « 3 RFT ») : la phrase du format est retirée de
+// l'écran de séance, donc sans ça rien ne disait combien de tours faire.
+// Null pour EMOM (les tours découlent des minutes), AMRAP (on compte les
+// tours faits) et un nombre absent.
+function wodRoundsCount(text){
+  var t=String(text||"");
+  if(/\bEMOM\b|\bAMRAP\b/i.test(t)) return null;
+  var m=t.match(/(?:^|[^\d])(\d{1,2})\s*(?:rounds?|tours?|rondes?|RFT)\b/i);
+  var n=m?Number(m[1]):0;
+  return n>=2 ? n : null;
+}
 function wodTimerConfig(block){
   var txt=String((block&&block.text)||""),seconds=parseTimeToSeconds(block&&block.time),label="Timer",mode="down",isEmom=false;
   var fmtMin=wodFormatMinutes(txt);
@@ -727,7 +739,8 @@ function wodTimerConfig(block){
   else if(wodIsForTime(txt)){label="CAP "+Math.round(seconds/60)+" min";mode="up";}
   else if(/zone\s*2/i.test(txt)&&seconds){label="Zone 2 "+Math.round(seconds/60)+" min";}
   if(!seconds){seconds=8*60;label="Timer 8 min";}
-  return{seconds:seconds,label:label,mode:mode,isEmom:isEmom,intervals:intervals};
+  var rounds=intervals?null:wodRoundsCount(txt);
+  return{seconds:seconds,label:label,mode:mode,isEmom:isEmom,intervals:intervals,rounds:rounds};
 }
 function stopWodTimer(){
   if(wodTimer.interval){clearInterval(wodTimer.interval);wodTimer.interval=null;}
@@ -1264,6 +1277,12 @@ function parseWodStructure(text){
     });
     if(moves.length) return moves;
   }
+
+  // V5.4.14 — « 3 rounds 12 Wall Balls + … » / « 3 tours de 15 cal vélo + … » :
+  // le nombre de tours n'est pas les reps du premier mouvement (la pastille
+  // affichait « 3 | rounds 12 wall balls »). Le nombre de tours vit sur le
+  // chrono (wodRoundsCount), la pastille garde ses 12 reps.
+  main = main.replace(/^\s*\d{1,2}\s*(?:rounds?|tours?|rondes?)\b(?:\s+(?:de|of|qualité))?\s*:?\s*(?=\d)/i,'');
 
   splitWodSegments(main).forEach(function(part){
     // Stations numérotées sans reps (« 1) cal Row, 2) Wall Balls ») : le
