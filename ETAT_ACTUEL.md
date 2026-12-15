@@ -6,7 +6,7 @@ Version actuelle : V5.4.16
 
 ### Peak ajusté aux fêtes et au voyage au Mexique
 
-- **Peak — Fêtes + Mexique** (privé, 6 semaines, 21 décembre → 31 janvier) : deux séances par semaine aux fêtes (lundi, mardi), S3-S5 du Peak, séances courtes au poids du corps au Mexique (20-28 janvier), re-test du WOD long au retour. Ensuite, `competition_peak` reprend à la semaine qui colle à la première épreuve de février.
+- **Peak — Fêtes + Mexique** (privé, 6 semaines, 21 décembre → 31 janvier) : deux séances par semaine aux fêtes (lundi, mardi), S3-S5 du Peak, séances courtes au poids du corps au Mexique (20-28 janvier), re-test du WOD long au retour. Ensuite, `competition_peak` reprend à la semaine qui colle à la première épreuve de février. Épaule (cou à 2/10) : aucun Strict Press ni autre poussée au-dessus de la tête, retour par marches en S1-S2 (ring rows et wall balls 14 lb, puis pull-ups stricts 4×3 et 20 lb).
 
 ### Format du metcon en gros à la place du titre
 

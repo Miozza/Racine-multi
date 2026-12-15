@@ -1121,9 +1121,9 @@
     },
     {
       "path": "dev/peak_fetes_mexique_checks.js",
-      "size": 4215,
-      "lines": 74,
-      "role": "Contrat du Peak - Fetes + Mexique : 6 semaines vers competition_peak, prive, deux seances aux fetes sans perdre l'essentiel du Peak, S3-S5 identiques au Peak, seances de voyage au poids du corps de 16 min au plus, re-test du WOD long au retour, duree reelle de 70 min au plus.",
+      "size": 6645,
+      "lines": 100,
+      "role": "Contrat du Peak - Fetes + Mexique : 6 semaines vers competition_peak, prive, deux seances aux fetes sans perdre l'essentiel du Peak, S3-S5 identiques au Peak, seances de voyage au poids du corps de 16 min au plus, re-test du WOD long au retour, duree reelle de 70 min au plus. Epaule (cou a 2/10) : aucun Strict Press, Push Press, Jerk, Thruster ni Snatch ; retour overhead par marches en S1-S2.",
       "category": "ACTIF",
       "exposes": [],
       "consumedBy": [
@@ -2917,8 +2917,8 @@
     },
     {
       "path": "programs/peak_fetes_mexique.js",
-      "size": 10153,
-      "lines": 162,
+      "size": 13283,
+      "lines": 198,
       "role": "Programme autonome (getBlocks/getWodText/dayMeta/cycleRules) : Peak - Fetes + Mexique, 6 semaines qui remplacent le debut de competition_peak (2 seances par semaine aux fetes, voyage au Mexique du 20 au 28 janvier en seances courtes au poids du corps). Reprend les seances du Peak par getBlocks, sans charge ecrite. Prive, enregistre dans window.COACH_BERTIN_PROGRAMS et indexe par programs/index.js.",
       "category": "ACTIF",
       "exposes": [
