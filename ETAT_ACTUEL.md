@@ -1,8 +1,12 @@
-# ETAT ACTUEL — V5.4.15
+# ETAT ACTUEL — V5.4.16
 
-Version actuelle : V5.4.15
+Version actuelle : V5.4.16
 
 ## État courant
+
+### Peak ajusté aux fêtes et au voyage au Mexique
+
+- **Peak — Fêtes + Mexique** (privé, 6 semaines, 21 décembre → 31 janvier) : deux séances par semaine aux fêtes (lundi, mardi), S3-S5 du Peak, séances courtes au poids du corps au Mexique (20-28 janvier), re-test du WOD long au retour. Ensuite, `competition_peak` reprend à la semaine qui colle à la première épreuve de février.
 
 ### Format du metcon en gros à la place du titre
 

@@ -1,3 +1,12 @@
+## V5.4.16 — Peak ajusté aux fêtes et au voyage au Mexique
+
+**Pourquoi** : le 2026-12-15, l'athlète annonce deux séances par semaine seulement pendant les fêtes (lundi, mardi), puis un voyage au Mexique du 20 au 28 janvier 2027, où il n'a jamais réussi à s'entraîner. La compétition (une épreuve par semaine, quatre semaines) tombe en février, date à confirmer.
+
+- **Nouveau programme privé `peak_fetes_mexique`** (`programs/peak_fetes_mexique.js`) : six semaines, du 21 décembre au 31 janvier, qui remplacent le début de `competition_peak`. S1-S2 : quatre jours en deux (lundi : Power Clean, Front Squat, WOD Open court ; mardi : gymnastics, WOD long, posture ; jeudi et vendredi : marche). S3-S4 et S5 lundi-mardi : séances du Peak telles quelles. Voyage (S5 jeudi-vendredi, S6 lundi-mardi) : AMRAP 15 et EMOM 16 au poids du corps. S6 vendredi : re-test du WOD long du 22 décembre. Les séances viennent de `competition_peak.getBlocks` : aucune charge écrite, mêmes metcons. Au retour, `competition_peak` reprend à la semaine qui colle à la première épreuve.
+- **Catalogue** : entrée privée dans `programs/index.js`, accordée au profil propriétaire par `reconcileOwnerPermissions`. `competition_peak` (public) n'est pas touché.
+- **Garde-fous** : `dev/peak_fetes_mexique_checks.js` (ajouté à la liste de publication).
+- **Données** : aucune clé, aucun schéma touché.
+
 ## V5.4.15 — Format du metcon en gros à la place du titre
 
 **Pourquoi** : le 2026-12-14, l'athlète demande que le temps et le nombre de tours soient dans le titre ou à sa place, à la même grosseur, pour les lire sans lunettes, et qu'ils restent aussi sur le chrono.

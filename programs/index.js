@@ -55,6 +55,7 @@
     { id: "phase2_fable5", file: "programs/phase2_fable5.js", name: "Phase 2 — Fable 5", phase: 2, macroRole: "main", macroStatus: "option phase 2 Bertin", durationWeeks: 8, minWeeks: 8, maxWeeks: 10, visibility: "private", objective: "force", frequency: 4, suggestedNext: ["pont_peak", "force_performance", "competition_peak"] },
     { id: "pont_peak", file: "programs/pont_peak.js", name: "Phase 3 — Pont Peak", phase: 3, macroRole: "main", macroStatus: "pont vers Peak Bertin", durationWeeks: 7, minWeeks: 7, maxWeeks: 7, visibility: "private", objective: "force", frequency: 4, suggestedNext: ["competition_peak"] },
     { id: "moteur_jambes", file: "programs/moteur_jambes.js", name: "Pont — Moteur + jambes", phase: 3, macroRole: "main", macroStatus: "pont épaule épargnée Bertin", durationWeeks: 7, minWeeks: 5, maxWeeks: 7, visibility: "private", objective: "force + moteur", frequency: 4, suggestedNext: ["competition_peak"] },
+    { id: "peak_fetes_mexique", file: "programs/peak_fetes_mexique.js", name: "Peak — Fêtes + Mexique", phase: 4, macroRole: "main", macroStatus: "Peak ajusté Bertin (fêtes + voyage)", durationWeeks: 6, minWeeks: 6, maxWeeks: 6, visibility: "private", objective: "performance RX", frequency: 4, suggestedNext: ["competition_peak"] },
     // PUBLIC depuis V5.2.28, décision explicite (2026-10-17) : les profils
     // vivent sur chaque téléphone, l'athlète doit pouvoir le choisir lui-même
     // dans l'onglet Cycle. Écrit pour un coureur de cross-country (cheville et
