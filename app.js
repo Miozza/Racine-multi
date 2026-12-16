@@ -1,5 +1,5 @@
-// Racine V5.4.15 — Format du metcon en gros à la place du titre
-var APP_VERSION = "V5.4.15";
+// Racine V5.4.16 — Peak ajusté aux fêtes et au voyage au Mexique
+var APP_VERSION = "V5.4.16";
 
 // Architecture stable
 // programs/*.js = plan prévu
