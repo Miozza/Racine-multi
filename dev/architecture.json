@@ -1121,9 +1121,9 @@
     },
     {
       "path": "dev/peak_fetes_mexique_checks.js",
-      "size": 9014,
-      "lines": 127,
-      "role": "Contrat du Peak - Fetes + Mexique : 6 semaines vers competition_peak, prive, deux seances aux fetes sans perdre l'essentiel du Peak, S3-S5 identiques au Peak, seances de voyage au poids du corps de 16 min au plus, re-test du WOD long au retour, duree reelle de 70 min au plus. Epaule (cou a 2/10) : aucun Strict Press, Push Press, Jerk, Thruster ni Snatch ; retour overhead par marches en S1-S2. Masse (V5.4.17) : en S1-S4, force a charges plus legeres et plus de reps (Front Squat 8-10, bloc RDL + row 10-12).",
+      "size": 9394,
+      "lines": 129,
+      "role": "Contrat du Peak - Fetes + Mexique : 6 semaines vers competition_peak, prive, deux seances aux fetes sans perdre l'essentiel du Peak, S3-S5 identiques au Peak, seances de voyage au poids du corps de 16 min au plus, re-test du WOD long au retour, duree reelle de 70 min au plus. Epaule (cou a 2/10) : aucun Strict Press, Push Press, Jerk, Thruster ni Snatch ; retour overhead par marches en S1-S2. Masse (V5.4.17) : en S1-S4, force a charges plus legeres et plus de reps (Front Squat 8-10, bloc RDL + Ring Row 10-12, aucun row poitrine appuyée).",
       "category": "ACTIF",
       "exposes": [],
       "consumedBy": [
@@ -2917,9 +2917,9 @@
     },
     {
       "path": "programs/peak_fetes_mexique.js",
-      "size": 17222,
-      "lines": 252,
-      "role": "Programme autonome (getBlocks/getWodText/dayMeta/cycleRules) : Peak - Fetes + Mexique, 6 semaines qui remplacent le debut de competition_peak (2 seances par semaine aux fetes, voyage au Mexique du 20 au 28 janvier en seances courtes au poids du corps). Reprend les seances du Peak par getBlocks, sans charge ecrite. Prive, enregistre dans window.COACH_BERTIN_PROGRAMS et indexe par programs/index.js. Masse (V5.4.17) : en S1-S4, force a charges plus legeres et plus de reps (Front Squat 8-10, bloc RDL + row 10-12).",
+      "size": 17521,
+      "lines": 253,
+      "role": "Programme autonome (getBlocks/getWodText/dayMeta/cycleRules) : Peak - Fetes + Mexique, 6 semaines qui remplacent le debut de competition_peak (2 seances par semaine aux fetes, voyage au Mexique du 20 au 28 janvier en seances courtes au poids du corps). Reprend les seances du Peak par getBlocks, sans charge ecrite. Prive, enregistre dans window.COACH_BERTIN_PROGRAMS et indexe par programs/index.js. Masse (V5.4.17) : en S1-S4, force a charges plus legeres et plus de reps (Front Squat 8-10, bloc RDL + Ring Row 10-12, aucun row poitrine appuyée).",
       "category": "ACTIF",
       "exposes": [
         "getBlocks",

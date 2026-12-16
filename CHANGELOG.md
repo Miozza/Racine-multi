@@ -3,7 +3,7 @@
 **Pourquoi** : le 2026-12-16, l'athlète veut quitter la force à 3-6 reps pour des charges plus légères et plus de répétitions : prendre de la masse sans risque de blessure (épaule encore à 2 sur 10 au cou).
 
 - **Force → masse, S1-S4** (`programs/peak_fetes_mexique.js`, table `HYP`) : lundi aux fêtes, jeudi en S3-S4. Front Squat 4×8 à 155-165 lb (S1), 4×8 à 165-175 lb (S2), 4×10 à 155-165 lb (S3), 3×8 à 170-180 lb (S4), descente en 2 sec, au lieu de 4×4 à 3×3 à 205-240 lb. Power Clean gardé à 2 reps par série en EMOM 6-7, plus léger (115-145 lb au lieu de 140-180 lb) : un clean en série longue se dégrade et blesse.
-- **Bloc « Masse » après le WOD** : Barbell RDL et Chest Supported Row en alternance, 10-12 reps (2×10 en S4, semaine des chippers). Placé après le metcon, il saute en premier si le temps manque. Chaque série s'arrête 2 reps avant l'échec.
+- **Bloc « Masse » après le WOD** : Barbell RDL et Ring Row en alternance, 10-12 reps (le Ring Row se durcit en couchant le corps, puis pieds sur une boîte ; pas de row poitrine appuyée : pas l'équipement et mouvement refusé par l'athlète) (2×10 en S4, semaine des chippers). Placé après le metcon, il saute en premier si le temps manque. Chaque série s'arrête 2 reps avant l'échec.
 - **Inchangé** : les metcons (power cleans 135 lb, wall balls 20 lb : standards de compétition), S5 et S6, les règles de l'épaule et du cou. `competition_peak` (public) n'est pas touché.
 - **Durée** : 69-70 min réelles au plus (`CoachTimeBudget`).
 - **Garde-fous** : `dev/peak_fetes_mexique_checks.js`, section 8 (Front Squat ≥ 8 reps et plus léger que le Peak, Power Clean à 2 reps et plus léger, bloc masse ≥ 10 reps après le WOD) ; le jeudi S3-S4 garde l'échauffement et le WOD du Peak à l'identique.

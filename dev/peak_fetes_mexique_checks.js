@@ -115,12 +115,14 @@ const cpPlan = w => CP.getBlocks('jeudi', w).flatMap(b => b.exercises || []);
   const cpFs = cpPlan(w).find(e => e.name === 'Front Squat'), cpPc = cpPlan(w).find(e => e.name === 'Power Clean');
   assert(reps >= 8 && top(fs.load) < top(cpFs.load) && top(fs.load) <= 180, 'S' + w + ' ' + d + ' : Front Squat ' + fs.format + ' à ' + fs.load + ', plus léger que le Peak (' + cpFs.load + ')');
   assert(/2 reps/.test(pc.format) && top(pc.load) < top(cpPc.load) && top(pc.load) <= 145, 'S' + w + ' ' + d + ' : Power Clean à 2 reps, ' + pc.load + ' (Peak : ' + cpPc.load + ')');
-  const rdl = exOf(d, w, 'Barbell RDL'), row = exOf(d, w, 'Chest Supported Row');
+  const rdl = exOf(d, w, 'Barbell RDL'), row = exOf(d, w, 'Ring Row');
   assert(rdl && row && [rdl, row].every(e => Number((e.format.match(/×\s*(\d+)/) || [])[1]) >= 10 && /2 reps avant l'échec/.test(e.note)),
-    'S' + w + ' ' + d + ' : bloc masse RDL + row, 10 reps et plus, arrêt 2 reps avant l\'échec');
+    'S' + w + ' ' + d + ' : bloc masse RDL + ring row, 10 reps et plus, arrêt 2 reps avant l\'échec');
+  assert(!P.getBlocks(d, w).some(b => (b.exercises || []).some(e => /chest supported|chest row/i.test(e.name))), 'S' + w + ' ' + d + ' : aucun row poitrine appuyée (pas d\'équipement, mouvement refusé)');
   const blocks = P.getBlocks(d, w), iw = blocks.findIndex(b => b.kind === 'wod'), im = blocks.findIndex(b => /Masse/.test(b.title));
   assert(im > iw, 'S' + w + ' ' + d + ' : le bloc masse vient après le WOD (il saute en premier si le temps manque)');
 });
+for(let w = 1; w <= 6; w++) P.days.forEach(d => assert(!everything(d, w).some(n => /chest supported|chest row/i.test(n)), 'S' + w + ' ' + d + ' : aucun row poitrine appuyée'));
 assert(P.cycleRules.some(r => /Masse/.test(r) && /2 reps avant l'échec/.test(r)), 'cycleRules : règle de la masse');
 
 if(failures){ console.error('\n' + failures + ' échec(s).'); process.exit(1); }

@@ -34,7 +34,8 @@
 // Squat 3-4×8-10 à 60-68 % du max de référence (265 lb), Power Clean gardé à
 // 2 reps par série mais plus léger (115-145 lb, 55-70 % de 205) parce qu'un
 // clean en série longue se dégrade et blesse, puis un bloc « Masse » après le
-// WOD : Barbell RDL et Chest Supported Row, 10-12 reps. Chaque série s'arrête
+// WOD : Barbell RDL et Ring Row (pas de row poitrine appuyée : pas l'équipement,
+// et Bertin n'aime pas ce mouvement), 10-12 reps. Chaque série s'arrête
 // 2 reps avant l'échec. Les charges des metcons (power cleans 135 lb, wall
 // balls 20 lb) sont les standards de compétition : inchangées.
 // Voyage : poids du corps, 15-20 min, aucune charge, aucun matériel. Le
@@ -75,11 +76,11 @@
   // ─── Masse : charges plus légères, plus de reps (S1-S4) ────────────────────
   var STOP = "Arrête chaque série 2 reps avant l'échec : la masse vient du volume, pas de la dernière rep.";
   var HYP = {
-    1:{clean:"EMOM 6 : 2 reps", cleanLoad:"115-125 lb", front:"4×8",  frontLoad:"155-165 lb", rdl:"3×10", rdlLoad:"135-145 lb", row:"3×12", rowLoad:"75-85 lb"},
-    2:{clean:"EMOM 7 : 2 reps", cleanLoad:"125-135 lb", front:"4×8",  frontLoad:"165-175 lb", rdl:"3×10", rdlLoad:"145-155 lb", row:"3×12", rowLoad:"85 lb"},
-    3:{clean:"EMOM 7 : 2 reps", cleanLoad:"135-145 lb", front:"4×10", frontLoad:"155-165 lb", rdl:"3×12", rdlLoad:"145-155 lb", row:"3×12", rowLoad:"85-95 lb"},
+    1:{clean:"EMOM 6 : 2 reps", cleanLoad:"115-125 lb", front:"4×8",  frontLoad:"155-165 lb", rdl:"3×10", rdlLoad:"135-145 lb", row:"3×12", rowLoad:"poids du corps", rowCue:"pieds au sol, corps à 45°"},
+    2:{clean:"EMOM 7 : 2 reps", cleanLoad:"125-135 lb", front:"4×8",  frontLoad:"165-175 lb", rdl:"3×10", rdlLoad:"145-155 lb", row:"3×12", rowLoad:"poids du corps", rowCue:"pieds au sol, corps plus horizontal"},
+    3:{clean:"EMOM 7 : 2 reps", cleanLoad:"135-145 lb", front:"4×10", frontLoad:"155-165 lb", rdl:"3×12", rdlLoad:"145-155 lb", row:"3×12", rowLoad:"poids du corps", rowCue:"pieds sur une boîte"},
     // S4 : semaine des chippers, le volume de force baisse.
-    4:{clean:"EMOM 6 : 2 reps", cleanLoad:"135-145 lb", front:"3×8",  frontLoad:"170-180 lb", rdl:"2×10", rdlLoad:"155-165 lb", row:"2×10", rowLoad:"95 lb"}
+    4:{clean:"EMOM 6 : 2 reps", cleanLoad:"135-145 lb", front:"3×8",  frontLoad:"170-180 lb", rdl:"2×10", rdlLoad:"155-165 lb", row:"2×10", rowLoad:"poids du corps", rowCue:"pieds sur une boîte, 2 sec en descente"}
   };
   // Remplace le Power Clean et le Front Squat lourds du Peak (jeudi).
   function massStrength(thu, week, cl, fl){
@@ -95,7 +96,7 @@
     var h = HYP[week];
     return {time:week === 4 ? "8 min" : "10 min", title:l + ". Masse (en alternance)", tag:"Hypertrophie", kind:"accessory", exercises:[
       ex("Barbell RDL", h.rdl, h.rdlLoad, "0:30 avant le row", "Charnière propre, dos neutre, barre près des jambes. " + STOP),
-      ex("Chest Supported Row", h.row, h.rowLoad, "0:45", "Poitrine appuyée : le cou ne travaille pas. Omoplates serrées 1 sec en haut. " + STOP)
+      ex("Ring Row", h.row, h.rowLoad, "0:45", "Pour la masse du dos, sans barre ni banc : " + h.rowCue + ". Omoplates serrées 1 sec en haut, cou long, le regard au plafond. " + STOP)
     ]};
   }
   function massThursday(week){
@@ -230,7 +231,7 @@
     cycleRules: [
       "S1-S2 : deux séances par semaine. Le WOD n'est jamais coupé ; si le temps manque, c'est l'accessoire de fin qui saute.",
       "Épaule : aucun Strict Press, Push Press, Jerk, Thruster ni Snatch dans ce bloc. Cou au-dessus de 2 sur 10 pendant ou le lendemain : ring rows au lieu des pull-ups, air squats ballon à la poitrine au lieu des wall balls, band pull-apart au lieu du Farmer Carry.",
-      "Masse, S1-S4 : Front Squat 8-10 reps à charge modérée, Power Clean à 2 reps plus léger, Barbell RDL et Chest Supported Row 10-12 reps. Chaque série s'arrête 2 reps avant l'échec. Les charges des metcons restent celles de la compétition.",
+      "Masse, S1-S4 : Front Squat 8-10 reps à charge modérée, Power Clean à 2 reps plus léger, Barbell RDL et Ring Row 10-12 reps. Chaque série s'arrête 2 reps avant l'échec. Les charges des metcons restent celles de la compétition.",
       "S3-S5 lundi-mardi et vendredi : séances du Peak telles quelles, mêmes metcons.",
       "Voyage : poids du corps seulement, 15-16 min. Le minimum qui compte : 2 séances sur 4, plus la marche du matin.",
       "Une séance de voyage manquée ne se rattrape pas : la suivante reste courte.",
