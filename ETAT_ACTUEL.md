@@ -1,12 +1,12 @@
-# ETAT ACTUEL — V5.4.16
+# ETAT ACTUEL — V5.4.17
 
-Version actuelle : V5.4.16
+Version actuelle : V5.4.17
 
 ## État courant
 
 ### Peak ajusté aux fêtes et au voyage au Mexique
 
-- **Peak — Fêtes + Mexique** (privé, 6 semaines, 21 décembre → 31 janvier) : deux séances par semaine aux fêtes (lundi, mardi), S3-S5 du Peak, séances courtes au poids du corps au Mexique (20-28 janvier), re-test du WOD long au retour. Ensuite, `competition_peak` reprend à la semaine qui colle à la première épreuve de février. Épaule (cou à 2/10) : aucun Strict Press ni autre poussée au-dessus de la tête, retour par marches en S1-S2 (ring rows et wall balls 14 lb, puis pull-ups stricts 4×3 et 20 lb).
+- **Peak — Fêtes + Mexique** (privé, 6 semaines, 21 décembre → 31 janvier) : deux séances par semaine aux fêtes (lundi, mardi), S3-S5 du Peak, séances courtes au poids du corps au Mexique (20-28 janvier), re-test du WOD long au retour. Ensuite, `competition_peak` reprend à la semaine qui colle à la première épreuve de février. Épaule (cou à 2/10) : aucun Strict Press ni autre poussée au-dessus de la tête, retour par marches en S1-S2 (ring rows et wall balls 14 lb, puis pull-ups stricts 4×3 et 20 lb). Masse (V5.4.17) : en S1-S4, Front Squat 8-10 reps à charge modérée, Power Clean à 2 reps plus léger, bloc Barbell RDL + Chest Supported Row à 10-12 reps après le WOD, arrêt 2 reps avant l'échec.
 
 ### Format du metcon en gros à la place du titre
 

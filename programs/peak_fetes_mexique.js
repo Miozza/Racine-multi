@@ -28,11 +28,21 @@
 // Carry remplacé par Band Pull-Apart (le trapèze tire sur le cou). Power
 // Clean seulement si le test du jeudi 17 décembre passe. Dès S3, le Peak tel
 // quel, avec la règle du 0-2 sur 10, lendemain compris (cycleRules).
+// MASSE (2026-12-16, demande de Bertin) : la force à 3-6 reps devient de
+// l'hypertrophie à charges plus légères, pour prendre de la masse sans risque
+// de blessure. S1-S4 seulement (lundi aux fêtes, jeudi en S3-S4) : Front
+// Squat 3-4×8-10 à 60-68 % du max de référence (265 lb), Power Clean gardé à
+// 2 reps par série mais plus léger (115-145 lb, 55-70 % de 205) parce qu'un
+// clean en série longue se dégrade et blesse, puis un bloc « Masse » après le
+// WOD : Barbell RDL et Chest Supported Row, 10-12 reps. Chaque série s'arrête
+// 2 reps avant l'échec. Les charges des metcons (power cleans 135 lb, wall
+// balls 20 lb) sont les standards de compétition : inchangées.
 // Voyage : poids du corps, 15-20 min, aucune charge, aucun matériel. Le
 // minimum qui compte : 2 séances sur les 4 prévues, plus la marche du matin.
 //
 // CHARGES — celles de competition_peak, déjà à l'échelle de l'athlète de
-// référence (scripts/profiles/reference.js). Aucune charge écrite ici.
+// référence (scripts/profiles/reference.js), sauf le bloc masse (HYP) écrit
+// ici sur la même échelle.
 // Garde-fou : dev/peak_fetes_mexique_checks.js.
 
 (function(){
@@ -62,14 +72,57 @@
   function warmup(text){ return {time:"8 min", title:"Warm-up compétition", tag:"Préparation", kind:"warmup", text:text}; }
   function mob(text){ return {time:"5 min", title:"Mobilité / retour au calme", tag:"Mobilité", kind:"mobility", text:text}; }
 
+  // ─── Masse : charges plus légères, plus de reps (S1-S4) ────────────────────
+  var STOP = "Arrête chaque série 2 reps avant l'échec : la masse vient du volume, pas de la dernière rep.";
+  var HYP = {
+    1:{clean:"EMOM 6 : 2 reps", cleanLoad:"115-125 lb", front:"4×8",  frontLoad:"155-165 lb", rdl:"3×10", rdlLoad:"135-145 lb", row:"3×12", rowLoad:"75-85 lb"},
+    2:{clean:"EMOM 7 : 2 reps", cleanLoad:"125-135 lb", front:"4×8",  frontLoad:"165-175 lb", rdl:"3×10", rdlLoad:"145-155 lb", row:"3×12", rowLoad:"85 lb"},
+    3:{clean:"EMOM 7 : 2 reps", cleanLoad:"135-145 lb", front:"4×10", frontLoad:"155-165 lb", rdl:"3×12", rdlLoad:"145-155 lb", row:"3×12", rowLoad:"85-95 lb"},
+    // S4 : semaine des chippers, le volume de force baisse.
+    4:{clean:"EMOM 6 : 2 reps", cleanLoad:"135-145 lb", front:"3×8",  frontLoad:"170-180 lb", rdl:"2×10", rdlLoad:"155-165 lb", row:"2×10", rowLoad:"95 lb"}
+  };
+  // Remplace le Power Clean et le Front Squat lourds du Peak (jeudi).
+  function massStrength(thu, week, cl, fl){
+    var h = HYP[week];
+    var a = letter(find(thu, "main"), cl), b = letter(find(thu, "accessory"), fl);
+    a.time = "8 min"; a.title = cl + ". Power Clean technique";
+    a.exercises = [ex("Power Clean", h.clean, h.cleanLoad, "reste de la minute", "Plus léger que le Peak, mais toujours 2 reps par série : un clean en série longue se dégrade et c'est là qu'on se blesse. Vitesse et réception propre.")];
+    b.time = week === 4 ? "10 min" : "12 min"; b.title = fl + ". Front Squat — masse"; b.tag = "Hypertrophie";
+    b.exercises = [ex("Front Squat", h.front, h.frontLoad, "1:30", "Descente contrôlée en 2 sec, coudes hauts. " + STOP)];
+    return [a, b];
+  }
+  function massBlock(week, l){
+    var h = HYP[week];
+    return {time:week === 4 ? "8 min" : "10 min", title:l + ". Masse (en alternance)", tag:"Hypertrophie", kind:"accessory", exercises:[
+      ex("Barbell RDL", h.rdl, h.rdlLoad, "0:30 avant le row", "Charnière propre, dos neutre, barre près des jambes. " + STOP),
+      ex("Chest Supported Row", h.row, h.rowLoad, "0:45", "Poitrine appuyée : le cou ne travaille pas. Omoplates serrées 1 sec en haut. " + STOP)
+    ]};
+  }
+  function massThursday(week){
+    var thu = peak("jeudi", week);
+    var s = massStrength(thu, week, "A", "B");
+    var out = [];
+    thu.forEach(function(blk){
+      if(blk.kind === "main") out.push(s[0]);
+      else if(blk.kind === "accessory") out.push(s[1]);
+      else {
+        if(blk.kind === "mobility") out.push(massBlock(week, "D"));
+        out.push(blk);
+      }
+    });
+    return out;
+  }
+
   // ─── Fêtes : quatre jours en deux ──────────────────────────────────────────
   function holidayMonday(week){
     var thu = peak("jeudi", week), mon = peak("lundi", week);
+    var s = massStrength(thu, week, "A", "B");
     return [
       warmup("Row 3 min + front rack stretch 1 min + tall muscle clean 2×5 + front squat barre 2×5 + wall ball léger 2×8 + burpees step-down 2×5 + montée clean progressive."),
-      cleanGate(letter(find(thu, "main"), "A")),
-      letter(find(thu, "accessory"), "B"),
+      cleanGate(s[0]),
+      s[1],
       shoulderWod(letter(find(mon, "wod"), "C"), week),
+      massBlock(week, "D"),
       mob("Front rack stretch 1 min + lat stretch 1 min/côté + couch stretch 1 min/côté + respiration 1 min.")
     ];
   }
@@ -128,7 +181,7 @@
       if(day === "mardi") return holidayTuesday(week);
       return walkDay("Semaine des fêtes : deux séances seulement, lundi et mardi.");
     }
-    if(week <= 4) return peak(day, week);
+    if(week <= 4) return day === "jeudi" ? massThursday(week) : peak(day, week);
     if(week === 5){
       if(day === "lundi" || day === "mardi") return peak(day, 5);
       return travel(day === "jeudi" ? "A" : "B");
@@ -155,10 +208,10 @@
     days: ["lundi", "mardi", "jeudi", "vendredi"],
     weekLabels: ["S1 Fêtes", "S2 Fêtes", "S3 Intensité", "S4 Chipper", "S5 Benchmarks + départ", "S6 Mexique + retour"],
     weekGoals: [
-      "Fêtes : deux séances. Lundi haltéro + WOD court, mardi gymnastics + WOD long. Retour overhead en douceur : aucune suspension, wall balls 14 lb. Marche les autres jours.",
+      "Fêtes : deux séances. Lundi Power Clean technique, Front Squat 4×8 et bloc masse + WOD court, mardi gymnastics + WOD long. Retour overhead en douceur : aucune suspension, wall balls 14 lb. Marche les autres jours.",
       "Fêtes : même structure, un cran plus lourd et plus long. Pull-ups stricts 4×3 et wall balls 20 lb si S1 est restée à 2 sur 10 au plus. Marche les autres jours.",
-      "Retour à quatre jours, séances du Peak telles quelles. Intensité courte/moyenne : pousser sans exploser. Règle du cou toujours en place.",
-      "Chippers longs. Endurance musculaire et stratégie de cassure obligatoire.",
+      "Retour à quatre jours, séances du Peak, sauf le jeudi en masse (Front Squat 4×10, bloc masse). Intensité courte/moyenne : pousser sans exploser. Règle du cou toujours en place.",
+      "Chippers longs. Endurance musculaire et stratégie de cassure obligatoire. Jeudi : Front Squat 3×8, bloc masse.",
       "Benchmarks lundi et mardi pour te mesurer avant le départ. Jeudi et vendredi au Mexique : séance courte.",
       "Mexique : deux séances courtes visées, marche chaque matin. Vendredi au retour : re-test du WOD long du 22 décembre."
     ],
@@ -167,8 +220,8 @@
     mult: [0.70, 0.72, 0.75, 0.70, 0.78, 0.60],
     rest: "selon WOD",
     tag: "peak compétition",
-    versionDate: "2026-12-15",
-    versionLabel: "2026-12-15 — Peak ajusté aux fêtes (2 séances), au voyage au Mexique et au retour de l'épaule (cou 2/10, pas de strict press)",
+    versionDate: "2026-12-16",
+    versionLabel: "2026-12-16 — Peak ajusté aux fêtes (2 séances), au voyage au Mexique, au retour de l'épaule (cou 2/10, pas de strict press) et à la masse (charges plus légères, plus de reps)",
     getBlocks: function(day, week){ return window.RacineWod.fill(blocks(day, week)); },
     getWodText: function(day, week){
       var b = this.getBlocks(day, week).filter(function(x){ return x.kind === "wod"; })[0];
@@ -177,7 +230,8 @@
     cycleRules: [
       "S1-S2 : deux séances par semaine. Le WOD n'est jamais coupé ; si le temps manque, c'est l'accessoire de fin qui saute.",
       "Épaule : aucun Strict Press, Push Press, Jerk, Thruster ni Snatch dans ce bloc. Cou au-dessus de 2 sur 10 pendant ou le lendemain : ring rows au lieu des pull-ups, air squats ballon à la poitrine au lieu des wall balls, band pull-apart au lieu du Farmer Carry.",
-      "S3-S5 lundi-mardi : séances du Peak telles quelles, mêmes charges, mêmes metcons.",
+      "Masse, S1-S4 : Front Squat 8-10 reps à charge modérée, Power Clean à 2 reps plus léger, Barbell RDL et Chest Supported Row 10-12 reps. Chaque série s'arrête 2 reps avant l'échec. Les charges des metcons restent celles de la compétition.",
+      "S3-S5 lundi-mardi et vendredi : séances du Peak telles quelles, mêmes metcons.",
       "Voyage : poids du corps seulement, 15-16 min. Le minimum qui compte : 2 séances sur 4, plus la marche du matin.",
       "Une séance de voyage manquée ne se rattrape pas : la suivante reste courte.",
       "Au retour, competition_peak reprend à la semaine qui colle à la première épreuve (S6 simulation, S7 taper)."
@@ -185,11 +239,11 @@
     dayIntentions: {
       lundi: "Fêtes : haltéro + WOD Open court. Ensuite : séance du Peak. Mexique : séance voyage A.",
       mardi: "Fêtes : gymnastics + WOD long. Ensuite : séance du Peak. Mexique : séance voyage B.",
-      jeudi: "Fêtes : marche. S3-S4 : haltéro du Peak. Mexique : séance voyage A, puis retour.",
+      jeudi: "Fêtes : marche. S3-S4 : clean technique, Front Squat masse, WOD du Peak, bloc masse. Mexique : séance voyage A, puis retour.",
       vendredi: "Fêtes : marche. S3-S4 : WOD long du Peak. Mexique : séance voyage B, puis re-test au retour."
     },
     dayMeta: {
-      lundi:   {label:"Lundi",    base:"Haltéro + WOD court", focus:"Power Clean, Front Squat, WOD Open court."},
+      lundi:   {label:"Lundi",    base:"Haltéro + WOD court", focus:"Power Clean technique, Front Squat masse, WOD Open court, RDL et row."},
       mardi:   {label:"Mardi",    base:"Gym + WOD long",      focus:"Ring rows puis pull-ups stricts, V-ups, WOD long compétition, posture."},
       jeudi:   {label:"Jeudi",    base:"Haltéro / voyage",    focus:"Marche aux fêtes, haltéro du Peak, séance courte au Mexique."},
       vendredi:{label:"Vendredi", base:"WOD long / voyage",   focus:"Marche aux fêtes, WOD long du Peak, re-test au retour."}

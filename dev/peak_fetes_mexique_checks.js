@@ -11,6 +11,9 @@
     4. Voyage (S5 jeudi-vendredi, S6 lundi-mardi) : poids du corps, aucune
        charge, metcon de 16 min au plus.
     5. S6 vendredi : re-test du WOD long du mardi S1.
+    8. Masse (2026-12-16) : en S1-S4, Front Squat à 8 reps et plus, plus
+       léger que le Peak ; Power Clean à 2 reps, plus léger ; bloc RDL + row
+       à 10 reps et plus après le WOD, arrêt 2 reps avant l'échec.
     6. Durée réelle (scripts/session/time_budget.js) : ≤ 70 min.
     7. Épaule (2026-12-15, cou à 2/10, pas de Strict Press) : aucun Strict
        Press, Push Press, Jerk, Thruster ni Snatch sur les 6 semaines. S1 sans
@@ -56,7 +59,13 @@ const cpWod = (d, w) => CP.getBlocks(d, w).find(b => b.kind === 'wod');
 
 // 3.
 const same = (d, w) => JSON.stringify(P.getBlocks(d, w)) === JSON.stringify(CP.getBlocks(d, w));
-[3, 4].forEach(w => P.days.forEach(d => assert(same(d, w), 'S' + w + ' ' + d + ' : séance du Peak identique')));
+[3, 4].forEach(w => ['lundi', 'mardi', 'vendredi'].forEach(d => assert(same(d, w), 'S' + w + ' ' + d + ' : séance du Peak identique')));
+[3, 4].forEach(w => {
+  const mine = P.getBlocks('jeudi', w), cp = CP.getBlocks('jeudi', w);
+  const cpw = cp.find(b => b.kind === 'wod'), myw = mine.find(b => b.kind === 'wod');
+  assert(JSON.stringify(myw) === JSON.stringify(cpw) && JSON.stringify(mine[0]) === JSON.stringify(cp[0]),
+    'S' + w + ' jeudi : échauffement et WOD haltéro du Peak identiques, seule la force change');
+});
 ['lundi', 'mardi'].forEach(d => assert(same(d, 5), 'S5 ' + d + ' : benchmarks du Peak identiques'));
 
 // 4.
@@ -95,6 +104,24 @@ assert(pu2 && pu2.format === '4×3' && /ring rows/.test(pu2.note), 'S2 : Pull-Up
   ['lundi', 'mardi'].forEach(d => assert(/2 sur 10/.test(wods(d, w)[0].text), 'S' + w + ' ' + d + ' : règle du cou écrite dans le metcon'));
 });
 assert(P.cycleRules.some(r => /2 sur 10/.test(r) && /Strict Press/.test(r)), 'cycleRules : règle du cou et aucun Strict Press');
+
+// 8. Masse (2026-12-16) : charges plus légères, plus de reps, S1-S4.
+const exOf = (d, w, n) => P.getBlocks(d, w).flatMap(b => b.exercises || []).find(e => e.name === n);
+const top = l => Math.max(...String(l).match(/\d+/g).map(Number));
+const cpPlan = w => CP.getBlocks('jeudi', w).flatMap(b => b.exercises || []);
+[[1, 'lundi'], [2, 'lundi'], [3, 'jeudi'], [4, 'jeudi']].forEach(([w, d]) => {
+  const fs = exOf(d, w, 'Front Squat'), pc = exOf(d, w, 'Power Clean');
+  const reps = Number((fs.format.match(/×\s*(\d+)/) || [])[1]);
+  const cpFs = cpPlan(w).find(e => e.name === 'Front Squat'), cpPc = cpPlan(w).find(e => e.name === 'Power Clean');
+  assert(reps >= 8 && top(fs.load) < top(cpFs.load) && top(fs.load) <= 180, 'S' + w + ' ' + d + ' : Front Squat ' + fs.format + ' à ' + fs.load + ', plus léger que le Peak (' + cpFs.load + ')');
+  assert(/2 reps/.test(pc.format) && top(pc.load) < top(cpPc.load) && top(pc.load) <= 145, 'S' + w + ' ' + d + ' : Power Clean à 2 reps, ' + pc.load + ' (Peak : ' + cpPc.load + ')');
+  const rdl = exOf(d, w, 'Barbell RDL'), row = exOf(d, w, 'Chest Supported Row');
+  assert(rdl && row && [rdl, row].every(e => Number((e.format.match(/×\s*(\d+)/) || [])[1]) >= 10 && /2 reps avant l'échec/.test(e.note)),
+    'S' + w + ' ' + d + ' : bloc masse RDL + row, 10 reps et plus, arrêt 2 reps avant l\'échec');
+  const blocks = P.getBlocks(d, w), iw = blocks.findIndex(b => b.kind === 'wod'), im = blocks.findIndex(b => /Masse/.test(b.title));
+  assert(im > iw, 'S' + w + ' ' + d + ' : le bloc masse vient après le WOD (il saute en premier si le temps manque)');
+});
+assert(P.cycleRules.some(r => /Masse/.test(r) && /2 reps avant l'échec/.test(r)), 'cycleRules : règle de la masse');
 
 if(failures){ console.error('\n' + failures + ' échec(s).'); process.exit(1); }
 console.log('\nPeak — Fêtes + Mexique : contrat respecté.');
