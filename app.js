@@ -1,5 +1,5 @@
-// Racine V5.4.16 — Peak ajusté aux fêtes et au voyage au Mexique
-var APP_VERSION = "V5.4.16";
+// Racine V5.4.17 — Peak fêtes + Mexique : masse à charges plus légères
+var APP_VERSION = "V5.4.17";
 
 // Architecture stable
 // programs/*.js = plan prévu
