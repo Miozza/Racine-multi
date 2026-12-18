@@ -10,10 +10,16 @@
        jamais deux jours de suite, le WOD du 22 décembre reste celui du
        Peak S1 (re-test au retour). Intervalles lus par le chrono.
        Jeudi et vendredi : marche, aucun metcon.
-    3. S3-S4 et S5 lundi-mardi : les séances du Peak, identiques.
+    3. S3-S5 (recommandations acceptées le 2026-12-18) : le Peak, sauf
+       mardi S3-S4 Bench 3×8-10 + Pull-Up (4×4 en S3) au lieu du bloc
+       gymnastique, bras en circuit après le WOD, Bike au lieu du SkiErg,
+       ring rows si le cou dépasse 1 sur 10 ; Band Pull-Apart au lieu du
+       Farmer Carry (mardis S3-S5) ; lundi S4 = intervalles du 21 décembre ;
+       RDL 2×10 le jeudi S3, aucun RDL le jeudi S4. Le reste à l'identique.
     4. Voyage (S5 jeudi-vendredi, S6 lundi-mardi) : poids du corps, aucune
        charge, metcon de 16 min au plus.
-    5. S6 vendredi : re-test du WOD long du mardi S1.
+    5. S6 vendredi : re-test du mardi 22 décembre, même séance, même ballon
+       de 14 lb, le WOD à la même place (après le Bench).
     8. Masse (2026-12-16, revue le 2026-12-17) : Front Squat à 8 reps et
        plus, plus léger que le Peak ; Power Clean à 2 reps, plus léger ;
        RDL + tirage (S1-S2 avant le WOD, S3-S4 après) ; Bench et bras 8-15
@@ -91,14 +97,33 @@ assert(lad.wod.format === 'fortime' && lad.wod.ladder === '21-15-9' && Number(la
 assert(up.wod.format === 'amrap' && /échelle montante/.test(up.text) && /Push-Ups/.test(moveNames(up)), 'S2 mardi : AMRAP en échelle montante avec push-ups');
 // 3.
 const same = (d, w) => JSON.stringify(P.getBlocks(d, w)) === JSON.stringify(CP.getBlocks(d, w));
-[3, 4].forEach(w => ['lundi', 'mardi', 'vendredi'].forEach(d => assert(same(d, w), 'S' + w + ' ' + d + ' : séance du Peak identique')));
+[[3, 'lundi'], [3, 'vendredi'], [4, 'vendredi'], [5, 'lundi']].forEach(([w, d]) => assert(same(d, w), 'S' + w + ' ' + d + ' : séance du Peak identique'));
+// Mardis S3-S5 : Bench + tirage (S3-S4), pas de SkiErg, pas de Farmer Carry.
+const blockOf = (d, w, n) => P.getBlocks(d, w).find(b => (b.exercises || []).some(e => e.name === n));
+[3, 4].forEach(w => {
+  const a = blockOf('mardi', w, 'Bench Press'), pu = a && a.exercises.find(e => e.name === 'Pull-Up');
+  const b = P.getBlocks('mardi', w), iw = b.findIndex(x => x.kind === 'wod'), ia = b.findIndex(x => (x.exercises || []).some(e => e.name === 'Triceps Rope Pushdown'));
+  assert(a && a.kind === 'main' && a.exercises.find(e => e.name === 'Bench Press').format === '3×8-10' && pu, 'S' + w + ' mardi : Bench 3×8-10 + Pull-Up à la place du bloc gymnastique');
+  assert(ia > iw && b[ia].exercises.some(e => /Curl/.test(e.name)), 'S' + w + ' mardi : bras après le WOD');
+  const myw = wods('mardi', w)[0], cpw = cpWod('mardi', w);
+  assert(!/ski/i.test(myw.text) && /Bike/.test(moveNames(myw)) && /1 sur 10/.test(myw.text) && myw.wod.format === cpw.wod.format && myw.wod.moves.length === cpw.wod.moves.length,
+    'S' + w + ' mardi : WOD du Peak, Bike au lieu du SkiErg, ring rows si le cou dépasse 1 sur 10');
+});
+assert(blockOf('mardi', 3, 'Pull-Up').exercises.find(e => e.name === 'Pull-Up').format === '4×4', 'S3 mardi : Pull-Up 4×4, pas 5×4-6, en sortant de 4×3');
+for(let w = 1; w <= 6; w++) P.days.forEach(d => assert(!names(d, w).includes('Farmer Carry') && !/skierg|\bski\b/i.test(JSON.stringify(P.getBlocks(d, w))), 'S' + w + ' ' + d + ' : ni Farmer Carry, ni SkiErg'));
+const s5 = P.getBlocks('mardi', 5), cs5 = CP.getBlocks('mardi', 5);
+assert(JSON.stringify(s5.find(b => b.kind === 'wod')) === JSON.stringify(cs5.find(b => b.kind === 'wod')) && JSON.stringify(s5.find(b => b.kind === 'main')) === JSON.stringify(cs5.find(b => b.kind === 'main')),
+  'S5 mardi : benchmark Helen et bloc gymnastique du Peak identiques');
+// Lundi S4 : les intervalles du 21 décembre, même texte.
+assert(wods('lundi', 4)[0].text.startsWith(wods('lundi', 1)[0].text.split(' Score')[0].split('.')[0]) && IT.parse(wods('lundi', 4)[0].text).rounds === 5,
+  'S4 lundi : intervalles « Contre toi-même » du 21 décembre, lus par le chrono');
 [3, 4].forEach(w => {
   const mine = P.getBlocks('jeudi', w), cp = CP.getBlocks('jeudi', w);
   const cpw = cp.find(b => b.kind === 'wod'), myw = mine.find(b => b.kind === 'wod');
   assert(JSON.stringify(myw) === JSON.stringify(cpw) && JSON.stringify(mine[0]) === JSON.stringify(cp[0]),
     'S' + w + ' jeudi : échauffement et WOD haltéro du Peak identiques, seule la force change');
 });
-['lundi', 'mardi'].forEach(d => assert(same(d, 5), 'S5 ' + d + ' : benchmarks du Peak identiques'));
+
 
 // 4.
 const LOADED = /\b(?:lb|kg|po)\b|wall ?ball|swing|clean|thruster|dumbbell|kettlebell/i;
@@ -109,8 +134,11 @@ const LOADED = /\b(?:lb|kg|po)\b|wall ?ball|swing|clean|thruster|dumbbell|kettle
 });
 
 // 5.
-assert(wods('vendredi', 6)[0].wod.moves.map(m => m.name).join() === wods('mardi', 1)[0].wod.moves.map(m => m.name).join()
-  && /22 décembre/.test(wods('vendredi', 6)[0].text), 'S6 vendredi : re-test du WOD long du 22 décembre');
+const retest = wods('vendredi', 6)[0], day22 = wods('mardi', 1)[0];
+assert(JSON.stringify(retest.wod.moves) === JSON.stringify(day22.wod.moves) && retest.wod.minutes === day22.wod.minutes && /22 décembre/.test(retest.text),
+  'S6 vendredi : re-test du WOD du 22 décembre, mêmes mouvements, mêmes charges (wall balls ' + retest.wod.moves.find(m => /wall/i.test(m.name)).load + ')');
+const order = (d, w) => P.getBlocks(d, w).map(b => b.kind + ':' + (b.exercises || []).map(e => e.name + ' ' + e.format).join('/')).join(' | ');
+assert(order('vendredi', 6) === order('mardi', 1), 'S6 vendredi : même séance que le 22 décembre, le WOD à la même place');
 
 // 6.
 for(let w = 1; w <= 6; w++) P.days.forEach(d => {
@@ -153,8 +181,10 @@ const cpPlan = w => CP.getBlocks('jeudi', w).flatMap(b => b.exercises || []);
   assert(/2 reps/.test(pc.format) && top(pc.load) < top(cpPc.load) && top(pc.load) <= 145, 'S' + w + ' ' + d + ' : Power Clean à 2 reps, ' + pc.load + ' (Peak : ' + cpPc.load + ')');
   const rdl = exOf(d, w, 'Barbell RDL'), row = exOf(d, w, 'Ring Row') || exOf(d, w, 'One-Arm DB Row');
   const min = w <= 2 ? 8 : 10;
-  assert(rdl && row && [rdl, row].every(e => repsOf(e) >= min && STOPRX.test(e.note)),
+  if(w === 4) assert(!rdl && row && repsOf(row) >= min && STOPRX.test(row.note), 'S4 jeudi : aucun RDL (le vendredi est un chipper de 30 min), tirage à ' + min + ' reps et plus');
+  else assert(rdl && row && [rdl, row].every(e => repsOf(e) >= min && STOPRX.test(e.note)),
     'S' + w + ' ' + d + ' : RDL + tirage, ' + min + ' reps et plus, arrêt 2 reps avant l\'échec');
+  if(w === 3) assert(rdl.format === '2×10', 'S3 jeudi : RDL 2×10 au retour à quatre jours');
   assert(!P.getBlocks(d, w).some(b => (b.exercises || []).some(e => /chest supported|chest row/i.test(e.name))), 'S' + w + ' ' + d + ' : aucun row poitrine appuyée (pas d\'équipement, mouvement refusé)');
   const blocks = P.getBlocks(d, w), iw = blocks.findIndex(b => b.kind === 'wod'), im = blocks.findIndex(b => /Masse/.test(b.title));
   if(w >= 3) assert(im > iw, 'S' + w + ' ' + d + ' : le bloc masse vient après le WOD (il saute en premier si le temps manque)');

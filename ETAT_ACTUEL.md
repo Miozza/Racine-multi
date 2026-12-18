@@ -1,12 +1,12 @@
-# ETAT ACTUEL — V5.4.18
+# ETAT ACTUEL — V5.4.19
 
-Version actuelle : V5.4.18
+Version actuelle : V5.4.19
 
 ## État courant
 
 ### Peak ajusté aux fêtes et au voyage au Mexique
 
-- **Peak — Fêtes + Mexique** (privé, 6 semaines, 21 décembre → 31 janvier) : deux séances par semaine aux fêtes (lundi, mardi), S3-S5 du Peak, séances courtes au poids du corps au Mexique (20-28 janvier), re-test du WOD long au retour. Ensuite, `competition_peak` reprend à la semaine qui colle à la première épreuve de février. Épaule (cou à 2/10) : aucun Strict Press ni autre poussée au-dessus de la tête, retour par marches en S1-S2 (ring rows et wall balls 14 lb, puis pull-ups stricts 4×3 et 20 lb). Masse : en S1-S4, Front Squat 8-10 reps à charge modérée, Power Clean à 2 reps plus léger, arrêt 2 reps avant l'échec. Fêtes revues : lundi Power Clean, Front Squat, RDL + tirage avant le WOD ; mardi Bench avec un tirage, WOD, bras ; quatre WOD différents, le WOD long du 22 décembre gardé comme référence du re-test ; S3-S6 inchangées.
+- **Peak — Fêtes + Mexique** (privé, 6 semaines, 21 décembre → 31 janvier) : deux séances par semaine aux fêtes (lundi, mardi), S3-S5 du Peak, séances courtes au poids du corps au Mexique (20-28 janvier), re-test du WOD long au retour. Ensuite, `competition_peak` reprend à la semaine qui colle à la première épreuve de février. Épaule (cou à 2/10) : aucun Strict Press ni autre poussée au-dessus de la tête, retour par marches en S1-S2 (ring rows et wall balls 14 lb, puis pull-ups stricts 4×3 et 20 lb). Masse : en S1-S4, Front Squat 8-10 reps à charge modérée, Power Clean à 2 reps plus léger, arrêt 2 reps avant l'échec. Fêtes revues : lundi Power Clean, Front Squat, RDL + tirage avant le WOD ; mardi Bench avec un tirage, WOD, bras ; quatre WOD différents, le WOD long du 22 décembre gardé comme référence. S3-S6 revues : Bench et bras le mardi S3-S4 au lieu du bloc gymnastique, Pull-Up 4×4 en S3, Bike au lieu du SkiErg, Band Pull-Apart au lieu du Farmer Carry, intervalles du 21 décembre le lundi S4, RDL 2×10 le jeudi S3 et aucun le jeudi S4 ; re-test au retour = la séance du 22 décembre refaite telle quelle, wall balls 14 lb.
 
 ### Format du metcon en gros à la place du titre
 

@@ -1,3 +1,17 @@
+## V5.4.19 — Peak fêtes + Mexique : S3-S6 revues, re-test à 14 lb
+
+**Pourquoi** : le 2026-12-18, l'athlète accepte les recommandations S3-S6 de la révision des fêtes, avec le re-test au retour du Mexique à 14 lb. Ces semaines reprenaient le Peak tel quel et défaisaient une partie du travail des fêtes (haut du corps absent, retour brutal à quatre jours, cou).
+
+- **Mardi S3-S4** (`programs/peak_fetes_mexique.js` : nouvelle `peakTuesday`) : le bloc gymnastique devient Bench 3×8-10 à 155-165 lb + Pull-Up (4×4 en S3 au lieu de 5×4-6, en sortant de 4×3 ; 5×4-6 en S4). Posture et bras en un circuit après le WOD (Face Pull, Hammer Curl, Triceps Rope Pushdown, Band Pull-Apart). Le WOD du Peak reste, avec le Bike au lieu du SkiErg (absent du garage) et des ring rows dès que le cou dépasse 1 sur 10.
+- **Mardis S3-S5** : Band Pull-Apart au lieu du Farmer Carry lourd (trapèzes et cou), jusqu'à un cou à 0-1 sur 10.
+- **Lundi S4** (`peakMondayS4`) : les intervalles « Contre toi-même » du 21 décembre remplacent l'AMRAP wall balls / step-ups / burpees ; même texte, calories comparables. Deux navettes progressives ajoutées à l'échauffement.
+- **Jeudis** : RDL 2×10 au lieu de 3×12 en S3 (semaine du retour à quatre jours) ; aucun RDL en S4 (8 Front Squats par tour dans l'AMRAP, chipper de 30 min le lendemain), Ring Row seul.
+- **Re-test S6 vendredi** : la séance du mardi 22 décembre refaite telle quelle (échauffement, Bench + Face Pull, puis le WOD à 14 lb, bras), pour que les deux scores se comparent. Il était à 20 lb, sans le Bench avant.
+- **Inchangé** : S1-S2, S5 lundi, les vendredis S3-S4, les séances du voyage, `competition_peak` (public).
+- **Durée** : 68 min réelles au plus en S3-S6 (`CoachTimeBudget`).
+- **Garde-fous** : `dev/peak_fetes_mexique_checks.js`, sections 3, 5 et 8.
+- **Données** : aucune clé, aucun schéma touché.
+
 ## V5.4.18 — Peak fêtes + Mexique : S1-S2 revues
 
 **Pourquoi** : le 2026-12-17, l'athlète demande de revoir les deux semaines des fêtes pour retrouver le plaisir de s'entraîner, protéger le cou (2 sur 10), faire de l'hypertrophie équilibrée et travailler les efforts de 5 à 20 minutes. Il approuve la proposition le 2026-12-18.
