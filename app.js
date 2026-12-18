@@ -1,5 +1,5 @@
-// Racine V5.4.17 — Peak fêtes + Mexique : masse à charges plus légères
-var APP_VERSION = "V5.4.17";
+// Racine V5.4.18 — Peak fêtes + Mexique : S1-S2 revues, deux séances, quatre WOD
+var APP_VERSION = "V5.4.18";
 
 // Architecture stable
 // programs/*.js = plan prévu

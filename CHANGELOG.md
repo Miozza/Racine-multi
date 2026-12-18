@@ -1,3 +1,16 @@
+## V5.4.18 — Peak fêtes + Mexique : S1-S2 revues
+
+**Pourquoi** : le 2026-12-17, l'athlète demande de revoir les deux semaines des fêtes pour retrouver le plaisir de s'entraîner, protéger le cou (2 sur 10), faire de l'hypertrophie équilibrée et travailler les efforts de 5 à 20 minutes. Il approuve la proposition le 2026-12-18.
+
+- **Deux séances, deux identités** (`programs/peak_fetes_mexique.js` : nouvelles `holidayMonday`, `holidayTuesday`). Lundi : Power Clean technique (EMOM, si le test du 17 décembre passe), Front Squat 4×8 à 155-165 lb, Barbell RDL + tirage en alternance **avant** le WOD, puis le WOD. Mardi : Bench Press 4×8-10 avec un tirage dans le même bloc (Face Pull en S1, Pull-Up 4×3 stricts en S2), le WOD, puis bras (curl, Triceps Rope Pushdown, V-Up).
+- **Quatre WOD différents** : S1 lundi « Contre toi-même », 5 × (2 min : 30 Single Unders, 4 navettes de 10 m, max cal Bike / 1 min repos), lu par le chrono d'intervalles, calories notées ronde par ronde ; S1 mardi, le WOD long du Peak S1 (AMRAP 20, wall balls 14 lb), gardé comme référence du re-test au retour du Mexique ; S2 lundi 21-15-9 cal Bike / Burpees pour le temps, cap 12 ; S2 mardi AMRAP 15 en échelle montante (Row, Wall Balls 20 lb, Push-Ups).
+- **S2 progresse sans tout monter** : Front Squat même charge en tempo (3 s + pause), Bench même charge à 10 reps, One-Arm DB Row à la place du Ring Row ; seul le RDL monte (+10 lb).
+- **Règles** : Ring Row jamais deux jours de suite ; aucune suspension en S1 ; ni Farmer Carry, ni Hip Thrust, ni extension des triceps au-dessus de la tête ; aucun row poitrine appuyée ; aucun Strict Press, Push Press, Jerk, Thruster ni Snatch. Règle du cou écrite dans chaque séance.
+- **Inchangé** : S3-S6, les séances du voyage et le re-test du 31 janvier (en attente de la décision de l'athlète). `competition_peak` (public) n'est pas touché.
+- **Durée** : 64-68 min réelles (`CoachTimeBudget`) ; les bras sautent en premier si le temps manque.
+- **Garde-fous** : `dev/peak_fetes_mexique_checks.js` réécrit pour S1-S2 (sections 2, 7, 8).
+- **Données** : aucune clé, aucun schéma touché.
+
 ## V5.4.17 — Peak fêtes + Mexique : masse à charges plus légères
 
 **Pourquoi** : le 2026-12-16, l'athlète veut quitter la force à 3-6 reps pour des charges plus légères et plus de répétitions : prendre de la masse sans risque de blessure (épaule encore à 2 sur 10 au cou).
