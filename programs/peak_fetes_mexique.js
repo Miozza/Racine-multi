@@ -7,13 +7,17 @@
 // passe donc AVANT la première épreuve. Au retour, competition_peak reprend à
 // la semaine qui colle à la date de l'épreuve 1 (S6 simulation, S7 taper).
 //
-// Méthode : rien n'est réécrit. Les séances viennent de competition_peak
-// (getBlocks), soit fusionnées (S1-S2), soit telles quelles (S3-S5), pour que
-// les charges, les metcons et l'historique restent ceux du Peak.
-//   S1-S2 Fêtes : quatre jours en deux. Lundi = haltéro du jeudi (Power Clean,
-//     Front Squat) + WOD Open court du lundi. Mardi = gymnastics du mardi + WOD
-//     long du vendredi + posture du mardi. Coupés : intervalles du mardi et WOD
-//     haltéro du jeudi — le WOD long garde le travail de 5 à 20 min.
+// Méthode : dès S3, les séances viennent de competition_peak (getBlocks),
+// telles quelles, pour que les charges, les metcons et l'historique restent
+// ceux du Peak.
+//   S1-S2 Fêtes (révision du 2026-12-17, demande de Bertin : retrouver le
+//     plaisir) : deux séances écrites ici, chacune avec son identité.
+//     Lundi = Power Clean, Front Squat, RDL + tirage, WOD propre au lundi
+//     (S1 intervalles « Contre toi-même », S2 21-15-9 Bike/Burpees).
+//     Mardi = Bench + tirage, WOD (S1 : le WOD long du Peak S1, référence du
+//     retour du Mexique ; S2 : échelle montante), bras après le WOD.
+//     Ring Row jamais deux jours de suite. S2 progresse par le tempo, les reps
+//     et les formats ; seul le RDL monte de 10 lb.
 //     Jeudi et vendredi : marche, aucune séance.
 //   S3-S4 : Peak S3 (intensité) et S4 (chipper), quatre jours.
 //   S5 : lundi et mardi du Peak S5 (benchmarks, mesure avant le départ) ;
@@ -23,14 +27,15 @@
 // ÉPAULE (2026-12-15, test de retour S7 de moteur_jambes) : cou à 2/10, barre
 // vide au press et au snatch bien passée, mais pas de Strict Press. Le
 // programme n'en contient aucun, ni Push Press, Jerk, Thruster ou Snatch.
-// S1-S2 ramènent l'overhead par marches : S1 sans suspension (Ring Row, V-Up)
-// et wall balls 14 lb ; S2 Pull-Up 4×3 stricts et wall balls 20 lb. Farmer
-// Carry remplacé par Band Pull-Apart (le trapèze tire sur le cou). Power
+// S1-S2 ramènent l'overhead par marches : S1 sans suspension et wall balls
+// 14 lb ; S2 Pull-Up 4×3 stricts et wall balls 20 lb. Aucun Farmer Carry en
+// S1-S2 (le trapèze tire sur le cou), aucune extension des triceps au-dessus
+// de la tête. Power
 // Clean seulement si le test du jeudi 17 décembre passe. Dès S3, le Peak tel
 // quel, avec la règle du 0-2 sur 10, lendemain compris (cycleRules).
 // MASSE (2026-12-16, demande de Bertin) : la force à 3-6 reps devient de
 // l'hypertrophie à charges plus légères, pour prendre de la masse sans risque
-// de blessure. S1-S4 seulement (lundi aux fêtes, jeudi en S3-S4) : Front
+// de blessure. Jeudis S3-S4 (S1-S2 : voir plus haut) : Front
 // Squat 3-4×8-10 à 60-68 % du max de référence (265 lb), Power Clean gardé à
 // 2 reps par série mais plus léger (115-145 lb, 55-70 % de 205) parce qu'un
 // clean en série longue se dégrade et blesse, puis un bloc « Masse » après le
@@ -73,11 +78,9 @@
   function warmup(text){ return {time:"8 min", title:"Warm-up compétition", tag:"Préparation", kind:"warmup", text:text}; }
   function mob(text){ return {time:"5 min", title:"Mobilité / retour au calme", tag:"Mobilité", kind:"mobility", text:text}; }
 
-  // ─── Masse : charges plus légères, plus de reps (S1-S4) ────────────────────
+  // ─── Masse : charges plus légères, plus de reps (jeudis S3-S4) ─────────────
   var STOP = "Arrête chaque série 2 reps avant l'échec : la masse vient du volume, pas de la dernière rep.";
   var HYP = {
-    1:{clean:"EMOM 6 : 2 reps", cleanLoad:"115-125 lb", front:"4×8",  frontLoad:"155-165 lb", rdl:"3×10", rdlLoad:"135-145 lb", row:"3×12", rowLoad:"poids du corps", rowCue:"pieds au sol, corps à 45°"},
-    2:{clean:"EMOM 7 : 2 reps", cleanLoad:"125-135 lb", front:"4×8",  frontLoad:"165-175 lb", rdl:"3×10", rdlLoad:"145-155 lb", row:"3×12", rowLoad:"poids du corps", rowCue:"pieds au sol, corps plus horizontal"},
     3:{clean:"EMOM 7 : 2 reps", cleanLoad:"135-145 lb", front:"4×10", frontLoad:"155-165 lb", rdl:"3×12", rdlLoad:"145-155 lb", row:"3×12", rowLoad:"poids du corps", rowCue:"pieds sur une boîte"},
     // S4 : semaine des chippers, le volume de force baisse.
     4:{clean:"EMOM 6 : 2 reps", cleanLoad:"135-145 lb", front:"3×8",  frontLoad:"170-180 lb", rdl:"2×10", rdlLoad:"155-165 lb", row:"2×10", rowLoad:"poids du corps", rowCue:"pieds sur une boîte, 2 sec en descente"}
@@ -114,39 +117,71 @@
     return out;
   }
 
-  // ─── Fêtes : quatre jours en deux ──────────────────────────────────────────
+  // ─── Fêtes : deux séances, deux identités (révision du 2026-12-17) ────────
+  // Bertin, 17 déc. : retrouver le plaisir. Lundi et mardi ne se ressemblent
+  // plus, les Ring Rows ne reviennent jamais deux jours de suite, le haut du
+  // corps (Bench, bras) revient. Lundi = puissance, jambes, dos ; mardi = Bench,
+  // bras et WOD. S2 progresse par le tempo, les reps et de nouveaux formats,
+  // pas par les charges (seul le RDL monte de 10 lb). Le Hip Thrust reste
+  // exclu (désagréable, 2026-11-06), le Chest Supported Row aussi.
+  // Charges à l'échelle de l'athlète de référence, comme le reste du Peak.
   function holidayMonday(week){
-    var thu = peak("jeudi", week), mon = peak("lundi", week);
-    var s = massStrength(thu, week, "A", "B");
+    var s1 = week === 1;
     return [
-      warmup("Row 3 min + front rack stretch 1 min + tall muscle clean 2×5 + front squat barre 2×5 + wall ball léger 2×8 + burpees step-down 2×5 + montée clean progressive."),
-      cleanGate(s[0]),
-      s[1],
-      shoulderWod(letter(find(mon, "wod"), "C"), week),
-      massBlock(week, "D"),
-      mob("Front rack stretch 1 min + lat stretch 1 min/côté + couch stretch 1 min/côté + respiration 1 min.")
+      {time:"7 min", title:"Échauffement", tag:"Préparation", kind:"warmup",
+       text:"Bike 3 min facile + mobilité hanches et chevilles + rotations du cou dans l'amplitude sans douleur + 2 navettes de 10 m progressives (50 %, puis 75 %) + Power Clean barre vide ×5, puis 95 lb ×3."},
+      cleanGate({time:s1 ? "8 min" : "9 min", title:"A. Power Clean technique", tag:"Puissance", kind:"main", exercises:[
+        ex("Power Clean", s1 ? "EMOM 6 : 2 reps" : "EMOM 7 : 2 reps", s1 ? "115-125 lb" : "125-135 lb", "reste de la minute", "Vitesse et réception propre, 2 reps par minute, jamais plus : un clean en série longue se dégrade.")
+      ]}),
+      {time:"12 min", title:"B. Front Squat" + (s1 ? "" : " tempo"), tag:"Hypertrophie", kind:"main", exercises:[
+        ex("Front Squat", "4×8", "155-165 lb", "1:30", (s1 ? "Descente contrôlée en 2 s, coudes hauts. " : "Même charge que le 21 décembre : descente en 3 s et 1 s de pause en bas. La progression, c'est le temps sous tension. ") + STOP)
+      ]},
+      {time:s1 ? "9 min" : "10 min", title:"C. Masse (en alternance)", tag:"Hypertrophie", kind:"accessory", exercises: s1 ? [
+        ex("Barbell RDL", "3×8", "135-145 lb", "0:30 avant le row", "Charnière propre, dos neutre, barre près des jambes. 3×8 et pas 3×10 : les ischios doivent rester frais pour les navettes. " + STOP),
+        ex("Ring Row", "3×12", "poids du corps", "0:45", "Pieds au sol, corps à 45°. Omoplates serrées 1 s en haut, cou long. " + STOP)
+      ] : [
+        ex("Barbell RDL", "3×8", "145-155 lb", "0:30 avant le row", "La seule charge qui monte cette semaine : +10 lb. Charnière propre, dos neutre. " + STOP),
+        ex("One-Arm DB Row", "3×10/côté", "60-70 lb", "0:30", "Main et genou sur le banc, coude vers la hanche, épaule loin de l'oreille. Change le tirage : pas de Ring Row cette semaine. " + NECK_RULE + "Ring Row 3×12. " + STOP)
+      ]},
+      s1
+        ? {time:"14 min", title:"D. WOD « Contre toi-même »", tag:"Conditioning", kind:"wod", wod:{format:"intervals", sets:5, work:"2 min", rest:"1 min", sep:", ",
+            template:"{sets} × ({work} : {moves} jusqu'à la fin des {work} / {rest} repos).",
+            moves:[{reps:"30", name:"Single Unders"}, {reps:"4", name:"Shuttle Runs", detail:"de 10 m"}, {unit:"max cal", name:"Bike"}],
+            note:"Score : les calories Bike de chaque ronde (une ligne Bike par ronde dans « Noter des calories », durée vide) et le total. Cible : 17 à 20 cal par ronde, 2 cal d'écart au plus entre ta meilleure et ta pire ronde. Navettes à 85 % à la première ronde, touche la ligne en pliant les genoux."}}
+        : {time:"12 min", title:"D. WOD « 21-15-9 »", tag:"Conditioning", kind:"wod", wod:{format:"fortime", cap:12, ladder:"21-15-9", sep:", ",
+            template:"{ladder} pour le temps : {moves}, 30 Single Unders après chaque palier (cap {cap} min).",
+            moves:[{unit:"cal", name:"Bike"}, {name:"Burpees", load:"poids du corps"}],
+            note:"Score : le temps. Cible : sous 9 min. Burpees réguliers, jamais arrêtés : ralentis plutôt."}},
+      mob("Couch stretch 1 min/côté + ischios au sol 1 min/côté + respiration 1 min + rotations du cou lentes.")
     ];
   }
   function holidayTuesday(week){
-    var tue = peak("mardi", week), fri = peak("vendredi", week);
-    var gym = letter(find(tue, "main"), "A");
-    gym.exercises = [
-      week === 1
-        ? ex("Ring Row", "5×6-8", "poids du corps", "0:45", "Aucune suspension cette semaine : le cou est encore à 2 sur 10. Corps gainé, omoplates serrées.")
-        : ex("Pull-Up", "4×3", "poids du corps", "1:00", "Stricts, comme le test de retour. " + NECK_RULE + "ring rows à la place."),
-      ex("V-Up", "5×8", "poids du corps", "0:45", "Au sol, à la place du knee raise suspendu. Le V-up était limitant en octobre.")
-    ];
-    var post = letter(find(tue, "accessory"), "C");
-    post.exercises = post.exercises.map(function(e){
-      return e.name === "Farmer Carry" ? ex("Band Pull-Apart", "2×15", "élastique léger", "0:45", "À la place du Farmer Carry, qui charge le trapèze et tire sur le cou.") : e;
-    });
+    var s1 = week === 1;
+    var fri = peak("vendredi", 1);
+    var wod = s1
+      ? shoulderWod(letter(find(fri, "wod"), "B"), 1)
+      : shoulderWod({time:"15 min", title:"B. WOD « Échelle montante »", tag:"Conditioning", kind:"wod", wod:{format:"amrap", minutes:15, sep:", ",
+          template:"AMRAP {minutes} en échelle montante, 3, 6, 9, 12… reps de chaque : {moves}.",
+          moves:[{unit:"cal", name:"Row"}, {name:"Wall Balls", load:"20 lb"}, {name:"Push-Ups"}],
+          note:"Score : le dernier palier complet, plus les reps du palier entamé (un tour au chrono = un palier). Les push-ups étaient limitants en octobre : casse-les tôt, en petites séries."}}, 2);
+    if(s1) wod.wod.note = "WOD de référence, identique au WOD long du Peak : il sera refait au retour du Mexique. " + (wod.wod.note || "");
     return [
-      warmup((week === 1 ? "Bike/row 4 min + ring row 2×8 + band pull-apart 2×15 + hollow hold 2×20 sec" : "Bike/row 4 min + dead hang 2×15 sec + scap pull-up 2×6 + hollow hold 2×20 sec") +
-        " + 2 tours faciles : 6 wall balls + 6 cal row + 4 burpees + 6 box step-ups."),
-      gym,
-      shoulderWod(letter(find(fri, "wod"), "B"), week),
-      post,
-      mob("Marche lente 2 min + lat stretch 1 min/côté + couch stretch 1 min/côté. Évalue la stratégie : départ, cassures, transitions.")
+      {time:"7 min", title:"Échauffement", tag:"Préparation", kind:"warmup",
+       text:"Rameur 3 min facile + " + (s1 ? "Band Pull-Apart 2×15" : "Face Pull 2×15 léger + Dead Hang 2×15 s") + " + Scap Push-Up 2×10 + montée au Bench : barre ×10, 95 lb ×6, 135 lb ×4."},
+      {time:s1 ? "16 min" : "15 min", title:"A. Bench + " + (s1 ? "Face Pull" : "Pull-Up"), tag:"Hypertrophie", kind:"main", exercises:[
+        ex("Bench Press", s1 ? "4×8-10" : "4×10", "155-165 lb", s1 ? "0:30 avant le Face Pull" : "0:45 avant le Pull-Up",
+          (s1 ? "Commence à 8 reps : ton dernier bloc était à 5. " : "Même charge que le 22 décembre, 10 reps partout. ") + "Tête posée sur le banc, sans la pousser dedans. " + NECK_RULE + "DB Bench prise neutre. " + STOP),
+        s1
+          ? ex("Face Pull", "4×12", "60-70 lb", "0:45", "Dans le repos du Bench : autant de séries de tirage que de poussée. Coudes hauts, menton neutre.")
+          : ex("Pull-Up", "4×3", "poids du corps", "1:00", "Stricts, comme le test de retour. " + NECK_RULE + "Ring Row 4×8.")
+      ]},
+      wod,
+      {time:"9 min", title:"C. Bras (congestion)", tag:"Hypertrophie", kind:"accessory", exercises:[
+        ex(s1 ? "DB Curl" : "Hammer Curl", "3×12", s1 ? "30-35 lb / main" : "35-40 lb / main", "0:15 avant le pushdown", "Coudes fixes, aucun élan. " + STOP),
+        ex("Triceps Rope Pushdown", s1 ? "3×12" : "3×15", "50-60 lb", "0:15 avant le V-up", "Coudes collés au corps, extension complète. Jamais d'extension au-dessus de la tête."),
+        ex("V-Up", s1 ? "3×10" : "3×12", "poids du corps", "0:45", "Regard vers les tibias, nuque longue, la tête ne tire pas. " + NECK_RULE + "Hollow Rock.")
+      ]},
+      mob("Pec stretch au cadre de porte 1 min/côté + lat stretch 1 min/côté + rotations du cou lentes + respiration 1 min.")
     ];
   }
   function cleanGate(block){
@@ -209,8 +244,8 @@
     days: ["lundi", "mardi", "jeudi", "vendredi"],
     weekLabels: ["S1 Fêtes", "S2 Fêtes", "S3 Intensité", "S4 Chipper", "S5 Benchmarks + départ", "S6 Mexique + retour"],
     weekGoals: [
-      "Fêtes : deux séances. Lundi Power Clean technique, Front Squat 4×8 et bloc masse + WOD court, mardi gymnastics + WOD long. Retour overhead en douceur : aucune suspension, wall balls 14 lb. Marche les autres jours.",
-      "Fêtes : même structure, un cran plus lourd et plus long. Pull-ups stricts 4×3 et wall balls 20 lb si S1 est restée à 2 sur 10 au plus. Marche les autres jours.",
+      "Fêtes : deux séances, deux identités. Lundi puissance, jambes et dos, puis intervalles Bike « Contre toi-même ». Mardi Bench + Face Pull, WOD de référence, puis les bras. Aucune suspension, wall balls 14 lb. Marche les autres jours.",
+      "Fêtes : mêmes charges, autre stimulus. Front Squat en tempo, Bench à 10 reps, nouveaux WOD (21-15-9, échelle montante). Pull-ups stricts 4×3 et wall balls 20 lb si S1 est restée à 2 sur 10 au plus. Marche les autres jours.",
       "Retour à quatre jours, séances du Peak, sauf le jeudi en masse (Front Squat 4×10, bloc masse). Intensité courte/moyenne : pousser sans exploser. Règle du cou toujours en place.",
       "Chippers longs. Endurance musculaire et stratégie de cassure obligatoire. Jeudi : Front Squat 3×8, bloc masse.",
       "Benchmarks lundi et mardi pour te mesurer avant le départ. Jeudi et vendredi au Mexique : séance courte.",
@@ -221,31 +256,31 @@
     mult: [0.70, 0.72, 0.75, 0.70, 0.78, 0.60],
     rest: "selon WOD",
     tag: "peak compétition",
-    versionDate: "2026-12-16",
-    versionLabel: "2026-12-16 — Peak ajusté aux fêtes (2 séances), au voyage au Mexique, au retour de l'épaule (cou 2/10, pas de strict press) et à la masse (charges plus légères, plus de reps)",
+    versionDate: "2026-12-17",
+    versionLabel: "2026-12-17 — Fêtes revues : lundi puissance et jambes, mardi Bench et bras, quatre WOD différents ; voyage au Mexique, cou 2/10 sans strict press, masse à charges plus légères",
     getBlocks: function(day, week){ return window.RacineWod.fill(blocks(day, week)); },
     getWodText: function(day, week){
       var b = this.getBlocks(day, week).filter(function(x){ return x.kind === "wod"; })[0];
       return b ? b.text : "";
     },
     cycleRules: [
-      "S1-S2 : deux séances par semaine. Le WOD n'est jamais coupé ; si le temps manque, c'est l'accessoire de fin qui saute.",
+      "S1-S2 : deux séances par semaine, chacune avec son identité et son WOD. Le WOD n'est jamais coupé ; si le temps manque, ce sont les bras du mardi qui sautent. Ring Row jamais deux jours de suite.",
       "Épaule : aucun Strict Press, Push Press, Jerk, Thruster ni Snatch dans ce bloc. Cou au-dessus de 2 sur 10 pendant ou le lendemain : ring rows au lieu des pull-ups, air squats ballon à la poitrine au lieu des wall balls, band pull-apart au lieu du Farmer Carry.",
-      "Masse, S1-S4 : Front Squat 8-10 reps à charge modérée, Power Clean à 2 reps plus léger, Barbell RDL et Ring Row 10-12 reps. Chaque série s'arrête 2 reps avant l'échec. Les charges des metcons restent celles de la compétition.",
+      "Masse, S1-S4 : Front Squat 8-10 reps à charge modérée, Power Clean à 2 reps plus léger, Barbell RDL 8-12 reps avec un tirage, Bench et bras 8-15 reps en S1-S2. Chaque série s'arrête 2 reps avant l'échec. Les charges des metcons restent celles de la compétition.",
       "S3-S5 lundi-mardi et vendredi : séances du Peak telles quelles, mêmes metcons.",
       "Voyage : poids du corps seulement, 15-16 min. Le minimum qui compte : 2 séances sur 4, plus la marche du matin.",
       "Une séance de voyage manquée ne se rattrape pas : la suivante reste courte.",
       "Au retour, competition_peak reprend à la semaine qui colle à la première épreuve (S6 simulation, S7 taper)."
     ],
     dayIntentions: {
-      lundi: "Fêtes : haltéro + WOD Open court. Ensuite : séance du Peak. Mexique : séance voyage A.",
-      mardi: "Fêtes : gymnastics + WOD long. Ensuite : séance du Peak. Mexique : séance voyage B.",
+      lundi: "Fêtes : puissance, jambes et dos, puis un WOD de régularité. Ensuite : séance du Peak. Mexique : séance voyage A.",
+      mardi: "Fêtes : Bench et tirage, WOD, puis les bras. Ensuite : séance du Peak. Mexique : séance voyage B.",
       jeudi: "Fêtes : marche. S3-S4 : clean technique, Front Squat masse, WOD du Peak, bloc masse. Mexique : séance voyage A, puis retour.",
       vendredi: "Fêtes : marche. S3-S4 : WOD long du Peak. Mexique : séance voyage B, puis re-test au retour."
     },
     dayMeta: {
-      lundi:   {label:"Lundi",    base:"Haltéro + WOD court", focus:"Power Clean technique, Front Squat masse, WOD Open court, RDL et row."},
-      mardi:   {label:"Mardi",    base:"Gym + WOD long",      focus:"Ring rows puis pull-ups stricts, V-ups, WOD long compétition, posture."},
+      lundi:   {label:"Lundi",    base:"Puissance + jambes",  focus:"Power Clean technique, Front Squat, RDL et tirage, WOD Bike (intervalles, puis 21-15-9)."},
+      mardi:   {label:"Mardi",    base:"Bench + bras + WOD",  focus:"Bench avec Face Pull puis Pull-Up, WOD de référence puis échelle montante, curl, pushdown, V-up."},
       jeudi:   {label:"Jeudi",    base:"Haltéro / voyage",    focus:"Marche aux fêtes, haltéro du Peak, séance courte au Mexique."},
       vendredi:{label:"Vendredi", base:"WOD long / voyage",   focus:"Marche aux fêtes, WOD long du Peak, re-test au retour."}
     }
