@@ -203,5 +203,13 @@ assert(top(exOf('lundi', 2, 'Barbell RDL').load) - top(exOf('lundi', 1, 'Barbell
 for(let w = 1; w <= 6; w++) P.days.forEach(d => assert(!everything(d, w).some(n => /chest supported|chest row/i.test(n)), 'S' + w + ' ' + d + ' : aucun row poitrine appuyée'));
 assert(P.cycleRules.some(r => /Masse/.test(r) && /2 reps avant l'échec/.test(r)), 'cycleRules : règle de la masse');
 
+// 9. Jours de marche (2026-12-20) : la vue WOD les reconnaît (rien à noter) et
+// propose « Marquer la journée faite » ; aucun jour d'entraînement n'y tombe.
+vm.runInContext(fs.readFileSync(path.join(root, 'scripts/session/save.js'), 'utf8'), ctx, {filename:'scripts/session/save.js'});
+const WALKS = ['1 jeudi', '1 vendredi', '2 jeudi', '2 vendredi', '6 jeudi'];
+for(let w = 1; w <= 6; w++) P.days.forEach(d => {
+  const rest = ctx.isRestDayBlocks(P.getBlocks(d, w));
+  assert(rest === WALKS.includes(w + ' ' + d), 'S' + w + ' ' + d + (rest ? ' : jour de marche, se marque fait' : ' : séance à noter, pas un jour de marche'));
+});
 if(failures){ console.error('\n' + failures + ' échec(s).'); process.exit(1); }
 console.log('\nPeak — Fêtes + Mexique : contrat respecté.');

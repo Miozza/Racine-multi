@@ -1,3 +1,12 @@
+## V5.4.20 — Fin de cycle vers le Peak des fêtes, jours de marche enregistrés
+
+**Pourquoi** : le 2026-12-20, en vérifiant le passage de la S7 du Pont Moteur + jambes au Peak des fêtes (lundi 21 décembre), deux irritants : le bilan de fin de cycle ne proposait que le Peak public de 8 semaines, avec un bouton « Démarrer » en tête ; et les marches du jeudi et du vendredi ne pouvaient pas s'enregistrer (« Aucun résultat saisi »), si bien que « Passer à S2 » les classait « manqués ». L'athlète demande les deux correctifs.
+
+- **Fin de cycle** : `moteur_jambes` déclare `peak_fetes_mexique` comme successeur (`suggestedNext`, `nextPhase`), avant `competition_peak`. `scripts/season/suggest.js` garde un programme privé seulement s'il est un successeur déclaré du cycle terminé ET parmi les candidats (donc déjà accordé au profil) ; entre successeurs à égalité, l'ordre de `suggestedNext` départage. Les autres programmes privés restent exclus.
+- **Jours sans séance** (`scripts/session/save.js` : `isRestDayBlocks`, `saveRestDayDone`) : un jour dont aucun bloc n'a quoi noter (ni exercice, ni metcon) affiche « ✓ Marquer la journée faite » au lieu de « Démarrer séance » (`scripts/view_wodplus.js`). Une entrée sans résultat (`restDay:true`) entre dans le journal : le jour reste fait après un aller-retour entre semaines, car `buildWeekTrackingForWeek()` relit le journal. Les fonctions gelées ne sont pas touchées. L'historique l'affiche « Journée faite ». Seuls les jeudis et vendredis de marche de `peak_fetes_mexique` sont concernés aujourd'hui (aucun autre programme n'a de jour sans rien à noter).
+- **Garde-fous** : `dev/season_checks.js` (successeur privé déclaré en tête, privé non déclaré ou non accordé exclu), `dev/moteur_jambes_checks.js` (`nextPhase`), `dev/peak_fetes_mexique_checks.js` (jours de marche détectés, jours d'entraînement jamais).
+- **Données** : aucune clé, aucun schéma touché. Champ additif `restDay` sur les nouvelles entrées d'historique ; les anciennes et les exports restent lisibles.
+
 ## V5.4.19 — Peak fêtes + Mexique : S3-S6 revues, re-test à 14 lb
 
 **Pourquoi** : le 2026-12-18, l'athlète accepte les recommandations S3-S6 de la révision des fêtes, avec le re-test au retour du Mexique à 14 lb. Ces semaines reprenaient le Peak tel quel et défaisaient une partie du travail des fêtes (haut du corps absent, retour brutal à quatre jours, cou).

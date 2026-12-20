@@ -158,6 +158,28 @@ assert(props[0].id !== 'deload_3d', 'Fatigue < 8,5 : pas de deload forcé.');
 props = CoachSuggest.propositions({candidates:catalog, endedProgram:ended, trainingGoal:'prendre_du_muscle', season:{cycles:[]}, recentAvgRpe:7});
 assert(props[0].id !== 'hyper_4d' || props.length === 1, 'Le cycle qui se termine ne se re-propose pas en premier.');
 
+// Successeur privé déclaré (2026-12-20) : la fin du Pont Moteur + jambes doit
+// proposer le Peak des fêtes (privé, accordé) avant le Peak public, à égalité
+// de score ; un privé non déclaré reste exclu, un privé non accordé n'est pas
+// parmi les candidats et ne peut pas apparaître.
+{
+  const pont = {id:'pont_4d', name:'Pont', objective:'force + moteur', frequency:4, visibility:'private', suggestedNext:['peak_prive', 'peak_public']};
+  const cat2 = [
+    pont,
+    {id:'peak_public', name:'Peak public', objective:'performance RX', frequency:4, visibility:'public', suggestedNext:[]},
+    {id:'peak_prive',  name:'Peak privé',  objective:'performance RX', frequency:4, visibility:'private', suggestedNext:[]},
+    {id:'prive_4d',    name:'Privé 4j',    objective:'force',          frequency:4, visibility:'private', suggestedNext:[]}
+  ];
+  let p2 = CoachSuggest.propositions({candidates:cat2, endedProgram:pont, trainingGoal:null, season:{cycles:[]}, recentAvgRpe:7});
+  assert(p2[0].id === 'peak_prive', 'Successeur privé déclaré et accordé : proposé en tête (ordre de suggestedNext).');
+  assert(p2.some(p => p.id === 'peak_public'), 'Le Peak public reste proposé juste après.');
+  assert(!p2.some(p => p.id === 'prive_4d'), 'Un privé non déclaré reste exclu.');
+  p2 = CoachSuggest.propositions({candidates:cat2.filter(p => p.id !== 'peak_prive'), endedProgram:pont, trainingGoal:null, season:{cycles:[]}, recentAvgRpe:7});
+  assert(!p2.some(p => p.id === 'peak_prive'), 'Un privé non accordé (absent des candidats) n’apparaît pas.');
+  p2 = CoachSuggest.propositions({candidates:cat2, endedProgram:pont, trainingGoal:'competition_crossfit', season:{cycles:[]}, recentAvgRpe:7});
+  assert(p2[0].id === 'peak_prive', 'Avec l’objectif compétition, le successeur privé reste en tête.');
+}
+
 // recentAvgRpe helper : moyenne des RPE des 14 derniers jours.
 st = {history:[
   {date:'2026-07-01', results:{a:{rpe:'9'}, b:{rpe:'9'}}},

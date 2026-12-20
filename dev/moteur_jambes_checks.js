@@ -3,7 +3,7 @@
   Racine — contrat du Pont — Moteur + jambes (programs/moteur_jambes.js).
 
   Ce que ce fichier protège (le contrat, pas l'inventaire) :
-    1. Le bloc dure 7 semaines et mène au Peak (nextPhase competition_peak).
+    1. Le bloc dure 7 semaines et mène au Peak des fêtes (nextPhase peak_fetes_mexique).
        S6-S7 ajoutées le 2026-12-04 : la douleur overhead revenait après S5.
     2. L'épaule est épargnée en S1-S4 : aucun mouvement au-dessus de la tête,
        aucune traction, aucun ski, aucun curl, ni en exercice ni dans un metcon.
@@ -39,7 +39,7 @@ vm.runInNewContext(fs.readFileSync(path.join(root, 'programs/moteur_jambes.js'),
 const P = ctx.COACH_BERTIN_PROGRAMS.moteur_jambes;
 
 assert(P && [P.weekLabels, P.weekGoals, P.sets, P.targetReps, P.mult].every(a => a.length === 7), '7 semaines (libellés, objectifs, séries, reps, multiplicateurs)');
-assert(P.nextPhase === 'competition_peak', 'mène au Peak');
+assert(P.nextPhase === 'peak_fetes_mexique', 'mène au Peak des fêtes (2026-12-20)');
 
 const OVERHEAD = /wall ?ball|strict press|push press|jerk|snatch|pull-?up|chin-?up|toes-to-bar|\bski|curl|pullover|overhead|handstand|thruster|kb swing|lateral raise/i;
 // Back Extension : lest tenu contre la poitrine, pas un %1RM (décision du 2026-11-06).
