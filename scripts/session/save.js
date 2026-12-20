@@ -64,6 +64,31 @@ function returnFromResultsToWod(){
   renderWorkout();
 }
 
+// ─── Jour sans séance (marche, repos actif) ─────────────────────────────────
+// Un jour de programme dont aucun bloc n'a quoi noter (ni exercice, ni metcon) :
+// les marches du jeudi et du vendredi du Peak des fêtes (2026-12-20). Avant,
+// « Sauvegarder la séance » répondait « Aucun résultat saisi », le jour ne
+// comptait jamais comme fait, et « Passer à S2 » le classait « manqué ».
+// La journée s'enregistre dans le journal brut comme une entrée sans résultat
+// (restDay:true) : c'est le journal que buildWeekTrackingForWeek() relit, donc
+// le jour reste fait après un aller-retour entre semaines, sans toucher aux
+// fonctions gelées. Aucune référence, aucun RPE, aucun PR, aucune charge.
+function isRestDayBlocks(blocks){
+  return Array.isArray(blocks) && blocks.length>0 && blocks.every(function(b){
+    return !!b && b.kind!=="wod" && !b.wod && !(b.exercises&&b.exercises.length) && !(b.progress&&b.progress.length);
+  });
+}
+function saveRestDayDone(){
+  var payload=buildSessionPayload({});
+  if(!sessionAlreadySaved(payload)){
+    state.history.push({date:payload.date,time:payload.time,week:state.week,day:state.day,plannedDay:state.day,actualDate:payload.actualDate,actualDayName:payload.actualDayName,cycle:payload.cycle,focus:focus().label,results:{},restDay:true,version:APP_VERSION});
+  }
+  markDayCompleted(state.day);
+  var stored=save();
+  try{ if(window.RacineGitHubBackup)RacineGitHubBackup.schedule(); }catch(e){ /* jamais bloquant */ }
+  return stored!==false;
+}
+
 function setupSessionSave(){
   var back=$("sessionBackPcBtn");
   if(back)back.onclick=returnFromResultsToWod;

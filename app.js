@@ -1,5 +1,5 @@
-// Racine V5.4.19 — Peak fêtes + Mexique : S3-S6 revues, re-test du 22 décembre à 14 lb
-var APP_VERSION = "V5.4.19";
+// Racine V5.4.20 — Fin de cycle vers le Peak des fêtes, jours de marche enregistrés
+var APP_VERSION = "V5.4.20";
 
 // Architecture stable
 // programs/*.js = plan prévu
@@ -2442,6 +2442,8 @@ function renderHistory(){
     var title=(dayKey&&baseDays[dayKey]?baseDays[dayKey].label:dayKey||"")+" — S"+(s.week||s.semaine||"")+" — "+(s.focus||"");
     var rows="";
     var res=s.results||s.resultats||{};
+    // Jour sans séance (marche) : une entrée sans résultat, qui dit ce qu'elle est.
+    if(s.restDay)rows+='<div class="history-row"><span class="mv">Journée faite</span><span class="val">sans séance à noter (marche, repos actif)</span></div>';
     if(res){
       Object.keys(res).forEach(function(k){
         var r=res[k];

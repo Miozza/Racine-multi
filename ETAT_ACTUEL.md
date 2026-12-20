@@ -1,8 +1,13 @@
-# ETAT ACTUEL — V5.4.19
+# ETAT ACTUEL — V5.4.20
 
-Version actuelle : V5.4.19
+Version actuelle : V5.4.20
 
 ## État courant
+
+### Passage au Peak des fêtes et jours de marche
+
+- **Fin du Pont Moteur + jambes** : le bilan de fin de cycle propose d'abord « Peak — Fêtes + Mexique », puis le Peak public. La suggestion garde un programme privé seulement s'il est un successeur déclaré du cycle terminé et déjà accordé au profil.
+- **Jours de marche** (jeudi et vendredi aux fêtes, jeudi du retour) : « ✓ Marquer la journée faite » dans la vue WOD. Le jour compte comme fait, sans référence, RPE ni charge, et l'historique l'affiche « Journée faite ». « Passer à S2 » ne les classe plus « manqués ».
 
 ### Peak ajusté aux fêtes et au voyage au Mexique
 

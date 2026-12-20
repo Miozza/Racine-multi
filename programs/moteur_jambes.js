@@ -1,8 +1,9 @@
 // Racine — Pont — Moteur + jambes, épaule épargnée — 7 semaines
 // (2 novembre → 20 décembre 2026). Remplace la fin de Pont Peak (S4-S7) après
 // une blessure à l'épaule droite (trapèze bas, cou) sur un snatch d'un bras.
-// La compétition passe à début février : competition_peak commence le
-// 21 décembre, ce bloc l'amène prêt et l'épaule guérie.
+// La compétition passe à début février : le Peak commence le 21 décembre
+// (peak_fetes_mexique, la version des fêtes et du voyage, depuis le
+// 2026-12-15), ce bloc l'amène prêt et l'épaule guérie.
 // PROLONGÉ DE 2 SEMAINES (2026-12-04) : après S5, un Strict DB Press 70 lb × 6
 // passe en force, mais la douleur (cou, trapèze, épaule droite) revient à son
 // niveau de départ ensuite. S6-S7 gardent la structure de S4 (mêmes blocs, même
@@ -48,7 +49,7 @@
     phase: 3,
     phaseName: "Moteur et jambes, épaule épargnée, avant le Peak",
     phaseEnd: "2026-12-20",
-    nextPhase: "competition_peak",
+    nextPhase: "peak_fetes_mexique",
     impact: "Bloc de 7 semaines entre Pont Peak et le Peak, pendant que l'épaule droite guérit. Jambes lourdes (Back Squat, Front Squat), chaîne postérieure en Back Extension, moteur au centre de chaque séance, bench seulement s'il reste indolore. Aucun mouvement au-dessus de la tête avant S5, qui teste le retour des mouvements du Peak. Prolongé de S6-S7 : la douleur revenait après le DB press de S5. Landmine Press léger en S6, nouveau test de retour en S7.",
     days: ["lundi", "mardi", "jeudi", "vendredi"],
     weekLabels: ["S1 Base moteur", "S2 Volume", "S3 Seuil", "S4 Grosse semaine", "S5 Retour + re-test", "S6 Variété moteur", "S7 Sommet + porte du Peak"],

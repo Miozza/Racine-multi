@@ -72,7 +72,14 @@ function wodPlusPriority(blocks){
   if(main.progress&&main.progress.length&&movements[main.progress[0]])return movements[main.progress[0]].name;
   return main.title||"Séance";
 }
-function wodPlusStartButtonHtml(extraClass){
+function wodPlusStartButtonHtml(extraClass, restDay){
+  // Jour sans séance (marche) : rien à démarrer ni à noter, un seul geste —
+  // dire que la journée est faite (scripts/session/save.js, saveRestDayDone).
+  if(restDay){
+    return isDayCompleted(state.day)
+      ? '<button type="button" class="btn-accent wodplus-start '+(extraClass||'')+'" disabled>✓ Journée faite</button>'
+      : '<button type="button" class="btn-accent wodplus-start '+(extraClass||'')+'" data-action="rest-day-done">✓ Marquer la journée faite</button>';
+  }
   return '<button type="button" class="btn-accent wodplus-start '+(extraClass||'')+'" data-action="start-guided-session">▶ Démarrer séance</button>';
 }
 function startGuidedSessionFromWodPlus(){
@@ -82,6 +89,13 @@ function setupWodPlusActions(root){
   root = root || document;
   Array.prototype.forEach.call(root.querySelectorAll('[data-action="start-guided-session"]'), function(btn){
     btn.onclick=function(){startGuidedSessionFromWodPlus();};
+  });
+  Array.prototype.forEach.call(root.querySelectorAll('[data-action="rest-day-done"]'), function(btn){
+    btn.onclick=function(){
+      if(!saveRestDayDone()){alert("Journée NON enregistrée : le stockage local a refusé l'écriture.");return;}
+      render();
+      if(typeof renderWeekProgress==="function")renderWeekProgress();
+    };
   });
 }
 function wodPlusExerciseHtml(e, block, isPrimary){
@@ -158,6 +172,7 @@ function renderWorkout(){
   var fatigue=wodPlusFatigueLabel(w.blocks);
   var priority=wodPlusPriority(w.blocks);
   var dayState=isDayCompleted(state.day)?"complétée":(isDayMissed(state.day)?"manquée":"prévue");
+  var restDay=(typeof isRestDayBlocks==="function")&&isRestDayBlocks(w.blocks);
 
   if(wt){
     var p = window.CoachProfiles && CoachProfiles.getActive ? CoachProfiles.getActive() : null;
@@ -176,7 +191,7 @@ function renderWorkout(){
           "<h1>"+w.day.label+"</h1>"+
           "<p>"+w.day.base+" · "+w.day.focus+"</p>"+
         "</div>"+
-        wodPlusStartButtonHtml("top")+
+        wodPlusStartButtonHtml("top",restDay)+
       "</div>"+
       // Jour réel (horloge du téléphone) à côté du jour de programme : même
       // source que Coach IA (realToday). Le titre au-dessus reste le jour de
@@ -233,8 +248,8 @@ function renderWorkout(){
     var canNext=state.week<totalWeeks();
     pa.classList.add("wodplus-actions");
     pa.innerHTML=
-      wodPlusStartButtonHtml("bottom")+
-      '<button type="button" id="markMissedBtn" class="btn-ghost wodplus-secondary-action">Marquer '+dayLabel(state.day)+' comme manqué</button>'+ 
+      wodPlusStartButtonHtml("bottom",restDay)+
+      (restDay&&isDayCompleted(state.day)?'':'<button type="button" id="markMissedBtn" class="btn-ghost wodplus-secondary-action">Marquer '+dayLabel(state.day)+' comme manqué</button>')+
       (canNext?' <button type="button" id="manualAdvanceWeekBtn" class="btn-ghost wodplus-secondary-action">Passer à S'+(state.week+1)+'</button>':'');
     var mb=document.getElementById("markMissedBtn"); if(mb)mb.onclick=requestMarkCurrentDayMissed;
     var aw=document.getElementById("manualAdvanceWeekBtn"); if(aw)aw.onclick=requestAdvanceWeek;

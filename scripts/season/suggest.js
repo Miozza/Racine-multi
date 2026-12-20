@@ -6,6 +6,11 @@
 //   4. la diversité n'est qu'un départage entre candidats à égalité.
 // Les candidats arrivent déjà filtrés par visibilité/permissions (programIndexIds
 // reste la seule source de vérité) — refiltrage défensif ici quand même.
+// Exception (2026-12-20) : un programme privé passe s'il est un successeur
+// DÉCLARÉ du cycle terminé (suggestedNext) et qu'il figure parmi les candidats,
+// donc déjà accordé à ce profil. Sans elle, la fin du Pont Moteur + jambes ne
+// proposait que le Peak public, jamais le Peak des fêtes écrit pour l'athlète.
+// Entre deux successeurs à égalité, l'ordre de suggestedNext départage.
 
 (function(){
   var api = window.CoachSuggest = window.CoachSuggest || {};
@@ -58,7 +63,7 @@
     var nextIds = Array.isArray(ended.suggestedNext) ? ended.suggestedNext : [];
 
     var candidates = (Array.isArray(input.candidates) ? input.candidates : [])
-      .filter(function(p){ return p && p.id && p.visibility === "public"; })
+      .filter(function(p){ return p && p.id && (p.visibility === "public" || nextIds.indexOf(p.id) >= 0); })
       .filter(function(p){ return p.objective !== "transition"; }); // le deload s'insère par fatigue, jamais par classement
 
     var scored = candidates.map(function(p){
@@ -70,7 +75,7 @@
         reasons.push("aligné sur ton objectif « " + (window.CoachSeasonGoals ? window.CoachSeasonGoals.LABELS[goal] : goal) + " »");
       }
       if(nextIds.indexOf(p.id) >= 0){
-        score += 50;
+        score += 50 + (nextIds.length - nextIds.indexOf(p.id)) * 0.01; // l'ordre déclaré départage, rien de plus
         reasons.push("successeur naturel de « " + (ended.name || ended.id || "ton cycle") + " »");
       }
       if(p.frequency === ended.frequency){
