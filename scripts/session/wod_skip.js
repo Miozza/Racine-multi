@@ -61,7 +61,7 @@
   // `wodText` et `planned` en sont volontairement absents : ce ne sont pas des
   // performances, c'est l'identité de ce qui n'a pas été fait. Une ligne non
   // faite doit dire LAQUELLE, sinon l'historique montre un trou anonyme.
-  var PERFORMANCE_FIELDS = ['load','reps','rpe','result','rounds','roundSplits','lastRoundRemaining','cardio',
+  var PERFORMANCE_FIELDS = ['load','reps','rpe','rpeSaisi','result','rounds','roundSplits','lastRoundRemaining','cardio',
     'status','performanceRatio','coachNote'];
 
   function clean(v){ return String(v === undefined || v === null ? '' : v); }

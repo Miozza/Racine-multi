@@ -257,7 +257,26 @@ window.RacineAdminTuning = window.RacineAdminTuning || {};
   }
 
   // ─── Rendu ────────────────────────────────────────────────────────────────
+  // La note : toutes les propositions comptent, celles que l'athlète a changées
+  // comprises (CoachBrainMemory.proposalScore). La fenêtre récente d'abord.
+  function proposalNote(){
+    var mem = memory();
+    if(!mem || typeof mem.proposalScore !== "function") return null;
+    var s = null;
+    try{ s = mem.proposalScore({ last: 40 }); }catch(e){ return null; }
+    return (s && s.total >= RULES.minRecentSample) ? s : null;
+  }
   function headerHtml(byMove){
+    var s = proposalNote();
+    if(s){
+      return '<div class="calib-hero">'
+        + '<div class="calib-hero-label">Propositions justes</div>'
+        + '<div class="calib-hero-value">' + s.pct + ' %</div>'
+        + '<div class="calib-hero-note">' + s.ok + ' sur les ' + s.total + ' dernières charges proposées : portées telles quelles, reps faites, '
+        + 'effort respecté. Tu en as changé ' + (s.up + s.down) + ' (' + s.up + ' vers le haut, ' + s.down + ' vers le bas)'
+        + (s.unconfirmed ? '. RPE laissé à la valeur proposée : ' + s.unconfirmed : '') + '.</div>'
+        + '</div>';
+    }
     var g = globalPrecision(byMove);
     var t = trendDelta();
     if(!g){

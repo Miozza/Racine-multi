@@ -358,6 +358,24 @@ suivant du rack — jamais au pas nominal. Un plafond plus petit que le plus pet
 mouvement possible fige le mouvement au lieu de le protéger ; c'est l'erreur
 symétrique et elle est tout aussi grave.
 
+#### L'effort demandé, et les sommets (depuis V5.4.23)
+
+`coachRpeTargetFromText()` lit l'effort écrit sur l'exercice (note ou charge) :
+« RPE 7 », « RPE 7-8 » (borne haute), « RPE 9 max » (plafond). Une condition
+(« porte à RPE 9 ou plus », « RPE 7 → +5 % ») n'est pas une prescription ; deux
+efforts différents dans le même texte ne donnent rien.
+
+`coachRuleEffortCeiling()` convertit la dernière série (Epley + reps en réserve)
+vers les reps et l'effort du jour, et **plafonne** à ce résultat dans deux cas :
+
+- le programme demande un effort **sous 8** ;
+- la dernière série est un **sommet** : RPE ≥ 9,5, ou RPE 9 à deux reps ou plus
+  sous la cible du jour, ou RPE 9 sur une charge au-dessus du saut max.
+
+Elle ne fait **jamais monter** une charge : un « RPE 9 » écrit n'autorise rien de
+plus. Un RPE 9 isolé, à charge habituelle, reste un maintien. Seuils :
+`COACH_MOVEMENT_TUNING.effortCeiling`. Garde-fou : `dev/effort_target_checks.js`.
+
 ### 5. Une semaine de deload se déclare (depuis V4.5.68)
 
 Un deload ne se déduit **jamais** d'un numéro de semaine. Il se déclare, dans

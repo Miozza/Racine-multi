@@ -163,7 +163,7 @@ function appendSessionEntryCard(item, container){
 
   // ── Résultats compacts : poids / reps / RPE en contrôles − valeur + ──
   function syncResultField(field, value){
-    setGuidedResult(item.key, field, value);
+    setAthleteResult(item.key, field, value);
   }
 
   card.querySelectorAll('[data-results-step]').forEach(function(btn){
@@ -623,6 +623,14 @@ function collectSessionResults(){
       if(!results[key])results[key]={};
       results[key][field]=val;
     });
+  });
+
+  // RPE jamais touché : la ligne le dit ('0'), au lieu de passer un 8 prérempli
+  // pour un 8 ressenti. Champ additif ; absent = séance d'avant V5.4.23.
+  Object.keys(results).forEach(function(key){
+    var row=results[key];
+    if(row.rpe===undefined||row.load===undefined)delete row.rpeSaisi;
+    else if(row.rpeSaisi!=='1')row.rpeSaisi='0';
   });
 
   // Conditionnement annulé : la ligne existe et dit pourquoi, mais ne porte

@@ -147,6 +147,56 @@
     for(var i = 0; i < out.length; i++) sum += Number(out[i]) ? 1 : 0;
     return Math.round((sum / out.length) * 100) / 100;
   }
+  // Effort au-dela de la cible du programme (8 par defaut) de EFFORT_MARGIN.
+  var EFFORT_MARGIN = 1.5;
+  function effortTooHigh(row, context){
+    if(!row || String(row.rpeSaisi) === '0') return false;
+    var t = context && context.rpeTarget && Number(context.rpeTarget.rpe);
+    return num(row.rpe) >= (t > 0 ? t : 8) + EFFORT_MARGIN;
+  }
+  // La note honnete de Brain, relue du journal brut (aucun stockage) : sur TOUTES
+  // les charges proposees, combien ont ete portees telles quelles, reps faites,
+  // sans depasser l'effort demande ? Une charge changee par l'athlete compte
+  // comme une proposition ratee — la precision sur « predictions testees »
+  // l'ignorait, et affichait 87 % la ou la moitie seulement etait juste.
+  // Instrument de lecture : n'entre dans aucun calcul de charge.
+  function proposalScore(history, opts){
+    opts = opts || {};
+    var want = opts.label ? norm(opts.label) : '';
+    var rows = [];
+    (Array.isArray(history) ? history : []).forEach(function(s){
+      var res = (s && (s.results || s.resultats)) || {};
+      Object.keys(res).forEach(function(k){
+        var r = res[k] || {}, pl = r.planned || {};
+        if(r.isWod || String(r.skipped || '') === '1') return;
+        if(!(num(pl.load) > 0) || !(num(r.load) > 0) || r.reps === undefined) return;
+        if(want){
+          var name = (typeof movementLabelFromKeyOrName === 'function') ? movementLabelFromKeyOrName(k) : k;
+          if(norm(name) !== want) return;
+        }
+        var d = num(r.load) - num(pl.load), target = num(pl.targetMin || pl.reps);
+        var kept = Math.abs(d) <= 0.01;
+        rows.push({date: String(s.date || ''), kept: kept, up: d > 0.01, down: d < -0.01,
+          ok: kept && (!target || num(r.reps) >= target) && !effortTooHigh(r, pl.context || r.context),
+          unconfirmed: String(r.rpeSaisi) === '0'});
+      });
+    });
+    rows.sort(function(a,b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+    if(opts.last) rows = rows.slice(-opts.last);
+    function count(f){ return rows.filter(function(r){ return r[f]; }).length; }
+    return {total: rows.length, ok: count('ok'), kept: count('kept'), up: count('up'), down: count('down'),
+      unconfirmed: count('unconfirmed'), pct: rows.length ? Math.round(count('ok') / rows.length * 100) : null};
+  }
+  function liveHistory(){ return (window.state && Array.isArray(state.history)) ? state.history : []; }
+  // Precision affichee pour un mouvement : la note honnete des que le journal en
+  // porte assez, sinon l'ancienne mesure.
+  function shownPrecision(p){
+    try{
+      var s = proposalScore(liveHistory(), {label: p.label});
+      if(s.total >= MIN_RECENT_OUTCOMES) return s.pct;
+    }catch(e){}
+    return Math.round((p.precision || 0) * 100);
+  }
   function getProfile(label,intent){
     var mem = read();
     return mem.profiles[keyFor(label,intent)] || null;
@@ -210,15 +260,18 @@
       var step = Math.round((usedLoad - p.lastLoad) * 10) / 10;
       p.loadSteps = (p.loadSteps || []).concat([step]).slice(-12);
     }
-    if(usedRpe > 0) p.rpeValues = (p.rpeValues || []).concat([usedRpe]).slice(-24);
+    // Un 8 prerempli n'apprend rien sur la facon dont l'athlete note son effort.
+    if(usedRpe > 0 && String(result.rpeSaisi) !== '0') p.rpeValues = (p.rpeValues || []).concat([usedRpe]).slice(-24);
 
     if(plannedLoad > 0 && usedLoad > 0){
       if(Math.abs(usedLoad - plannedLoad) <= 0.01){
         p.testedPredictions += 1;
-        var predictionOk = (!plannedReps || usedReps >= plannedReps);
+        // Reps sorties mais a l'arrache : la charge etait trop lourde quand meme.
+        var tooHard = effortTooHigh(result, context);
+        var predictionOk = (!plannedReps || usedReps >= plannedReps) && !tooHard;
         if(predictionOk){ p.successfulPredictions += 1; learning.push('prediction_testee_reussie'); }
-        if(plannedReps && usedReps < plannedReps){ p.underPredictions += 1; learning.push('prediction_trop_ambitieuse'); }
-        if(plannedReps && usedReps >= plannedReps + 2){ p.overPredictions += 1; learning.push('prediction_trop_prudente'); }
+        if(tooHard || (plannedReps && usedReps < plannedReps)){ p.underPredictions += 1; learning.push('prediction_trop_ambitieuse'); }
+        if(!tooHard && plannedReps && usedReps >= plannedReps + 2){ p.overPredictions += 1; learning.push('prediction_trop_prudente'); }
         // Fenetre glissante + point du mois : les deux seules mesures qui
         // montrent une amelioration. Elles n'entrent PAS dans la decision de
         // charge — ce sont des instruments, pas une nouvelle regle de moteur.
@@ -257,7 +310,7 @@
     stats.memory = {
       sessions: p.sessions,
       confidence: Math.round((p.confidence || 0) * 100),
-      precision: Math.round((p.precision || 0) * 100),
+      precision: shownPrecision(p),
       ambition: Math.round((p.ambition || 0) * 100),
       knowledge: Math.round((p.knowledge || 0) * 100),
       rpeReliability: Math.round((p.rpeReliability || 0) * 100),
@@ -297,6 +350,8 @@
   api.updateFromSessionResults = updateFromSessionResults;
   api.enrichStats = enrichStats;
   api.recentPrecision = recentPrecision;
+  api.shownPrecision = shownPrecision;
+  api.proposalScore = function(opts){ return proposalScore((opts && opts.history) || liveHistory(), opts); };
   // Courbe d'apprentissage tous mouvements confondus : « est-ce que Brain se
   // trompe moins qu'il y a deux mois ? ». Agrege les points mensuels de tous les
   // profils, du plus ancien au plus recent.

@@ -142,6 +142,12 @@ function setGuidedResult(key, field, value){
   guidedResultCache[key][field]=String(value);
   syncSessionEntryFromGuided(key, field, value);
 }
+// Geste de l'athlete, par opposition aux valeurs preremplies par le rendu.
+// `rpeSaisi` = '1' : ce RPE a ete choisi, pas laisse a 8 (V5.4.23).
+function setAthleteResult(key, field, value){
+  setGuidedResult(key, field, value);
+  if(field==='rpe' && guidedResultCache[key]) guidedResultCache[key].rpeSaisi='1';
+}
 // Un nombre saisi, ou le repli SEULEMENT si rien de lisible n'a été saisi.
 // `Number(v) || repli` traitait 0 comme du vide : 0 rep tapé pendant la séance
 // redevenait la cible au rendu suivant (rapport de l'athlète, 2026-11-03).
@@ -182,8 +188,8 @@ function setupGuidedResultControls(root){
   }catch(e){ /* le panneau reste saisissable */ }
   Array.prototype.forEach.call(root.querySelectorAll('[data-guided-field]'), function(inp){
     var key=inp.getAttribute('data-key'), field=inp.getAttribute('data-guided-field');
-    inp.addEventListener('input', function(){ setGuidedResult(key, field, inp.value); });
-    inp.addEventListener('change', function(){ setGuidedResult(key, field, inp.value); });
+    inp.addEventListener('input', function(){ setAthleteResult(key, field, inp.value); });
+    inp.addEventListener('change', function(){ setAthleteResult(key, field, inp.value); });
   });
   Array.prototype.forEach.call(root.querySelectorAll('[data-guided-adjust]'), function(btn){
     btn.addEventListener('click', function(){
@@ -195,7 +201,7 @@ function setupGuidedResultControls(root){
       var exName=inp.getAttribute("data-exercise")||key;
       var next=nextLoadForExercise(exName, v, delta, inp.value);
       inp.value=next;
-      setGuidedResult(key,'load',next);
+      setAthleteResult(key,'load',next);
     });
   });
   Array.prototype.forEach.call(root.querySelectorAll('[data-guided-step]'), function(btn){
@@ -209,13 +215,13 @@ function setupGuidedResultControls(root){
       if(!inp)return;
       var next=guidedStepValue(inp.value, step, min, max);
       inp.value=guidedNumberText(next);
-      setGuidedResult(key,field,inp.value);
+      setAthleteResult(key,field,inp.value);
     });
   });
   Array.prototype.forEach.call(root.querySelectorAll('[data-guided-reps]'), function(btn){
     btn.addEventListener('click', function(){
       var key=btn.getAttribute('data-key'), val=btn.getAttribute('data-guided-reps');
-      setGuidedResult(key,'reps',val);
+      setAthleteResult(key,'reps',val);
       var group=btn.closest('.guided-chip-row');
       if(group) Array.prototype.forEach.call(group.querySelectorAll('.guided-chip'), function(b){b.classList.remove('active');});
       btn.classList.add('active');
@@ -226,7 +232,7 @@ function setupGuidedResultControls(root){
   Array.prototype.forEach.call(root.querySelectorAll('[data-guided-rpe]'), function(btn){
     btn.addEventListener('click', function(){
       var key=btn.getAttribute('data-key'), val=btn.getAttribute('data-guided-rpe');
-      setGuidedResult(key,'rpe',val);
+      setAthleteResult(key,'rpe',val);
       var group=btn.closest('.guided-chip-row');
       if(group) Array.prototype.forEach.call(group.querySelectorAll('.guided-chip'), function(b){b.classList.remove('active');});
       btn.classList.add('active');

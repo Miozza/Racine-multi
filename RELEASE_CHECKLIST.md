@@ -25,6 +25,7 @@ node dev/real_today_checks.js
 node dev/simulate_multi_users.js
 node dev/simulate_users.js
 node dev/charge_engine_checks.js
+node dev/effort_target_checks.js
 node dev/charge_trace_checks.js
 node dev/brain_v116_checks.js
 node dev/charge_replay_phase2.js

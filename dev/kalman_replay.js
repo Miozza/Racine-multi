@@ -29,7 +29,7 @@ function read(p){ return fs.readFileSync(path.join(root, p), 'utf8'); }
 const args = process.argv.slice(2);
 const profIdx = args.indexOf('--profile');
 const wantedProfile = profIdx >= 0 ? args[profIdx + 1] : null;
-const file = args.filter((a, i) => a !== '--profile' && i !== profIdx + 1)[0]
+const file = args.filter((a, i) => a !== '--profile' && (profIdx < 0 || i !== profIdx + 1))[0]
   || path.join(__dirname, 'fixtures', 'kalman_strict_press.json');
 const raw = JSON.parse(fs.readFileSync(path.resolve(file), 'utf8'));
 

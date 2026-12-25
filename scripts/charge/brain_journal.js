@@ -104,7 +104,7 @@
       tested:tested,
       successful:successful,
       confidence:p&&p.confidence!=null?Math.round(Number(p.confidence)*100):null,
-      precision:p&&p.precision!=null?Math.round(Number(p.precision)*100):null,
+      precision:p&&p.precision!=null?((window.CoachBrainMemory&&CoachBrainMemory.shownPrecision)?CoachBrainMemory.shownPrecision(p):Math.round(Number(p.precision)*100)):null,
       lastLearning:p&&p.lastLearning?translateLearning(p.lastLearning):'',
       latestSentence:learningSentence(last),
       trend:trend,

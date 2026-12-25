@@ -58,6 +58,7 @@ retirée du code — aucun envoi réseau lors d'une sauvegarde de séance.
 - Rejoue `state.history` pour reconstruire movementRefs, rpeHistory et athlete_state (correction d une seance passee).
 - V5.4.0 : les saisies manuelles qui ne viennent pas du journal (references de l onglet Charge, sources `manual_recalibration`, `manual_pr`, `manual_charge_override`) sont mises de cote puis rejouees a leur date, entre les seances. Une seance plus recente peut toujours les remplacer. Rien n est perdu par une reconstruction.
 - Une ligne `skipped` (« Non fait ») n a ni charge ni reps ni RPE : elle ne nourrit ni le moteur, ni athlete_state, ni les moyennes.
+- `rpeSaisi` ('1' choisi, '0' laisse a la valeur preremplie) est un champ additif des lignes avec charge ; absent sur les anciennes seances et les anciens exports, qui se lisent comme avant.
 
 ### state.profile.records (trophees)
 

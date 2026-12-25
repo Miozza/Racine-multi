@@ -1,3 +1,16 @@
+## V5.4.23 — Moteur de charges : effort demandé, sommets, RPE saisi, note honnête
+
+**Pourquoi** : revue du moteur du 2026-12-25 sur l'historique réel (98 séances). Un test 265 × 3 @9,5 devenait la charge du 5×3 suivant ; « RPE 7 » et « RPE 9 » donnaient la même charge ; un 8 prérempli valait un 8 ressenti ; Brain affichait 87 % de réussite sans compter les charges changées.
+
+- **Effort demandé** (`coachRpeTargetFromText`, `coachRuleEffortCeiling`) et **sommets** (`coachLastSetIsPeak`) : la dernière série est convertie aux reps et à l'effort du jour. Plafond seulement, jamais une hausse. La couche V1.16 s'y arrête aussi.
+- **RPE saisi** : champ additif `rpeSaisi` sur les lignes avec charge, posé par un geste de l'athlète (`setAthleteResult`). Un RPE non touché n'alimente pas le profil RPE et pèse moins dans Kalman.
+- **Note de Brain** : `CoachBrainMemory.proposalScore()`, affichée dans Réglages, le `(!)` et le contexte Coach IA. Reps faites à RPE 9,5 pour un RPE 8 = proposition trop ambitieuse.
+- **Mesuré** (rejeu séance par séance, ancien contre nouveau) : 12 suggestions changées sur 308, toutes à la baisse ; erreur 7,3 → 6,2 %, biais +5,7 → −0,8 % ; 8 meilleures, 4 moins bonnes. Convertir aussi chaque RPE 9 isolé a été essayé et écarté : trop prudent.
+- **Kalman réévalué** : 11,2 % contre 7,9 % sur tout l'historique ; 4,9 % contre 6,7 % en novembre-décembre sur les saisies réelles, mais 19 lignes. Reste en observation (`mode: 1`).
+- **Outil** : `dev/kalman_replay.js <export.json>` lit enfin le fichier donné sans `--profile`.
+- **Garde-fous** : `dev/effort_target_checks.js` ; instantané `blocked_high_rpe` réenregistré (185 → 180 lb à RPE 9,5, voulu).
+- **Données** : aucune clé ni format existant modifié ; anciens exports lus comme avant.
+
 ## V5.4.22 — Poids, reps et RPE remplissent leur case
 
 **Pourquoi** : le 2026-12-25, l'athlète demande que les reps, le RPE et les poids prennent plus d'espace dans leur emplacement.

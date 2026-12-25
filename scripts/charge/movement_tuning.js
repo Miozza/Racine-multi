@@ -204,6 +204,7 @@
       // se declenchait sur le seul ecart de reps, sans regarder le RPE. Une
       // seance ecourtee a RPE 6 faisait donc BAISSER la charge comme un echec.
       hardRpe: 9,
+      repsShort: 2,
       shortSessionRpe: 7,
       // Statuts qui interdisent tout credit de surplus (meme liste que le
       // plancher de validation).
@@ -419,6 +420,22 @@
       // Part de la derniere charge normale gardee en semaine de deload.
       deloadPct: { main: 0.80, isolation: 0.75, technique: 0.70 }
     },
+    // coachRuleEffortCeiling() — la charge du jour respecte l'effort demande.
+    effortCeiling: {
+      // Effort suppose quand le programme n'en ecrit aucun.
+      defaultRpe: 8,
+      // Un sommet n'est pas une charge de travail : il est converti (Epley +
+      // reps en reserve) a l'effort du jour. Sommet = `peakRpe` ou plus, ou
+      // `hardRpe` a `repsShort` reps ou plus sous la cible du jour, ou `hardRpe` sur une charge
+      // au-dessus du saut max depuis la meilleure reference controlee. Un RPE 9 isole a charge habituelle reste un
+      // maintien : rejoue sur 98 seances reelles, le convertir aussi sous-
+      // suggerait (biais -2,7 %, contre -0,1 % avec les sommets seuls).
+      peakRpe: 9.5,
+      hardRpe: 9,
+      // Le RPE se lit a un demi-point pres : on ne baisse pas pour du bruit.
+      tolerance: 0.5,
+      maxRir: 4
+    },
     // scripts/charge/kalman.js — capacite estimee (e1RM) avec son incertitude.
     //
     // Le moteur a regles decide QUOI faire (intention, reps, deload, plafonds,
@@ -441,7 +458,8 @@
       // Succes propre : la serie dit presque exactement la capacite. Serie
       // dure (RPE >= 9) : le RPE haut est moins precis. Echec : la plus
       // bruitee — on garde l'information, sans la laisser tirer fort.
-      measurementSd: { clean: 0.03, hard: 0.045, failed: 0.07 },
+      // `unconfirmed` : RPE laisse a la valeur preremplie (V5.4.23).
+      measurementSd: { clean: 0.03, hard: 0.045, failed: 0.07, unconfirmed: 0.06 },
       // Jour de test (montee vers un nRM) : la meilleure rep reussie est une
       // BORNE BASSE. Au-dessus de l'estimation elle tire fort ; en dessous
       // elle ne dit rien (on ne connait pas l'echec qui a suivi).
