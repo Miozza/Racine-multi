@@ -366,11 +366,17 @@ symétrique et elle est tout aussi grave.
 efforts différents dans le même texte ne donnent rien.
 
 `coachRuleEffortCeiling()` convertit la dernière série (Epley + reps en réserve)
-vers les reps et l'effort du jour, et **plafonne** à ce résultat dans deux cas :
+vers les reps et l'effort du jour, et **plafonne** à ce résultat dans trois cas :
 
 - le programme demande un effort **sous 8** ;
+- sur une barre, le jour demande **au moins deux reps de plus** que la dernière
+  série : 215 × 5 @7,5 ne vaut pas 215 en 4×8-10 (V5.4.24) ;
 - la dernière série est un **sommet** : RPE ≥ 9,5, ou RPE 9 à deux reps ou plus
   sous la cible du jour, ou RPE 9 sur une charge au-dessus du saut max.
+
+Sur une barre, un RPE 9 à une seule rep sous la cible suffit, et la série de
+travail contrôlée d'avant le sommet borne aussi (sa conversion plus un saut max),
+sauf si le sommet a sorti plus de reps que demandé.
 
 Elle ne fait **jamais monter** une charge : un « RPE 9 » écrit n'autorise rien de
 plus. Un RPE 9 isolé, à charge habituelle, reste un maintien. Seuils :

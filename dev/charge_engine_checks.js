@@ -225,7 +225,8 @@ try {
   };
   const benchCtx = ctx.coachBuildMovementContext('Bench Press', { kind:'main', blockTitle:'Force principale', format:'3x8', day:'lundi', week:3 });
   const benchDecision = ctx.guardedSuggestedLoadDecision('Bench Press', '195 lb', 8, benchCtx);
-  assert(benchDecision.loadNum === 185, 'Le moteur utilise le signal historique pour bloquer une hausse apres RPE hauts repetes.');
+  // V5.4.24 : 185 x 7 @9 pour 8 demandees vaut 180 lb a RPE 8, pas 185.
+  assert(benchDecision.loadNum === 180, 'Le moteur utilise le signal historique pour bloquer une hausse apres RPE hauts repetes.');
   assert(benchDecision.historySignal && benchDecision.historySignal.status === 'blocked', 'La decision expose le signal historique utilise.');
 
   // 8. Coherence decisionnelle : la charge finale doit suivre la regle expliquee.

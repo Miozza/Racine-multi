@@ -186,26 +186,48 @@ function coachEffortTarget(ctx){
   var written=!!(w&&Number(w.rpe)>0);
   return {rpe:written?Number(w.rpe):Number(T.defaultRpe),written:written,isCap:!!(written&&w.isCap),T:T};
 }
-// Derniere serie convertie en charge pour les reps ET l'effort du jour.
-function coachProjectLastSetToEffort(ctx,rpe){
+// Une serie convertie en charge pour les reps ET l'effort du jour.
+function coachProjectSetToEffort(ctx,row,rpe){
   var T=window.COACH_MOVEMENT_TUNING.effortCeiling;
-  var reps=coachHistoryRepsNumber(ctx.last);
-  if(!(reps>0)||!(ctx.lastLoad>0)||!(ctx.lastRpe>0)||!(ctx.target>0))return 0;
+  var reps=coachHistoryRepsNumber(row),load=coachHistoryLoadNumber(row),done=coachHistoryRpeNumber(row);
+  if(!(reps>0)||!(load>0)||!(done>0)||!(ctx.target>0))return 0;
   function rir(r){return Math.max(0,Math.min(Number(T.maxRir)||4,10-r));}
-  return epley1RM(ctx.lastLoad,reps+rir(ctx.lastRpe))/(1+(ctx.target+rir(rpe))/30);
+  return epley1RM(load,reps+rir(done))/(1+(ctx.target+rir(rpe))/30);
+}
+function coachIsFineBarbell(ctx,T){
+  var fam=(ctx.moveContext&&ctx.moveContext.equipment)||'';
+  return fam==='barbell'&&!(T.notBarbell&&T.notBarbell.test(coachNormalizeMoveText(ctx.label)));
+}
+// Le jour demande nettement plus de reps que la derniere serie, sur une barre :
+// 215 x 5 @7,5 ne vaut pas 215 en 4x8-10. Reserve aux barres, ou le cran de
+// 5 lb rend la conversion plus fine que l'ecart ; sur un cable ou un haltere
+// leger, un cran vaut plus que la correction.
+function coachMoreRepsThanLastSet(ctx,T){
+  return coachIsFineBarbell(ctx,T)&&ctx.target-coachHistoryRepsNumber(ctx.last)>=(Number(T.repsShort)||2);
 }
 // Sommet : RPE maximal, ou RPE dur a deux reps ou plus de la
-// cible du jour (215 x 7 @9 ne vaut pas 215 en 4x10), ou RPE dur sur une charge
+// cible du jour (une seule sur une barre) (215 x 7 @9 ne vaut pas 215 en 4x10), ou RPE dur sur une charge
 // jamais controlee de pres.
 function coachLastSetIsPeak(ctx,T){
   if(ctx.lastRpe>=Number(T.peakRpe))return true;
   if(!(ctx.lastRpe>=Number(T.hardRpe)))return false;
-  if(ctx.target-coachHistoryRepsNumber(ctx.last)>=(Number(T.repsShort)||2))return true;
+  var short=ctx.target-coachHistoryRepsNumber(ctx.last);
+  if(short>=(Number(T.repsShort)||2)||(short>=1&&coachIsFineBarbell(ctx,T)))return true;
   var ref=(ctx.bestControlled&&Number(ctx.bestControlled.load))||0;
   return ref>0&&ctx.lastLoad>ref+coachMaxJumpForExercise(ctx.label,ref);
 }
-// Plafond d'effort. Deux cas seulement :
+// Derniere serie de travail controlee avant le sommet.
+function coachWorkSetBeforePeak(ctx){
+  for(var i=ctx.hist.length-2;i>=0;i--){
+    var row=ctx.hist[i],rpe=coachHistoryRpeNumber(row);
+    if(rpe>0&&rpe<=8.5&&coachHistoryHasValidLoad(row,ctx.label,ctx.moveContext))return row;
+  }
+  return null;
+}
+// Plafond d'effort. Trois cas seulement :
 //  - le programme demande un effort SOUS la cible par defaut (« RPE 7 ») ;
+//  - le jour demande plus de reps que la derniere serie sur une barre
+//    (coachMoreRepsThanLastSet) ;
 //  - la derniere serie est un SOMMET (coachLastSetIsPeak) : un test ou un
 //    essai n'est pas la charge de travail suivante. Cas reel : 265 x 3 @9,5 tente
 //    pour voir, puis 265 propose en 5x3 « RPE 8, jamais au-dela » ; 240 fait.
@@ -215,9 +237,20 @@ function coachEffortCeiling(ctx){
   if(isTechnicalMovementInContext(ctx.label,ctx.moveContext))return 0;
   var e=coachEffortTarget(ctx);
   if(!e)return 0;
-  if(!coachLastSetIsPeak(ctx,e.T)&&!(e.written&&e.rpe<Number(e.T.defaultRpe)))return 0;
-  var cap=coachProjectLastSetToEffort(ctx,Math.min(10,e.rpe+(Number(e.T.tolerance)||0)));
+  var peak=coachLastSetIsPeak(ctx,e.T);
+  if(!peak&&!(e.written&&e.rpe<Number(e.T.defaultRpe))&&!coachMoreRepsThanLastSet(ctx,e.T))return 0;
+  var aim=Math.min(10,e.rpe+(Number(e.T.tolerance)||0));
+  var cap=coachProjectSetToEffort(ctx,ctx.last,aim);
   if(!(cap>0))return 0;
+  // Apres un sommet, la seance d'avant dit mieux que le sommet ce qui se
+  // travaille : sa conversion, plus un saut prudent, borne aussi.
+  // Pas si le sommet a sorti PLUS de reps que demande : 165 x 12 @9 pour 8
+  // reps dit que l'ancienne reference etait trop basse, pas l'inverse.
+  var before=(peak&&coachIsFineBarbell(ctx,e.T)&&coachHistoryRepsNumber(ctx.last)<=ctx.target)?coachWorkSetBeforePeak(ctx):null;
+  if(before){
+    var work=coachProjectSetToEffort(ctx,before,aim);
+    if(work>0)cap=Math.min(cap,work+coachMaxJumpForExercise(ctx.label,work));
+  }
   return roundLoadForExercise(ctx.label,cap,'nearest',ctx.currentLoad)||cap;
 }
 function coachRuleEffortCeiling(ctx){

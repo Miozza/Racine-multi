@@ -205,6 +205,9 @@
       // seance ecourtee a RPE 6 faisait donc BAISSER la charge comme un echec.
       hardRpe: 9,
       repsShort: 2,
+      // Mouvements classes « barre » par leur nom, mais charges aux halteres ou
+      // en kettlebell : hors de la conversion fine reservee aux barres.
+      notBarbell: /split squat|goblet|lunge|pistol|dumbbell|\bdb\b|\bkb\b/,
       shortSessionRpe: 7,
       // Statuts qui interdisent tout credit de surplus (meme liste que le
       // plancher de validation).

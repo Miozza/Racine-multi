@@ -394,7 +394,12 @@ function coachExtractMovementIntent(parts, declaredPct, kind){
     add('technique');
   }
   if(/rappel|recall/.test(n))add('recall');
-  if(/progression|regression|scale|scaling/.test(n))add('progression');
+  // « progression » dans la note d'un bloc de travail est une phrase (« c'est
+  // ton test de progression », « la progression, c'est le temps sous
+  // tension »), pas une variante facilitee : lue comme telle, elle gelait la
+  // charge. Cas mesure : Front Squat des fetes S2, 125 lb pour 160 portes.
+  var workBlock=/^(main|secondary|strength|hypertrophy)$/.test(kindDeclared);
+  if(/regression|scale|scaling/.test(n)||(/progression/.test(n)&&!workBlock))add('progression');
   if(/leger|legere|light|facile|easy|warm up|warmup|activation|mobilite|mobility/.test(n))add('light');
   if(/lourd|heavy|force|strength|principal|prioritaire/.test(n))add('strength');
   if(/hypertrophie|pump|volume|accessoire|support/.test(n))add('hypertrophy');
