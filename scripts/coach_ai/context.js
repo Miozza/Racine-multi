@@ -647,6 +647,11 @@
     lines.push("", "## Ce que le moteur de charges a appris");
 
     try{
+      var ps = CoachBrainMemory.proposalScore ? CoachBrainMemory.proposalScore({last: 40}) : null;
+      if(ps && ps.total) lines.push("Propositions justes (portées telles quelles, reps faites, effort respecté) : " + ps.ok + " sur les " + ps.total
+        + " dernières ; changées par l'athlète : " + ps.up + " vers le haut, " + ps.down + " vers le bas ; RPE non confirmé : " + ps.unconfirmed + ".");
+    }catch(e){}
+    try{
       var trend = CoachBrainMemory.precisionTrend ? CoachBrainMemory.precisionTrend() : null;
       if(trend && trend.length){
         // precisionTrend() rend déjà un pourcentage 0–100 (brain_memory.js) :

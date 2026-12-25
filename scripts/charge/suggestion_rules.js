@@ -554,6 +554,7 @@ function coachFinalizeSuggestionDecision(ctx){
   var text=coachFormatSuggestedLoad(ctx.label,ctx.rounded,ctx.originalText,'');
   if(ctx.severity==="warning"||ctx.severity==="critical")text += " ⚠";
   var decision={label:ctx.label,loadText:text,loadNum:ctx.rounded,severity:ctx.severity,reason:ctx.reason,last:ctx.last,cap:ctx.cap,historySignal:ctx.historySignal};
+  if(ctx.effortCeiling>0)decision.effortCeiling=ctx.effortCeiling;
   // Le portail Brain s'applique aussi quand une regle a pose un « watch ».
   // Avant, la condition etait severity === 'ok' seule : toute regle levant une
   // simple surveillance court-circuitait le portail, si bien qu'une charge de

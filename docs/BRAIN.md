@@ -37,6 +37,19 @@ Hip Thrust + hypertrophy
 
 Le mouvement garde une identité commune, mais la prédiction dépend de l'intention du bloc.
 
+## La note de Brain (depuis V5.4.23)
+
+`CoachBrainMemory.proposalScore()` relit le journal brut : une proposition est
+**juste** quand elle a été portée telle quelle, reps faites, sans dépasser de
+1,5 point l'effort demandé. Une charge changée par l'athlète compte comme ratée.
+C'est la précision affichée. Elle n'entre dans **aucun** calcul de charge ;
+`testedPredictions` continue de nourrir les confirmations, et une série à RPE
+9,5 pour un RPE 8 y compte désormais comme trop ambitieuse.
+
+`rpeSaisi` : `'1'` = RPE choisi par l'athlète, `'0'` = laissé à la valeur
+préremplie, absent = séance d'avant V5.4.23. Un RPE non saisi n'alimente pas le
+profil RPE et pèse moins dans le filtre de Kalman.
+
 ## Données apprises
 
 Pour chaque mouvement + intention, Brain peut suivre :

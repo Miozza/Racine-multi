@@ -435,6 +435,28 @@ function coachExtractMovementIntent(parts, declaredPct, kind){
   return intents;
 }
 
+// Effort demande par le programme : « RPE 7, une marge de 3 reps », « RPE 7-8 »
+// (borne haute), « RPE 9 max » (plafond, pas objectif). Rend {rpe, isCap} ou
+// null. Une regle conditionnelle (« porte a RPE 9 ou plus », « RPE 7 → +5 % »,
+// « stop a RPE 9 ») n'est pas une prescription. Deux efforts differents dans le
+// meme texte = ambigu : null, le moteur garde sa cible par defaut.
+function coachRpeTargetFromText(text){
+  var s=String(text||'');
+  var re=/RPE\s*(≤|<=|@|~|:)?\s*(\d{1,2}(?:[.,]5)?)(?:\s*(?:-|–|—|à)\s*(\d{1,2}(?:[.,]5)?))?/gi, m, found=null;
+  while((m=re.exec(s))){
+    var before=s.slice(Math.max(0,m.index-14),m.index).toLowerCase();
+    var after=s.slice(re.lastIndex,re.lastIndex+22).toLowerCase();
+    if(/(?:porte|stop|arr[eê]t|arr[eê]te|si|d[eè]s|apr[eè]s|jusqu['’]?|>|≥)\s*(?:à|a)?\s*$/.test(before))continue;
+    if(/^\s*(?:→|->|\+|ou plus|ou moins|et plus|=|seulement si|rarement)/.test(after))continue;
+    var hi=Number(String(m[3]||m[2]).replace(',','.'));
+    if(!(hi>=5&&hi<=10))continue;
+    var isCap=/≤|<=/.test(m[1]||'')||/^[\s,]*(?:max|maximum|jamais au-del|pas plus|au plus)/.test(after);
+    if(found&&found.rpe!==hi)return null;
+    found={rpe:hi,isCap:isCap||!!(found&&found.isCap)};
+  }
+  return found;
+}
+
 function coachBuildMovementContext(nameOrKey, opts){
   opts=opts||{};
   var raw=String(nameOrKey||opts.name||opts.key||'').trim();
@@ -452,6 +474,9 @@ function coachBuildMovementContext(nameOrKey, opts){
   // elle sert a resoudre la charge, meme quand le bloc n'est pas un bloc
   // vitesse (voir coachBuildSuggestionContext).
   var percentTarget=coachPercentTargetFromText(opts.load);
+  // Effort vise, lu sur l'EXERCICE seulement (note, charge ecrite) : le texte du
+  // bloc parle souvent d'un autre mouvement.
+  var rpeTarget=coachRpeTargetFromText([opts.note,opts.load].filter(Boolean).join(' . '));
   // ── La FOURCHETTE de reps, pas seulement sa borne basse ──────────────────
   // « 3×15-20 » ne demande pas 15 reps, il en demande entre 15 et 20 : faire
   // 18 n'est pas un depassement, c'est la cible. Tout le moteur ne recevait
@@ -474,6 +499,7 @@ function coachBuildMovementContext(nameOrKey, opts){
     intents:intents,
     speedBand:speedBand,
     percentTarget:percentTarget,
+    rpeTarget:rpeTarget,
     primaryIntent:intents[0]||'',
     kind:opts.kind||opts.blockKind||'',
     blockTitle:opts.blockTitle||opts.title||'',

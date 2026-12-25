@@ -69,6 +69,9 @@ function guardedSuggestedLoadDecision(nameOrKey,currentLoad,targetReps,context){
   coachRuleContextLimitedRounding(ctx);
   coachRuleWrittenCeilingCap(ctx);
   coachRuleProgramRampFloor(ctx);
+  // Apres tous les planchers, qui la remonteraient : la charge respecte
+  // l'effort demande, et une serie a RPE >= 9 ne devient pas la reference.
+  coachRuleEffortCeiling(ctx);
   // En dernier, et c'est le point : cette regle AJOUTE une phrase a la raison
   // finale. Placee en tete, elle etait effacee par la premiere regle qui
   // reecrivait `reason` — coachRuleContextLimited, justement le cas ou
@@ -296,6 +299,20 @@ function coachV116WriteHint(label,loadText,reason,brainStats,baseKalman){
   }catch(e){}
 }
 
+// La couche repart de la derniere charge reelle ; quand elle depasse l'effort
+// demande, elle s'arrete au plafond, jamais sous la decision du moteur.
+function coachV116AtEffortCeiling(label,base,histAll,ctx,baseKalman){
+  var cap=base.effortCeiling;
+  if(!(cap>base.loadNum))return base.loadText;
+  var text=coachFormatSuggestedLoad(label,cap,base.loadText,'');
+  var last=base.last||{}, w=ctx&&ctx.rpeTarget;
+  var reason='Effort vise RPE '+((w&&w.rpe)||coachEffortTarget({}).rpe)+' : ta derniere serie ('+last.load+' lb x '+last.reps+' @RPE '+last.rpe
+    +') vaut ~'+cap+' lb pour les reps du jour.';
+  if(typeof storeLoadDecisionHint==='function')storeLoadDecisionHint(label,text,reason,'watch',histAll,ctx,'brain');
+  coachV116WriteHint(label,text,reason,null,baseKalman);
+  return text;
+}
+
 // Retourne le texte de charge final. Rend base.loadText tel quel des que la
 // couche n'a pas a parler. Peut lever : l'appelant retombe sur le moteur.
 function coachBrainV116Refine(base,nameOrKey,targetReps,context){
@@ -445,6 +462,8 @@ function coachBrainV116Refine(base,nameOrKey,targetReps,context){
     return base.loadText;
   }
 
+  // L'effort demande tient ici aussi (coachRuleEffortCeiling).
+  if(base.effortCeiling>0&&newLoad>base.effortCeiling)return coachV116AtEffortCeiling(label,base,histAll,ctx,baseKalman);
   if(newLoad === baseNum && !newReps && !(safeDecision&&safeDecision.brainStats)) return base.loadText;
 
   var hintLoad = safeDecision.loadText || coachFormatSuggestedLoad(label,newLoad,base.loadText,repsSuggestion);

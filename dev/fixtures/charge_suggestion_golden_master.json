@@ -156,10 +156,10 @@
   },
   "blocked_high_rpe": {
     "label": "Back Squat",
-    "loadText": "185 lb ⚠",
-    "loadNum": 185,
+    "loadText": "180 lb ⚠",
+    "loadNum": 180,
     "severity": "warning",
-    "reason": "Historique difficile : RPE eleve repete, hausse bloquee avant confirmation.",
+    "reason": "Effort de travail : RPE 8. Derniere serie 185 lb x 8 @RPE 9.5, soit ~180 lb pour 8 reps a cet effort (au lieu de 185 lb).",
     "last": {
       "date": "2026-01-01",
       "reps": 8,
@@ -193,7 +193,8 @@
       "direction": "unknown",
       "status": "blocked",
       "reason": "Historique difficile : RPE eleve repete, hausse bloquee avant confirmation."
-    }
+    },
+    "effortCeiling": 180
   },
   "brake_rpe_8_5_similar_target": {
     "label": "Back Squat",

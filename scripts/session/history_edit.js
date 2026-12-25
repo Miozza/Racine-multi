@@ -315,10 +315,10 @@
       Object.keys(fields).forEach(function(field){
         var value = txt(fields[field]);
         if(value === ''){
-          if(row[field] !== undefined && row[field] !== ''){ delete row[field]; changed = true; }
+          if(row[field] !== undefined && row[field] !== ''){ delete row[field]; if(field === 'rpe') delete row.rpeSaisi; changed = true; }
           return;
         }
-        if(txt(row[field]) !== value){ row[field] = value; changed = true; }
+        if(txt(row[field]) !== value){ row[field] = value; if(field === 'rpe' && row.load !== undefined) row.rpeSaisi = '1'; changed = true; }
       });
       // V5.4.0 — marqué « Non fait » : la ligne perd charge, reps, RPE et son
       // ancien classement (ex. le major_fail d'un 0 rep), garde son nom et son

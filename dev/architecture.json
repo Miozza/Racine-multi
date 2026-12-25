@@ -589,6 +589,22 @@
       "consumes": []
     },
     {
+      "path": "dev/effort_target_checks.js",
+      "size": 6377,
+      "lines": 74,
+      "role": "Suite de validation Node (require/assert), exécutée manuellement via RELEASE_CHECKLIST.md. Lit des fichiers du dépôt et vérifie un contrat.",
+      "category": "ACTIF",
+      "exposes": [],
+      "consumedBy": [
+        {
+          "path": "RELEASE_CHECKLIST.md",
+          "vector": "release-checklist-cmd",
+          "line": 0
+        }
+      ],
+      "consumes": []
+    },
+    {
       "path": "dev/charge_replay_phase2.js",
       "size": 14797,
       "lines": 296,

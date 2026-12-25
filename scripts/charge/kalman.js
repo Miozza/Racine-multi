@@ -66,6 +66,7 @@
       rClean: num(M.clean, 0.03),
       rHard: num(M.hard, 0.045),
       rFailed: num(M.failed, 0.07),
+      rUnconfirmed: num(M.unconfirmed, 0.06),
       rTest: num(K.testLowerBoundSd, 0.02),
       priorSd: num(K.priorSd, 0.10),
       defaultRpe: num(K.defaultRpe, 8),
@@ -178,6 +179,8 @@
     return null;
   }
   function measurementSd(row, rpe, C){
+    // RPE prerempli jamais touche : la serie dit moins que son chiffre.
+    if(String(row.rpeSaisi) === '0') return C.rUnconfirmed;
     var status = String(row.status || '');
     if(!status && typeof classifyPerformance === 'function' && row.planned){
       try{ status = classifyPerformance(row, row.planned).status; }catch(e){ status = ''; }
@@ -195,7 +198,7 @@
     if(!(reps > 0)) return {skip:'sans reps'};
     var context = rowContext(r, label);
     // Ligne au format historique (ce que lisent les detecteurs existants).
-    var row = {load:load, reps:reps, rpe:rpe, status:r.status, planned:r.planned || null,
+    var row = {load:load, reps:reps, rpe:rpe, rpeSaisi:r.rpeSaisi, status:r.status, planned:r.planned || null,
       context:context, implausible:!!r.implausible};
     if(row.implausible) return {skip:'invraisemblable'};
     try{

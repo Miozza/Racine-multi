@@ -231,6 +231,7 @@ function updateAthleteStateFromResults(results,dateStr){
     mv.upgradedAt = (cls.status==="easy_success"||cls.status==="success"||cls.status==="hard_success") ? dateStr : (mv.upgradedAt||null);
     mv.lastUpdated=dateStr;
     mv.history.push({date:dateStr,load:load,externalLoad:load,bodyweightMovement:bodyweightMovement,hasValidLoad:true,reps:reps,rpe:rpe,range:range,status:limitedResultContext?'context_logged':status,capacityLoad:capacityLoad,planned:planned||null,context:resultContext||null});
+    if(r.rpeSaisi!==undefined)mv.history[mv.history.length-1].rpeSaisi=r.rpeSaisi;
     if(mv.history.length>12)mv.history=mv.history.slice(-12);
   });
   ast.updatedAt=nowIso();ast.version=APP_VERSION;

@@ -1,8 +1,16 @@
-# ETAT ACTUEL — V5.4.22
+# ETAT ACTUEL — V5.4.23
 
-Version actuelle : V5.4.22
+Version actuelle : V5.4.23
 
 ## État courant
+
+### Moteur de charges : effort demandé, sommets, RPE saisi
+
+- **Effort demandé** : « RPE 7 » écrit sur un exercice plafonne la charge en conséquence. Un « RPE 9 » ne fait jamais monter.
+- **Sommets** : un test ou une série à RPE 9,5 n'est plus la charge de travail suivante ; elle est convertie aux reps et à l'effort du jour.
+- **RPE saisi** : le journal distingue un RPE choisi d'un 8 laissé par défaut (`rpeSaisi`). Rien ne change à l'écran.
+- **Note de Brain** : « Propositions justes » compte aussi les charges changées par l'athlète.
+- **Kalman** : réévalué, reste en observation.
 
 ### Lisible sans lunettes hors séance
 

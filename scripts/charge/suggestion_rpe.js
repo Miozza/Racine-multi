@@ -176,3 +176,59 @@ function coachRecentUnresolvedHighRpeBrake(history,label,context,target,suggeste
   });
   return brake;
 }
+
+// ── L'effort demande par le programme (V5.4.23) ────────────────────────────
+// Effort vise du jour : ecrit par le programme, sinon la cible par defaut.
+function coachEffortTarget(ctx){
+  var T=(window.COACH_MOVEMENT_TUNING&&window.COACH_MOVEMENT_TUNING.effortCeiling)||null;
+  if(!T)return null;
+  var w=ctx&&ctx.moveContext&&ctx.moveContext.rpeTarget;
+  var written=!!(w&&Number(w.rpe)>0);
+  return {rpe:written?Number(w.rpe):Number(T.defaultRpe),written:written,isCap:!!(written&&w.isCap),T:T};
+}
+// Derniere serie convertie en charge pour les reps ET l'effort du jour.
+function coachProjectLastSetToEffort(ctx,rpe){
+  var T=window.COACH_MOVEMENT_TUNING.effortCeiling;
+  var reps=coachHistoryRepsNumber(ctx.last);
+  if(!(reps>0)||!(ctx.lastLoad>0)||!(ctx.lastRpe>0)||!(ctx.target>0))return 0;
+  function rir(r){return Math.max(0,Math.min(Number(T.maxRir)||4,10-r));}
+  return epley1RM(ctx.lastLoad,reps+rir(ctx.lastRpe))/(1+(ctx.target+rir(rpe))/30);
+}
+// Sommet : RPE maximal, ou RPE dur a deux reps ou plus de la
+// cible du jour (215 x 7 @9 ne vaut pas 215 en 4x10), ou RPE dur sur une charge
+// jamais controlee de pres.
+function coachLastSetIsPeak(ctx,T){
+  if(ctx.lastRpe>=Number(T.peakRpe))return true;
+  if(!(ctx.lastRpe>=Number(T.hardRpe)))return false;
+  if(ctx.target-coachHistoryRepsNumber(ctx.last)>=(Number(T.repsShort)||2))return true;
+  var ref=(ctx.bestControlled&&Number(ctx.bestControlled.load))||0;
+  return ref>0&&ctx.lastLoad>ref+coachMaxJumpForExercise(ctx.label,ref);
+}
+// Plafond d'effort. Deux cas seulement :
+//  - le programme demande un effort SOUS la cible par defaut (« RPE 7 ») ;
+//  - la derniere serie est un SOMMET (coachLastSetIsPeak) : un test ou un
+//    essai n'est pas la charge de travail suivante. Cas reel : 265 x 3 @9,5 tente
+//    pour voir, puis 265 propose en 5x3 « RPE 8, jamais au-dela » ; 240 fait.
+// Rend 0 quand la regle n'a rien a dire. Ne fait jamais monter une charge.
+function coachEffortCeiling(ctx){
+  if(!ctx||!ctx.lastHasValidLoad||ctx.contextLimited||ctx.isDeload)return 0;
+  if(isTechnicalMovementInContext(ctx.label,ctx.moveContext))return 0;
+  var e=coachEffortTarget(ctx);
+  if(!e)return 0;
+  if(!coachLastSetIsPeak(ctx,e.T)&&!(e.written&&e.rpe<Number(e.T.defaultRpe)))return 0;
+  var cap=coachProjectLastSetToEffort(ctx,Math.min(10,e.rpe+(Number(e.T.tolerance)||0)));
+  if(!(cap>0))return 0;
+  return roundLoadForExercise(ctx.label,cap,'nearest',ctx.currentLoad)||cap;
+}
+function coachRuleEffortCeiling(ctx){
+  var cap=coachEffortCeiling(ctx);
+  ctx.effortCeiling=cap;
+  if(!(cap>0)||!(ctx.rounded>cap))return;
+  var e=coachEffortTarget(ctx), before=ctx.rounded;
+  ctx.rounded=cap;
+  ctx.severity=ctx.severity==="ok"?"watch":ctx.severity;
+  ctx.reason=(e.written?"Effort demande : RPE "+e.rpe:"Effort de travail : RPE "+e.rpe)
+    +". Derniere serie "+ctx.lastLoad+" lb x "+coachHistoryRepsNumber(ctx.last)+" @RPE "+ctx.lastRpe
+    +", soit ~"+cap+" lb pour "+ctx.target+" reps a cet effort (au lieu de "+before+" lb).";
+  ctx.brainAdjusted=true;
+}
