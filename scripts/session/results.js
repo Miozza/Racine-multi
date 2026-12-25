@@ -85,9 +85,12 @@ function appendSessionEntryCard(item, container){
     : item.targetMin+"–"+item.targetMax+" "+repUnit;
   // « 10 min accumulation » : on compte bien des reps, mais le programme n'en
   // fixe aucune cible — l'ancienne « cible 10 reps » venait d'un repli.
-  var repsControlLabel = dose.unit==="sec" ? "SEC — cible "+repLabel
+  // Le libellé tient sur une demi-carte d'iPhone, en texte lisible sans lunettes :
+  // « REPS · 15–20 », l'unité n'est pas répétée (la pastille du titre dit la cible).
+  var repTarget = item.targetMin===item.targetMax ? item.targetMin : item.targetMin+"–"+item.targetMax;
+  var repsControlLabel = dose.unit==="sec" ? "SEC · "+repTarget
     : dose.unit==="min" ? "REPS — en "+dose.value
-    : "REPS — cible "+repLabel;
+    : "REPS · "+repTarget;
   var loadControlLabel = dose.bodyweight ? "LEST — optionnel" : "POIDS";
   var cardioBadge = "";
   if(isCardio){
@@ -434,7 +437,7 @@ function renderSessionEntry(){
           }
 
           var totalStr = '<strong style="color:var(--cyan)">'+(resultStr||'—')+'</strong>';
-          if(partialTotal>0) totalStr += ' <span style="color:var(--muted);font-size:11px">(+'+partialTotal+' reps partielles)</span>';
+          if(partialTotal>0) totalStr += ' <span style="color:var(--muted);font-size:max(11px,var(--txt-label))">(+'+partialTotal+' reps partielles)</span>';
           totalStr += ' · RPE '+selectedRpe;
           preview.innerHTML = totalStr;
         }

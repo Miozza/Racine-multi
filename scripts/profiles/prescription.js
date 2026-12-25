@@ -203,7 +203,7 @@
   function showProposalCard(patch){
     var active = window.CoachProfiles ? CoachProfiles.getActive() : null;
     var lines = api.describe(patch).map(function(l){
-      return '<div style="padding:7px 0;border-top:1px solid var(--border);font-size:13px">'+esc(l)+'</div>';
+      return '<div style="padding:7px 0;border-top:1px solid var(--border);font-size:max(13px,var(--txt-body))">'+esc(l)+'</div>';
     }).join("");
     var mismatch = (patch.clientName && active && norm(patch.clientName) !== norm(active.name))
       ? '<p class="status-msg err">Prescription préparée pour « '+esc(patch.clientName)+' » — ton profil actif est « '+esc(active.name)+' ».</p>'

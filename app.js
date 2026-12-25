@@ -1,5 +1,5 @@
-// Racine V5.4.20 — Fin de cycle vers le Peak des fêtes, jours de marche enregistrés
-var APP_VERSION = "V5.4.20";
+// Racine V5.4.21 — Fin de cycle vers le Peak des fêtes, jours de marche enregistrés
+var APP_VERSION = "V5.4.21";
 
 // Architecture stable
 // programs/*.js = plan prévu
@@ -2008,7 +2008,7 @@ function programDetailsHtml(cfg){
   if(!cfg || !cfg.label)return '<strong>Aucun programme chargé</strong><br>Vérifie <code>programs/index.js</code>.';
   var target=cfg.phase&&PHASE_TARGETS[cfg.phase]?PHASE_TARGETS[cfg.phase]:null;
   var targetHtml="";
-  if(target){targetHtml='<div style="margin-top:10px;padding:10px;background:rgba(124,106,255,.1);border-radius:10px;font-size:13px">'+
+  if(target){targetHtml='<div style="margin-top:10px;padding:10px;background:rgba(124,106,255,.1);border-radius:10px;font-size:max(13px,var(--txt-body))">'+
     '<strong style="color:var(--accent2)">Objectifs de la phase</strong><br>'+
     (target.bench?'Bench : <strong>'+target.bench+' lb</strong><br>':'')+
     (target.backSquat?'Back squat : <strong>'+target.backSquat+' lb x5</strong><br>':'')+
@@ -2028,11 +2028,11 @@ function previewBlockHtml(block){
   if(!block)return '';
   var html='<div style="margin-top:8px;padding:10px;border:1px solid rgba(255,255,255,.10);border-radius:12px;background:rgba(255,255,255,.03)">'+
     '<div style="font-weight:800">'+CoachUI.escapeHtml(block.title||'Bloc')+' <small style="color:var(--muted)">'+CoachUI.escapeHtml(block.time||'')+'</small></div>';
-  if(block.text)html+='<div style="margin-top:5px;color:var(--muted);font-size:12px;line-height:1.35">'+CoachUI.escapeHtml(block.text)+'</div>';
+  if(block.text)html+='<div style="margin-top:5px;color:var(--muted);font-size:max(12px,var(--txt-body));line-height:1.35">'+CoachUI.escapeHtml(block.text)+'</div>';
   if(block.exercises&&block.exercises.length){
     html+='<div style="margin-top:6px">';
     block.exercises.forEach(function(e){
-      html+='<div style="font-size:12px;margin-top:4px"><strong>'+CoachUI.escapeHtml(e.name||'')+'</strong> · '+CoachUI.escapeHtml(e.format||'')+' · '+CoachUI.escapeHtml(e.load||'')+(e.note?' <span style="color:var(--muted)">— '+CoachUI.escapeHtml(e.note)+'</span>':'')+'</div>';
+      html+='<div style="font-size:max(12px,var(--txt-body));margin-top:4px"><strong>'+CoachUI.escapeHtml(e.name||'')+'</strong> · '+CoachUI.escapeHtml(e.format||'')+' · '+CoachUI.escapeHtml(e.load||'')+(e.note?' <span style="color:var(--muted)">— '+CoachUI.escapeHtml(e.note)+'</span>':'')+'</div>';
     });
     html+='</div>';
   }
@@ -2426,7 +2426,7 @@ function renderHistory(){
   }
   if(!state.history||!state.history.length){
     if(missedItems.length){ flushMissedAfter(null); return; }
-    h.innerHTML='<p style="color:var(--muted);font-size:13px">Aucune séance enregistrée.</p>';
+    h.innerHTML='<p style="color:var(--muted);font-size:max(13px,var(--txt-body))">Aucune séance enregistrée.</p>';
     return;
   }
 

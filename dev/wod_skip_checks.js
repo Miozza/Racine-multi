@@ -200,10 +200,16 @@ try {
     // repartir : même taille que le corps de la carte (.wod-result-preview,
     // 13px), et aucune opacité au repos.
     const openRule = (css.match(/\.wod-skip-open\s*\{[^}]*\}/) || [''])[0];
-    const openSize = Number((openRule.match(/font-size:\s*(\d+)px/) || [0, 0])[1]);
-    const cardSize = Number((
-      (css.match(/\.wod-result-preview\s*\{[^}]*\}/) || [''])[0]
-        .match(/font-size:\s*(\d+)px/) || [0, 0])[1]);
+    // Taille réelle sur iPhone : « 13px », ou « max(13px, var(--txt-body)) » avec
+    // le plancher de lecture posé dans le @media (V5.4.21).
+    const phoneSize = rule => {
+      const m = rule.match(/font-size:\s*(?:max\()?(\d+)px(?:,\s*var\((--txt-\w+)\))?/);
+      if(!m) return 0;
+      const floor = m[2] ? Number((css.match(new RegExp('@media[^{]*\\{\\s*:root\\{[^}]*' + m[2] + ':(\\d+)px')) || [0, 0])[1]) : 0;
+      return Math.max(Number(m[1]), floor);
+    };
+    const openSize = phoneSize(openRule);
+    const cardSize = phoneSize((css.match(/\.wod-result-preview\s*\{[^}]*\}/) || [''])[0]);
     assert(cardSize >= 12,
       'La taille du corps de la carte est lue (' + cardSize + 'px), sinon ce test ne prouverait rien.');
     assert(openSize >= cardSize,

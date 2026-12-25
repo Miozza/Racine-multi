@@ -28,7 +28,7 @@ function displayRankForBlock(block, mainSeen){
 function rpeArrowHtml(mvKey, reps){
   var adj=getRpeAdjustment(mvKey,reps);
   if(!adj.arrow)return "";
-  return ' <span style="font-size:11px;font-weight:900;color:'+adj.color+'">'+adj.arrow+' <span style="font-size:10px">'+adj.msg+'</span></span>';
+  return ' <span style="font-size:max(11px,var(--txt-label));font-weight:900;color:'+adj.color+'">'+adj.arrow+' <span style="font-size:max(10px,var(--txt-label))">'+adj.msg+'</span></span>';
 }
 
 

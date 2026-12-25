@@ -213,8 +213,8 @@
         "<div class='guided-title'>Choisir la séance TMS</div>" +
         "<div class='guided-note big'>Ces routines ne changent pas ton cycle, ta semaine, ton historique ou athlete_state.</div>" +
         "<div class='guided-actions' style='margin-top:18px'>" +
-          "<button class='guided-btn primary' id='tmsFullBtn'>TMS complet<br><span style='font-size:12px;color:var(--muted)'>3 blocs · 30-40 min</span></button>" +
-          "<button class='guided-btn primary' id='tmsMorningBtn'>Routine matin/soir<br><span style='font-size:12px;color:var(--muted)'>mobilité régulière</span></button>" +
+          "<button class='guided-btn primary' id='tmsFullBtn'>TMS complet<br><span style='font-size:max(12px,var(--txt-body));color:var(--muted)'>3 blocs · 30-40 min</span></button>" +
+          "<button class='guided-btn primary' id='tmsMorningBtn'>Routine matin/soir<br><span style='font-size:max(12px,var(--txt-body));color:var(--muted)'>mobilité régulière</span></button>" +
         "</div>" +
       "</div>";
     el.classList.remove("hidden");
