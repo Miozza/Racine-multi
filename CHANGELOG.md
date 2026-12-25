@@ -1,3 +1,12 @@
+## V5.4.22 — Poids, reps et RPE remplissent leur case
+
+**Pourquoi** : le 2026-12-25, l'athlète demande que les reps, le RPE et les poids prennent plus d'espace dans leur emplacement.
+
+- **Séance guidée** (`styles.css`) : poids à 48px (au lieu de 37), reps et RPE à 33px (au lieu de 21) sur un bloc à un exercice ; 36px et 33px (au lieu de 27 et 17) à deux exercices ou plus. Mêmes cases de poids à deux exercices : la carte tient toujours sans défiler.
+- **Résultats** : poids à 42px, reps et RPE à 33px (au lieu de 26), cases et boutons de 56px de haut, cases reps et RPE élargies.
+- **Bornes** : 102.5 lb, 9.5 de RPE et 100 reps tiennent sans être coupés sur iPhone 17 Pro.
+- Couleurs, polices, données et calcul des charges inchangés.
+
 ## V5.4.21 — Lisible sans lunettes hors séance
 
 **Pourquoi** : le 2026-12-25, l'athlète demande une interface encore plus optimisée pour quelqu'un qui a besoin de lunettes, sur iPhone 17 Pro. La séance guidée avait déjà sa règle ; les autres vues descendaient à 9-13px.

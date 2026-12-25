@@ -1,5 +1,5 @@
-// Racine V5.4.21 — Fin de cycle vers le Peak des fêtes, jours de marche enregistrés
-var APP_VERSION = "V5.4.21";
+// Racine V5.4.22 — Fin de cycle vers le Peak des fêtes, jours de marche enregistrés
+var APP_VERSION = "V5.4.22";
 
 // Architecture stable
 // programs/*.js = plan prévu

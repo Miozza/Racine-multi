@@ -1,12 +1,13 @@
-# ETAT ACTUEL — V5.4.21
+# ETAT ACTUEL — V5.4.22
 
-Version actuelle : V5.4.21
+Version actuelle : V5.4.22
 
 ## État courant
 
 ### Lisible sans lunettes hors séance
 
 - **Planchers de lecture sur téléphone** (≤ 700 px, cible iPhone 17 Pro) : `--txt-label` (15px) et `--txt-body` (17px) dans `styles.css`. Aucun texte des vues WOD, Charge, Cycle, Historique, Résultats, Réglages et des fenêtres n'est plus petit. Un seul endroit à régler. Vue PC inchangée.
+- **Poids, reps, RPE** : les chiffres remplissent leur case, en séance guidée et dans Résultats.
 - **Mise en page** : tableau Charge avec le nom au-dessus des trois valeurs, historique avec résultat et note sur leurs lignes, ⚙ toujours visible à droite des onglets.
 
 ### Passage au Peak des fêtes et jours de marche
