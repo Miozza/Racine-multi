@@ -153,6 +153,14 @@ séance guidée lui demande de lire doit l'être à bout de bras :
 - avant d'ajouter une ligne d'information à une carte, se demander si elle se
   lit sans lunettes. Sinon elle n'a pas sa place là.
 
+### Les autres vues aussi (planchers iPhone)
+
+Sur téléphone (≤ 700px, référence iPhone 17 Pro : 402 × 874), aucun texte sous
+`--txt-label` (15px, libellés) ou `--txt-body` (17px, contenu). Toute nouvelle
+taille sous 17px s'écrit `font-size:max(13px, var(--txt-body))`, jamais `13px`
+seul. Un texte agrandi qui ne tient plus change de ligne ou de disposition ; on
+ne redescend pas sa taille.
+
 ### Carte du metcon : tous les mouvements à l'écran, la consigne ensuite
 
 En plein effort, l'athlète **ne retient rien** : il relit la liste à chaque tour.

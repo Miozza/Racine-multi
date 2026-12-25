@@ -74,7 +74,7 @@ window.RacineAdminPrograms = window.RacineAdminPrograms || {};
     }else{
       var headers = privates.map(function(prog){
         var short = prog.name.replace(/^Phase \d+ — /,'').replace(/^Strict /,'').slice(0,22);
-        return '<th style="font-size:10px;font-weight:600;padding:4px 6px;text-align:center;opacity:.7">'+esc(short)+'</th>';
+        return '<th style="font-size:max(10px,var(--txt-label));font-weight:600;padding:4px 6px;text-align:center;opacity:.7">'+esc(short)+'</th>';
       }).join('');
       var rows = list.map(function(p){
         var cells = privates.map(function(prog){

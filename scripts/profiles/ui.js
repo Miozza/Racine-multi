@@ -161,7 +161,7 @@
   }
   function addCancelAffordance(card){
     if(!canCancel()) return;
-    var btn = el('<button type="button" class="btn-ghost" style="position:absolute;top:14px;right:14px;padding:4px 9px;font-size:10px">Annuler</button>');
+    var btn = el('<button type="button" class="btn-ghost" style="position:absolute;top:14px;right:14px;padding:4px 9px;font-size:max(10px,var(--txt-label))">Annuler</button>');
     card.style.position = "relative";
     card.appendChild(btn);
     btn.onclick = function(){
@@ -215,7 +215,7 @@
         '<p id="racinePickerStatus" class="status-msg"></p>'+
 
         '<button class="btn-ghost" id="racineCloseGateBtn" style="width:100%;margin-top:8px">Fermer</button>'+
-        '<div style="text-align:center;margin-top:20px"><button type="button" id="racineAdminPinBtn" style="background:none;border:none;cursor:pointer;opacity:.15;color:var(--text2);font-size:11px;padding:4px 8px">▪</button></div>'+
+        '<div style="text-align:center;margin-top:20px"><button type="button" id="racineAdminPinBtn" style="background:none;border:none;cursor:pointer;opacity:.15;color:var(--text2);font-size:max(11px,var(--txt-label));padding:4px 8px">▪</button></div>'+
       '</div>'
     );
     Array.prototype.forEach.call(card.querySelectorAll("[data-pick]"), function(btn){

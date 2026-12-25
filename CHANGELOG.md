@@ -1,3 +1,15 @@
+## V5.4.21 — Lisible sans lunettes hors séance
+
+**Pourquoi** : le 2026-12-25, l'athlète demande une interface encore plus optimisée pour quelqu'un qui a besoin de lunettes, sur iPhone 17 Pro. La séance guidée avait déjà sa règle ; les autres vues descendaient à 9-13px.
+
+- **Planchers** (`styles.css`) : les tailles sous 17px s'écrivent `max(Npx, var(--txt-label))` ou `max(Npx, var(--txt-body))`. Les variables valent 0 sur grand écran, 15px et 17px à 700px de large et moins. Les styles en ligne des modules suivent la même règle.
+- **Charge** : nom du mouvement sur sa ligne, trois valeurs dessous à 22px.
+- **Historique** : résultat à 18px, note sur sa propre ligne, boutons de 44px.
+- **Résultats** (`scripts/session/results.js`) : « REPS · 8 » au lieu de « REPS — cible 8 reps », pour tenir sur une ligne.
+- **Onglets** : 44px de haut, ⚙ fixé à droite.
+- **Séance** : phase, REPS / RPE à 14px, signes + et − agrandis.
+- **Données** : aucune clé, aucun schéma, aucun calcul de charge touché. Polices, couleurs et scanlines inchangées : le thème Solo Leveling reste tel quel (demande de l'athlète).
+
 ## V5.4.20 — Fin de cycle vers le Peak des fêtes, jours de marche enregistrés
 
 **Pourquoi** : le 2026-12-20, en vérifiant le passage de la S7 du Pont Moteur + jambes au Peak des fêtes (lundi 21 décembre), deux irritants : le bilan de fin de cycle ne proposait que le Peak public de 8 semaines, avec un bouton « Démarrer » en tête ; et les marches du jeudi et du vendredi ne pouvaient pas s'enregistrer (« Aucun résultat saisi »), si bien que « Passer à S2 » les classait « manqués ». L'athlète demande les deux correctifs.
