@@ -1,3 +1,16 @@
+## V5.4.24 — Bench et squats plus précis, « progression » ne gèle plus la charge
+
+**Pourquoi** : le 2026-12-25, l'athlète demande une très bonne précision, surtout au bench et aux squats. Le Front Squat des fêtes S2 sortait à 125 lb au lieu de 160 : la note « La progression, c'est le temps sous tension » passait pour une variante facilitée.
+
+- **« progression »** (`coachExtractMovementIntent`) : dans un bloc main / secondary / strength / hypertrophy, ce mot est de la prose. Débloque aussi Bench Press et Hip Thrust de huit programmes clients (« c'est ton test de progression »), gelés pour la même raison.
+- **Plus de reps que la dernière fois, sur une barre** (`coachMoreRepsThanLastSet`) : 215 × 5 @7,5 donne 205 lb en 4×8-10, plus 215.
+- **Après un maximum, sur une barre** (`coachWorkSetBeforePeak`) : la séance de travail d'avant borne aussi. 265 × 3 @9,5 : 240 lb en 5×3 (240 fait), plus 255.
+- **RPE 9 à une rep sous la cible, sur une barre** : converti (seuil de deux reps ailleurs).
+- **Mesuré** (bench et squats, séances de travail depuis le 26 octobre, sans fuite du futur, n = 23) : erreur moyenne 2,8 → 2,2 % ; 21 sur 23 à ±5 %. Règles choisies sur ce même historique : à confirmer sur les prochaines séances.
+- **Kalman** : le mélange n'apporte que 0,2 point sur 20 lignes ; reste en observation.
+- **Clients** (simulation, 14 programmes publics touchés, 84 suggestions sur 1 769) : écarts d'un ou deux crans pour la plupart. Arnold Split Strict inchangé.
+- **Garde-fous** : `dev/effort_target_checks.js` complété ; `dev/charge_engine_checks.js` : 185 × 7 @9 pour 8 reps donne 180 lb.
+
 ## V5.4.23 — Moteur de charges : effort demandé, sommets, RPE saisi, note honnête
 
 **Pourquoi** : revue du moteur du 2026-12-25 sur l'historique réel (98 séances). Un test 265 × 3 @9,5 devenait la charge du 5×3 suivant ; « RPE 7 » et « RPE 9 » donnaient la même charge ; un 8 prérempli valait un 8 ressenti ; Brain affichait 87 % de réussite sans compter les charges changées.

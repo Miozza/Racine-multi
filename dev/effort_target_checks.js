@@ -47,6 +47,23 @@ const r7=suggest('RPE 7',base),r8=suggest('RPE 8',base);
 assert(r7<r8,'RPE 7 demande moins lourd que RPE 8 ('+r7+' / '+r8+').');
 assert(suggest('RPE 9',base)===r8,'Un RPE 9 écrit ne fait jamais monter la charge tout seul.');
 
+// Bench et squats : conversion fine (V5.4.24)
+function fine(label,format,target,rows,load){
+  ctx.state.athleteState.movements={[label]:{ranges:{},history:rows}};
+  const c=ctx.coachBuildMovementContext(label,{kind:'main',blockTitle:'A',format,day:'lundi',week:3});
+  return parseFloat(ctx.coachSafeSuggestedLoad(label,load,target,c));
+}
+const h=(d,l,r,e)=>({date:d,load:l,reps:r,rpe:e,range:'hypertrophy',status:e>=9?'hard':'success',hasValidLoad:true});
+const more=fine('Bench Press','4x8',8,[h('2026-12-08',215,5,8),h('2026-12-15',215,5,7.5)],'215 lb');
+assert(more>=195&&more<=205,'215 x 5 @7,5 demandé en 8 reps : 195-205 lb (obtenu '+more+').');
+const after=suggest('RPE 8',[row('2026-11-16',225,3,8),row('2026-11-30',265,3,9.5)]);
+assert(after<=240,'Après un maximum, la séance de travail d\'avant borne aussi (obtenu '+after+').');
+const note="Descente en 3 s. La progression, c'est le temps sous tension.";
+const mk=(kind,n)=>ctx.coachBuildMovementContext('Front Squat',{kind,blockTitle:'B. Front Squat tempo',note:n,format:'4x8'});
+assert(!ctx.coachIsLimitedProgressionContext(mk('main',note)),'« progression » en prose ne gèle pas un bloc de travail.');
+assert(ctx.coachIsLimitedProgressionContext(mk('main','Deload léger et propre')),'« léger » reste une consigne.');
+assert(ctx.coachIsLimitedProgressionContext(mk('technique','progression vers le ring dip')),'Bloc technique : « progression » garde son sens.');
+
 // 3. RPE non saisi : pèse moins, n'apprend rien sur le profil RPE
 const K=(saisi)=>{const r={load:'225',reps:'3',rpe:'8'};if(saisi!==undefined)r.rpeSaisi=saisi;
   return ctx.CoachKalman.buildFrom([{date:'2026-11-02',results:{'Back Squat':{load:'215',reps:'3',rpe:'8'}}},{date:'2026-11-09',results:{'Back Squat':r}}]).estimate('Back Squat',{asOf:'2026-11-09'}).sd;};

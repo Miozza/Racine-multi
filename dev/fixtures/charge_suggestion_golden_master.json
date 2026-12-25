@@ -809,7 +809,8 @@
       "direction": "unknown",
       "status": "watch",
       "reason": "Historique a confirmer avant decision agressive."
-    }
+    },
+    "effortCeiling": 190
   },
   "athlete_state_cap_watch": {
     "label": "Front Squat",
