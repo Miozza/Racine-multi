@@ -3,7 +3,16 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-  <title>Racine V5.4.24</title>
+  <title>Racine V5.4.25</title>
+  <script>
+  // Garde de démarrage : note ce qui échoue avant l'ouverture (voir fin de page).
+  window.__racineBootErrors = [];
+  window.addEventListener("error", function(e){
+    if(window.__racineBootDone) return;
+    var t = e.target;
+    window.__racineBootErrors.push(t && t.src && t.tagName === "SCRIPT" ? "fichier non chargé : " + t.src.replace(/^.*\/|\?.*$/g, "") : String(e.message || "erreur"));
+  }, true);
+  </script>
   <link rel="manifest" href="manifest.json"/>
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon-precomposed.png">
@@ -16,7 +25,7 @@
   <!-- Polices auto-hébergées via styles.css : aucune requête externe. -->
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin.woff2" crossorigin/>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/orbitron-latin.woff2" crossorigin/>
-  <link rel="stylesheet" href="styles.css?v=5.4.24"/>
+  <link rel="stylesheet" href="styles.css?v=5.4.25"/>
   <link rel="preload" as="image" href="assets/splash-racine.webp"/>
 </head>
 <body>
@@ -344,135 +353,135 @@
 
 
 
-<footer class="footer">V5.4.24 · local</footer>
+<footer class="footer">V5.4.25 · local</footer>
 </div>
 
-<script src="scripts/core/logger.js?v=5.4.24" defer></script>
-<script src="scripts/export_file.js?v=5.4.24" defer></script>
-<script src="scripts/profiles/storage.js?v=5.4.24" defer></script>
-<script src="scripts/profiles/reference.js?v=5.4.24" defer></script>
-<script src="scripts/profiles/onboarding.js?v=5.4.24" defer></script>
-<script src="scripts/profiles/ui.js?v=5.4.24" defer></script>
-<script src="scripts/profiles/admin_programs.js?v=5.4.24" defer></script>
-<script src="scripts/profiles/admin_tuning.js?v=5.4.24" defer></script>
-<script src="scripts/profiles/swaps.js?v=5.4.24" defer></script>
-<script src="scripts/profiles/prescription.js?v=5.4.24" defer></script>
-<script src="scripts/migrate_bertin.js?v=5.4.24" defer></script>
-<script src="programs/wod_format.js?v=5.4.24" defer></script>
-<script src="programs/index.js?v=5.4.24" defer></script>
-<script src="programs/epaules_3d.js?v=5.4.24" defer></script>
-<script src="programs/epaules_3d_v2.js?v=5.4.24" defer></script>
-<script src="programs/hypertrophy_base.js?v=5.4.24" defer></script>
-<script src="programs/force_performance.js?v=5.4.24" defer></script>
-<script src="programs/competition_peak.js?v=5.4.24" defer></script>
-<script src="programs/hypertrophie_fesse.js?v=5.4.24" defer></script><script src="programs/force.js?v=5.4.24" defer></script>
-<script src="programs/heritage_225.js?v=5.4.24" defer></script>
-<script src="programs/arnold_split_beurt.js?v=5.4.24" defer></script>
-<script src="programs/general_strength_3d.js?v=5.4.24" defer></script>
-<script src="programs/general_hypertrophy_2d.js?v=5.4.24" defer></script>
-<script src="programs/general_hypertrophy_3d.js?v=5.4.24" defer></script>
-<script src="programs/racine_client_programs.js?v=5.4.24" defer></script>
-<script src="programs/racine_crossfit_programs.js?v=5.4.24" defer></script>
-<script src="programs/strict_muscle_up_cycle.js?v=5.4.24" defer></script>
-<script src="programs/transition_weeks.js?v=5.4.24" defer></script>
-<script src="programs/archive/ai_custom.js?v=5.4.24" defer></script>
-<script src="programs/retour_au_travail.js?v=5.4.24" defer></script>
+<script src="scripts/core/logger.js?v=5.4.25" defer></script>
+<script src="scripts/export_file.js?v=5.4.25" defer></script>
+<script src="scripts/profiles/storage.js?v=5.4.25" defer></script>
+<script src="scripts/profiles/reference.js?v=5.4.25" defer></script>
+<script src="scripts/profiles/onboarding.js?v=5.4.25" defer></script>
+<script src="scripts/profiles/ui.js?v=5.4.25" defer></script>
+<script src="scripts/profiles/admin_programs.js?v=5.4.25" defer></script>
+<script src="scripts/profiles/admin_tuning.js?v=5.4.25" defer></script>
+<script src="scripts/profiles/swaps.js?v=5.4.25" defer></script>
+<script src="scripts/profiles/prescription.js?v=5.4.25" defer></script>
+<script src="scripts/migrate_bertin.js?v=5.4.25" defer></script>
+<script src="programs/wod_format.js?v=5.4.25" defer></script>
+<script src="programs/index.js?v=5.4.25" defer></script>
+<script src="programs/epaules_3d.js?v=5.4.25" defer></script>
+<script src="programs/epaules_3d_v2.js?v=5.4.25" defer></script>
+<script src="programs/hypertrophy_base.js?v=5.4.25" defer></script>
+<script src="programs/force_performance.js?v=5.4.25" defer></script>
+<script src="programs/competition_peak.js?v=5.4.25" defer></script>
+<script src="programs/hypertrophie_fesse.js?v=5.4.25" defer></script><script src="programs/force.js?v=5.4.25" defer></script>
+<script src="programs/heritage_225.js?v=5.4.25" defer></script>
+<script src="programs/arnold_split_beurt.js?v=5.4.25" defer></script>
+<script src="programs/general_strength_3d.js?v=5.4.25" defer></script>
+<script src="programs/general_hypertrophy_2d.js?v=5.4.25" defer></script>
+<script src="programs/general_hypertrophy_3d.js?v=5.4.25" defer></script>
+<script src="programs/racine_client_programs.js?v=5.4.25" defer></script>
+<script src="programs/racine_crossfit_programs.js?v=5.4.25" defer></script>
+<script src="programs/strict_muscle_up_cycle.js?v=5.4.25" defer></script>
+<script src="programs/transition_weeks.js?v=5.4.25" defer></script>
+<script src="programs/archive/ai_custom.js?v=5.4.25" defer></script>
+<script src="programs/retour_au_travail.js?v=5.4.25" defer></script>
 <!-- Programmes privés Bertin — chargés mais filtrés par visibility dans programIndexIds() -->
-<script src="programs/epaules_3d_press225_phase2.js?v=5.4.24" defer></script>
-<script src="programs/posture_cyphose.js?v=5.4.24" defer></script>
-<script src="programs/strict_muscle_up_personnel.js?v=5.4.24" defer></script>
-<script src="programs/arnold_split_2026_adapte.js?v=5.4.24" defer></script>
-<script src="programs/arnold_split_strict.js?v=5.4.24" defer></script>
-<script src="programs/rehab_stephanie.js?v=5.4.24" defer></script>
+<script src="programs/epaules_3d_press225_phase2.js?v=5.4.25" defer></script>
+<script src="programs/posture_cyphose.js?v=5.4.25" defer></script>
+<script src="programs/strict_muscle_up_personnel.js?v=5.4.25" defer></script>
+<script src="programs/arnold_split_2026_adapte.js?v=5.4.25" defer></script>
+<script src="programs/arnold_split_strict.js?v=5.4.25" defer></script>
+<script src="programs/rehab_stephanie.js?v=5.4.25" defer></script>
 <!-- Archivé : plus proposé, toujours chargé pour que les cycles et l'historique qui le référencent se résolvent. -->
-<script src="programs/archive/hypertrophie_fesse_stephanie.js?v=5.4.24" defer></script>
-<script src="programs/phase2_fable5.js?v=5.4.24" defer></script>
-<script src="programs/pont_peak.js?v=5.4.24" defer></script>
-<script src="programs/moteur_jambes.js?v=5.4.24" defer></script>
-<script src="programs/peak_fetes_mexique.js?v=5.4.24" defer></script>
-<script src="programs/course_maxence.js?v=5.4.24" defer></script>
-<script src="programs/config.js?v=5.4.24" defer></script>
-<script src="programs/workouts.js?v=5.4.24" defer></script>
-<script src="programs/tutorials.js?v=5.4.24" defer></script>
-<script src="data/movements_media.js?v=5.4.24" defer></script>
-<script src="data/charges.js?v=5.4.24" defer></script><script src="data/equipment.js?v=5.4.24" defer></script><script src="scripts/app_helpers.js?v=5.4.24" defer></script>
-<script src="scripts/state/storage.js?v=5.4.24" defer></script>
-<script src="scripts/state/index.js?v=5.4.24" defer></script>
-<script src="scripts/season/index.js?v=5.4.24" defer></script>
-<script src="scripts/season/retention.js?v=5.4.24" defer></script>
-<script src="scripts/season/suggest.js?v=5.4.24" defer></script>
-<script src="scripts/season/ui.js?v=5.4.24" defer></script>
-<script src="scripts/charge/equipement.js?v=5.4.24" defer></script>
-<script src="scripts/charge/movement_tuning.js?v=5.4.24" defer></script>
-<script src="scripts/charge/tuning_override.js?v=5.4.24" defer></script>
-<script src="scripts/charge/utilitaires.js?v=5.4.24" defer></script>
-<script src="scripts/charge/mouvements.js?v=5.4.24" defer></script>
-<script src="scripts/charge/historique.js?v=5.4.24" defer></script>
-<script src="scripts/charge/rpe.js?v=5.4.24" defer></script>
-<script src="scripts/charge/scaling.js?v=5.4.24" defer></script>
-<script src="scripts/charge/brain_stats.js?v=5.4.24" defer></script>
-<script src="scripts/charge/brain_memory.js?v=5.4.24" defer></script>
-<script src="scripts/charge/movement_profiles.js?v=5.4.24" defer></script>
-<script src="scripts/charge/brain_explain.js?v=5.4.24" defer></script>
-<script src="scripts/charge/brain_journal.js?v=5.4.24" defer></script>
-<script src="scripts/ai/ai_export.js?v=5.4.24" defer></script>
-<script src="scripts/ai/ai_import.js?v=5.4.24" defer></script>
-<script src="scripts/ai/ai_influence.js?v=5.4.24" defer></script>
-<script src="scripts/ai/ai_ask.js?v=5.4.24" defer></script>
-<script src="scripts/charge/ceiling.js?v=5.4.24" defer></script>
-<script src="scripts/charge/kalman.js?v=5.4.24" defer></script>
-<script src="scripts/charge/trace.js?v=5.4.24" defer></script>
-<script src="scripts/charge/suggestion_deload.js?v=5.4.24" defer></script>
-<script src="scripts/charge/suggestion_rpe.js?v=5.4.24" defer></script>
-<script src="scripts/charge/suggestion_references.js?v=5.4.24" defer></script>
-<script src="scripts/charge/suggestion_context.js?v=5.4.24" defer></script>
-<script src="scripts/charge/suggestion_rules.js?v=5.4.24" defer></script>
-<script src="scripts/charge/suggestion_rules_reps.js?v=5.4.24" defer></script>
-<script src="scripts/charge/suggestion_rules_speed.js?v=5.4.24" defer></script>
-<script src="scripts/charge/suggestion_state.js?v=5.4.24" defer></script>
-<script src="scripts/charge/suggestion.js?v=5.4.24" defer></script>
-<script src="scripts/charge/ml_refinement.js?v=5.4.24" defer></script>
-<script src="scripts/history/index.js?v=5.4.24" defer></script>
-  <script src="scripts/progression/index.js?v=5.4.24" defer></script>
-  <script src="scripts/summary/index.js?v=5.4.24" defer></script>
+<script src="programs/archive/hypertrophie_fesse_stephanie.js?v=5.4.25" defer></script>
+<script src="programs/phase2_fable5.js?v=5.4.25" defer></script>
+<script src="programs/pont_peak.js?v=5.4.25" defer></script>
+<script src="programs/moteur_jambes.js?v=5.4.25" defer></script>
+<script src="programs/peak_fetes_mexique.js?v=5.4.25" defer></script>
+<script src="programs/course_maxence.js?v=5.4.25" defer></script>
+<script src="programs/config.js?v=5.4.25" defer></script>
+<script src="programs/workouts.js?v=5.4.25" defer></script>
+<script src="programs/tutorials.js?v=5.4.25" defer></script>
+<script src="data/movements_media.js?v=5.4.25" defer></script>
+<script src="data/charges.js?v=5.4.25" defer></script><script src="data/equipment.js?v=5.4.25" defer></script><script src="scripts/app_helpers.js?v=5.4.25" defer></script>
+<script src="scripts/state/storage.js?v=5.4.25" defer></script>
+<script src="scripts/state/index.js?v=5.4.25" defer></script>
+<script src="scripts/season/index.js?v=5.4.25" defer></script>
+<script src="scripts/season/retention.js?v=5.4.25" defer></script>
+<script src="scripts/season/suggest.js?v=5.4.25" defer></script>
+<script src="scripts/season/ui.js?v=5.4.25" defer></script>
+<script src="scripts/charge/equipement.js?v=5.4.25" defer></script>
+<script src="scripts/charge/movement_tuning.js?v=5.4.25" defer></script>
+<script src="scripts/charge/tuning_override.js?v=5.4.25" defer></script>
+<script src="scripts/charge/utilitaires.js?v=5.4.25" defer></script>
+<script src="scripts/charge/mouvements.js?v=5.4.25" defer></script>
+<script src="scripts/charge/historique.js?v=5.4.25" defer></script>
+<script src="scripts/charge/rpe.js?v=5.4.25" defer></script>
+<script src="scripts/charge/scaling.js?v=5.4.25" defer></script>
+<script src="scripts/charge/brain_stats.js?v=5.4.25" defer></script>
+<script src="scripts/charge/brain_memory.js?v=5.4.25" defer></script>
+<script src="scripts/charge/movement_profiles.js?v=5.4.25" defer></script>
+<script src="scripts/charge/brain_explain.js?v=5.4.25" defer></script>
+<script src="scripts/charge/brain_journal.js?v=5.4.25" defer></script>
+<script src="scripts/ai/ai_export.js?v=5.4.25" defer></script>
+<script src="scripts/ai/ai_import.js?v=5.4.25" defer></script>
+<script src="scripts/ai/ai_influence.js?v=5.4.25" defer></script>
+<script src="scripts/ai/ai_ask.js?v=5.4.25" defer></script>
+<script src="scripts/charge/ceiling.js?v=5.4.25" defer></script>
+<script src="scripts/charge/kalman.js?v=5.4.25" defer></script>
+<script src="scripts/charge/trace.js?v=5.4.25" defer></script>
+<script src="scripts/charge/suggestion_deload.js?v=5.4.25" defer></script>
+<script src="scripts/charge/suggestion_rpe.js?v=5.4.25" defer></script>
+<script src="scripts/charge/suggestion_references.js?v=5.4.25" defer></script>
+<script src="scripts/charge/suggestion_context.js?v=5.4.25" defer></script>
+<script src="scripts/charge/suggestion_rules.js?v=5.4.25" defer></script>
+<script src="scripts/charge/suggestion_rules_reps.js?v=5.4.25" defer></script>
+<script src="scripts/charge/suggestion_rules_speed.js?v=5.4.25" defer></script>
+<script src="scripts/charge/suggestion_state.js?v=5.4.25" defer></script>
+<script src="scripts/charge/suggestion.js?v=5.4.25" defer></script>
+<script src="scripts/charge/ml_refinement.js?v=5.4.25" defer></script>
+<script src="scripts/history/index.js?v=5.4.25" defer></script>
+  <script src="scripts/progression/index.js?v=5.4.25" defer></script>
+  <script src="scripts/summary/index.js?v=5.4.25" defer></script>
   <!-- Brain.js — ML local ~100kb, collecte silencieuse uniquement en V1.12 -->
-<script src="scripts/charge/index.js?v=5.4.24" defer></script>
-<script src="scripts/view_pc.js?v=5.4.24" defer></script>
-<script src="scripts/charge_diagnostic_ui.js?v=5.4.24" defer></script>
-<script src="scripts/ui_modals.js?v=5.4.24" defer></script>
-<script src="scripts/ui/index.js?v=5.4.24" defer></script>
-<script src="scripts/ui/movement_picker.js?v=5.4.24" defer></script>
-<script src="scripts/ui/help_guide.js?v=5.4.24" defer></script>
-<script src="scripts/app_navigation.js?v=5.4.24" defer></script>
-<script src="scripts/session/time_budget.js?v=5.4.24" defer></script>
-<script src="scripts/view_wodplus.js?v=5.4.24" defer></script>
-<script src="scripts/session/voice_note.js?v=5.4.24" defer></script>
-<script src="scripts/session/amrap_rounds.js?v=5.4.24" defer></script>
-<script src="scripts/session/wod_skip.js?v=5.4.24" defer></script>
-<script src="scripts/session/wod_history.js?v=5.4.24" defer></script>
-<script src="scripts/session/wod_cardio.js?v=5.4.24" defer></script>
-<script src="scripts/session/view.js?v=5.4.24" defer></script>
-<script src="scripts/session/timer.js?v=5.4.24" defer></script>
-<script src="scripts/session/mini_timer.js?v=5.4.24" defer></script>
-<script src="scripts/session/schedule_reminder.js?v=5.4.24" defer></script>
-<script src="scripts/session/interval_timer.js?v=5.4.24" defer></script>
-<script src="scripts/session/extra_movements.js?v=5.4.24" defer></script>
-<script src="scripts/session/results.js?v=5.4.24" defer></script>
-<script src="scripts/session/save.js?v=5.4.24" defer></script>
-<script src="scripts/session/history_edit.js?v=5.4.24" defer></script>
-<script src="scripts/session/index.js?v=5.4.24" defer></script>
-<script src="scripts/coach_ai/config.js?v=5.4.24" defer></script>
-<script src="scripts/coach_ai/context.js?v=5.4.24" defer></script>
-<script src="scripts/coach_ai/plan.js?v=5.4.24" defer></script>
-<script src="scripts/coach_ai/client.js?v=5.4.24" defer></script>
-<script src="scripts/coach_ai/patch.js?v=5.4.24" defer></script>
-<script src="scripts/coach_ai/bridge.js?v=5.4.24" defer></script>
-<script src="scripts/coach_ai/chat.js?v=5.4.24" defer></script>
-<script src="scripts/coach_ai/ui.js?v=5.4.24" defer></script>
-<script src="scripts/coach_ai/index.js?v=5.4.24" defer></script>
-<script src="scripts/sync/github_backup.js?v=5.4.24" defer></script>
-<script src="app.js?v=5.4.24" defer></script>
-<script src="scripts/tms_session.js?v=5.4.24" defer></script>
+<script src="scripts/charge/index.js?v=5.4.25" defer></script>
+<script src="scripts/view_pc.js?v=5.4.25" defer></script>
+<script src="scripts/charge_diagnostic_ui.js?v=5.4.25" defer></script>
+<script src="scripts/ui_modals.js?v=5.4.25" defer></script>
+<script src="scripts/ui/index.js?v=5.4.25" defer></script>
+<script src="scripts/ui/movement_picker.js?v=5.4.25" defer></script>
+<script src="scripts/ui/help_guide.js?v=5.4.25" defer></script>
+<script src="scripts/app_navigation.js?v=5.4.25" defer></script>
+<script src="scripts/session/time_budget.js?v=5.4.25" defer></script>
+<script src="scripts/view_wodplus.js?v=5.4.25" defer></script>
+<script src="scripts/session/voice_note.js?v=5.4.25" defer></script>
+<script src="scripts/session/amrap_rounds.js?v=5.4.25" defer></script>
+<script src="scripts/session/wod_skip.js?v=5.4.25" defer></script>
+<script src="scripts/session/wod_history.js?v=5.4.25" defer></script>
+<script src="scripts/session/wod_cardio.js?v=5.4.25" defer></script>
+<script src="scripts/session/view.js?v=5.4.25" defer></script>
+<script src="scripts/session/timer.js?v=5.4.25" defer></script>
+<script src="scripts/session/mini_timer.js?v=5.4.25" defer></script>
+<script src="scripts/session/schedule_reminder.js?v=5.4.25" defer></script>
+<script src="scripts/session/interval_timer.js?v=5.4.25" defer></script>
+<script src="scripts/session/extra_movements.js?v=5.4.25" defer></script>
+<script src="scripts/session/results.js?v=5.4.25" defer></script>
+<script src="scripts/session/save.js?v=5.4.25" defer></script>
+<script src="scripts/session/history_edit.js?v=5.4.25" defer></script>
+<script src="scripts/session/index.js?v=5.4.25" defer></script>
+<script src="scripts/coach_ai/config.js?v=5.4.25" defer></script>
+<script src="scripts/coach_ai/context.js?v=5.4.25" defer></script>
+<script src="scripts/coach_ai/plan.js?v=5.4.25" defer></script>
+<script src="scripts/coach_ai/client.js?v=5.4.25" defer></script>
+<script src="scripts/coach_ai/patch.js?v=5.4.25" defer></script>
+<script src="scripts/coach_ai/bridge.js?v=5.4.25" defer></script>
+<script src="scripts/coach_ai/chat.js?v=5.4.25" defer></script>
+<script src="scripts/coach_ai/ui.js?v=5.4.25" defer></script>
+<script src="scripts/coach_ai/index.js?v=5.4.25" defer></script>
+<script src="scripts/sync/github_backup.js?v=5.4.25" defer></script>
+<script src="app.js?v=5.4.25" defer></script>
+<script src="scripts/tms_session.js?v=5.4.25" defer></script>
 <script>
 (function(){
   var splash = document.getElementById("racineSplash");
@@ -502,22 +511,81 @@
 })();
 </script>
 <script>
+// ─── Garde de démarrage (V5.4.25) ───────────────────────────────────────────
+// Autonome : aucun fichier de l'app n'est requis, puisqu'il sert justement quand
+// l'un d'eux manque. Invisible si Racine démarre. Sinon : un rechargement
+// automatique (téléchargement incomplet), puis un message clair. N'écrit et
+// n'efface JAMAIS une donnée d'athlète. Garde-fou : dev/boot_guard_checks.js.
 (function(){
-  // Les scripts sont en defer : attendre l'évènement load (qui suit leur
-  // exécution) avant de conclure qu'app.js n'a pas démarré, sinon un réseau
-  // lent afficherait une fausse erreur pendant le chargement normal.
+  var RETRY = "racineBootRetry";
+  function read(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function parse(v){ try{ return JSON.parse(v || "null"); }catch(e){ return null; } }
+  // Même format que CoachProfiles.exportProfileBlob / exportAll : réimportable.
+  function backup(){
+    var reg = parse(read("racineProfileRegistry")) || {};
+    var out = (Array.isArray(reg.profiles) ? reg.profiles : []).map(function(p){
+      var key = "racineState::" + p.id, extras = {}, raw = read(key), state = parse(raw);
+      try{
+        for(var i = 0; i < localStorage.length; i++){
+          var k = localStorage.key(i);
+          if(k && k.indexOf(key + "::") === 0) extras[k.slice(key.length + 2)] = parse(read(k));
+        }
+      }catch(e){}
+      var blob = {schema:"racine-profile-export-v2", exportVersion:1, exportedAt:new Date().toISOString(),
+        appVersion:window.APP_VERSION || null, profile:p, state:state, customCharges:parse(read("racineCharges::" + p.id)), stateExtras:extras};
+      if(raw && !state) blob.rawState = raw;
+      return blob;
+    });
+    if(!out.length) return null;
+    return out.length === 1 ? out[0] : {schema:"racine-profiles-export-multi-v1", exportVersion:1,
+      exportedAt:new Date().toISOString(), appVersion:window.APP_VERSION || null, profiles:out};
+  }
+  function save(data){
+    var name = "racine-secours-" + new Date().toISOString().slice(0,10) + ".json";
+    var file = null;
+    try{ file = new File([JSON.stringify(data)], name, {type:"application/json"}); }catch(e){}
+    if(file && navigator.canShare && navigator.canShare({files:[file]})){
+      navigator.share({files:[file]}).catch(function(){});
+      return;
+    }
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(file || new Blob([JSON.stringify(data)], {type:"application/json"}));
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  function show(){
+    var data = backup(), n = 0;
+    ((data && data.profiles) || (data ? [data] : [])).forEach(function(b){ n += (b.state && Array.isArray(b.state.history)) ? b.state.history.length : 0; });
+    var box = document.createElement("div");
+    box.id = "racineBootGuard";
+    box.setAttribute("role", "alert");
+    box.style.cssText = "position:fixed;left:16px;right:16px;top:80px;z-index:99999;background:#04060f;color:#fff;border:1px solid #00d4ff;border-radius:14px;padding:18px;font:17px/1.4 system-ui;max-height:75vh;overflow:auto";
+    function add(tag, text, css){ var e = document.createElement(tag); e.textContent = text; e.style.cssText = css || "margin:0 0 12px"; box.appendChild(e); return e; }
+    function button(text, fn){ var b = add("button", text, "display:block;width:100%;min-height:50px;margin:0 0 10px;border:1px solid #00d4ff;border-radius:10px;background:transparent;color:#fff;font:600 18px system-ui"); b.type = "button"; b.onclick = fn; }
+    add("strong", "Racine n’a pas fini de s’ouvrir", "display:block;font-size:20px;margin:0 0 10px");
+    if(n) add("p", "Ton historique est toujours sur ce téléphone (" + n + " séance" + (n > 1 ? "s" : "") + ").");
+    add("p", "Vérifie ta connexion, puis recharge. Ne supprime pas l’app et n’efface pas les données de Safari : ton historique partirait avec.");
+    button("Recharger", function(){ try{ sessionStorage.removeItem(RETRY); }catch(e){} location.reload(); });
+    if(data) button("Exporter mon historique", function(){ save(data); });
+    button("Fermer ce message", function(){ box.remove(); });
+    var errs = (window.__racineBootErrors || []).slice(0,3).join(" · ");
+    add("p", "Pour ton coach : V" + String(window.APP_VERSION || "?").replace(/^V/, "") + (errs ? " — " + errs : ""), "margin:0;font-size:14px;overflow-wrap:anywhere");
+    document.body.appendChild(box);
+  }
   function check(){
     setTimeout(function(){
-      if (!window.APP_VERSION) {
-        var box = document.createElement("div");
-        box.style.cssText = "position:fixed;inset:16px;z-index:99999;background:#160b0b;color:#fff;border:1px solid #ff6b6b;border-radius:14px;padding:16px;font-family:system-ui;line-height:1.35";
-        box.innerHTML = "<strong>Erreur de chargement Racine</strong><br>app.js n’a pas démarré. Recharge la page ou efface le cache Safari.";
-        document.body.appendChild(box);
-      }
+      window.__racineBootDone = true;
+      // Un fichier manquant compte comme un échec même si l'app a démarré : le
+      // programme de l'athlète peut être justement celui qui manque.
+      var missing = (window.__racineBootErrors || []).some(function(m){ return m.indexOf("fichier non chargé") === 0; });
+      if(window.__racineBootOk && !missing){ try{ sessionStorage.removeItem(RETRY); }catch(e){} return; }
+      var again = false;
+      try{ if(!sessionStorage.getItem(RETRY)){ sessionStorage.setItem(RETRY, "1"); again = sessionStorage.getItem(RETRY) === "1"; } }catch(e){}
+      if(again) location.reload(); else show();
     }, 300);
   }
-  if(document.readyState === "complete") check();
-  else window.addEventListener("load", check);
+  // Les scripts sont en defer : l'évènement load suit leur exécution.
+  if(document.readyState === "complete") check(); else window.addEventListener("load", check);
 })();
 </script>
 </body>

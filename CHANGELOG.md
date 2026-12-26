@@ -1,3 +1,12 @@
+## V5.4.25 — Plus d'écran vide au démarrage
+
+**Pourquoi** : le 2026-12-26, une cliente voit le menu et rien dessous. Cause non confirmée sur son appareil ; reproduit en laissant manquer un seul des 126 scripts. L'ancien message ne couvrait que `app.js` et conseillait d'effacer le cache Safari, au risque de perdre l'historique.
+
+- **Garde de démarrage** (`index.html`, autonome) : `app.js` pose `__racineBootOk` en fin de démarrage. Sans lui, ou si un fichier manque, un rechargement automatique, puis un message avec Recharger, Exporter et la cause pour le coach.
+- **Export de secours** : même format que l'export normal, donc réimportable. Seuls les profils y entrent, jamais la clé API ni le jeton GitHub.
+- **Aucune donnée écrite ni effacée, aucun style modifié** : affichage normal identique.
+- **Garde-fou** : `dev/boot_guard_checks.js`.
+
 ## V5.4.24 — Bench et squats plus précis, « progression » ne gèle plus la charge
 
 **Pourquoi** : le 2026-12-25, l'athlète demande une très bonne précision, surtout au bench et aux squats. Le Front Squat des fêtes S2 sortait à 125 lb au lieu de 160 : la note « La progression, c'est le temps sous tension » passait pour une variante facilitée.

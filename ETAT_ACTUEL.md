@@ -1,8 +1,12 @@
-# ETAT ACTUEL — V5.4.24
+# ETAT ACTUEL — V5.4.25
 
-Version actuelle : V5.4.24
+Version actuelle : V5.4.25
 
 ## État courant
+
+### Démarrage protégé
+
+- Si un fichier manque ou plante à l'ouverture, Racine recharge une fois, puis affiche un message avec « Recharger » et « Exporter mon historique ». Invisible quand tout va bien.
 
 ### Moteur de charges : effort demandé, sommets, RPE saisi
 

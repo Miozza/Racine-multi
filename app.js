@@ -1,5 +1,5 @@
-// Racine V5.4.24 — Fin de cycle vers le Peak des fêtes, jours de marche enregistrés
-var APP_VERSION = "V5.4.24";
+// Racine V5.4.25 — Fin de cycle vers le Peak des fêtes, jours de marche enregistrés
+var APP_VERSION = "V5.4.25";
 
 // Architecture stable
 // programs/*.js = plan prévu
@@ -3464,6 +3464,7 @@ function coachFullBoot(){
   render();
   applyAdminVisibility();
   switchView("training");
+  window.__racineBootOk = true; // lu par le garde de démarrage d'index.html
 }
 window.coachFullBoot = coachFullBoot;
 
@@ -3474,6 +3475,7 @@ if(window.CoachProfiles && CoachProfiles.hasActiveOnboardedProfile()){
   // Le picker a le bouton "+ Nouveau profil" qui lance l'onboarding.
   if(CoachOnboarding.openPicker) CoachOnboarding.openPicker();
   else if(CoachOnboarding.start) CoachOnboarding.start();
+  window.__racineBootOk = true;
 } else {
   // Filet de sécurité si le module profils n'a pas chargé.
   coachFullBoot();

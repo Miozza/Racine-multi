@@ -589,6 +589,22 @@
       "consumes": []
     },
     {
+      "path": "dev/boot_guard_checks.js",
+      "size": 3598,
+      "lines": 41,
+      "role": "Suite de validation Node (require/assert), exécutée manuellement via RELEASE_CHECKLIST.md. Lit des fichiers du dépôt et vérifie un contrat.",
+      "category": "ACTIF",
+      "exposes": [],
+      "consumedBy": [
+        {
+          "path": "RELEASE_CHECKLIST.md",
+          "vector": "release-checklist-cmd",
+          "line": 0
+        }
+      ],
+      "consumes": []
+    },
+    {
       "path": "dev/effort_target_checks.js",
       "size": 6377,
       "lines": 74,
