@@ -1,8 +1,14 @@
-# ETAT ACTUEL — V5.4.25
+# ETAT ACTUEL — V5.4.26
 
-Version actuelle : V5.4.25
+Version actuelle : V5.4.26
 
 ## État courant
+
+### Ligne directrice et bloc masse
+
+- **Ma ligne directrice** (Cycle) : but, tendance, suite des blocs, étapes de retour du press. Contenu dans `programs/index.js`.
+- **Bloc masse** : `masse_epaules`, 1er février au 21 mars, après le Peak des fêtes.
+- **Activités hors programme** : TMS noté par « Terminer », saisie libre dans Historique (admin). `state.activities`, jamais dans l'historique des séances.
 
 ### Démarrage protégé
 

@@ -1,5 +1,7 @@
 // Coach Beurt TMS libre indépendant
-// Module utilitaire : ne modifie pas le cycle, l'historique, athlete_state ni les programmes.
+// Module utilitaire : ne modifie pas le cycle, athlete_state ni les programmes.
+// « Terminer » note la date et la routine (scripts/session/activity_log.js),
+// hors de state.history : ni charge, ni avancement de cycle.
 
 (function(){
   var tmsState = { session:null, index:0, wakeLockAuto:false, returnToWodPlus:false, returnView:"training" };
@@ -209,9 +211,9 @@
         "<div class='guided-count'>Libre</div>" +
       "</div>" +
       "<div class='guided-card kind-mobility'>" +
-        "<div class='guided-tag'>OUTIL · sans suivi</div>" +
+        "<div class='guided-tag'>OUTIL · hors cycle</div>" +
         "<div class='guided-title'>Choisir la séance TMS</div>" +
-        "<div class='guided-note big'>Ces routines ne changent pas ton cycle, ta semaine, ton historique ou athlete_state.</div>" +
+        "<div class='guided-note big'>Ces routines ne changent ni ton cycle, ni ta semaine, ni tes charges. « Terminer » note la date dans ton historique.</div>" +
         "<div class='guided-actions' style='margin-top:18px'>" +
           "<button class='guided-btn primary' id='tmsFullBtn'>TMS complet<br><span style='font-size:max(12px,var(--txt-body));color:var(--muted)'>3 blocs · 30-40 min</span></button>" +
           "<button class='guided-btn primary' id='tmsMorningBtn'>Routine matin/soir<br><span style='font-size:max(12px,var(--txt-body));color:var(--muted)'>mobilité régulière</span></button>" +
@@ -226,6 +228,7 @@
 
   function startTms(key){
     tmsState.session = sessions[key];
+    tmsState.key = key;
     tmsState.index = 0;
 
     if(typeof wakeLockWanted !== "undefined"){
@@ -310,7 +313,10 @@
       if(tmsState.index > 0){ tmsState.index--; renderTms(); }
     };
     $("tmsNextBtn").onclick = function(){
-      if(isLast) closeTms();
+      if(isLast){
+        if(window.CoachActivityLog) CoachActivityLog.add({type:tmsState.key === "full" ? "tms_full" : "tms_morning"});
+        closeTms();
+      }
       else { tmsState.index++; renderTms(); }
     };
     $("tmsChoiceBtn").onclick = function(){

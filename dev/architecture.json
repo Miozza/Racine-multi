@@ -4,7 +4,7 @@
   "loadingModel": "script-tags",
   "loadingNote": "100% balises <script defer> dans index.html avec cache-bust ?v=. Zéro import/export ES. Service worker réseau-d'abord sans précache. Programmes enregistrés via window.COACH_BERTIN_PROGRAMS et indexés par programs/index.js. Suites dev/ en Node (require) hors navigateur.",
   "categoryCounts": {
-    "ACTIF": 250,
+    "ACTIF": 254,
     "POINT_ENTREE": 3
   },
   "files": [
@@ -1156,6 +1156,22 @@
       "size": 17273,
       "lines": 129,
       "role": "Contrat du Peak - Fetes + Mexique : 6 semaines vers competition_peak, prive, deux seances aux fetes (V5.4.18 : lundi puissance et jambes, mardi Bench et bras, quatre WOD differents, Ring Row jamais deux jours de suite), S3-S5 du Peak avec Bench et bras le mardi, sans SkiErg ni Farmer Carry (V5.4.19), seances de voyage au poids du corps de 16 min au plus, re-test de la seance du 22 decembre a 14 lb au retour, duree reelle de 70 min au plus. Epaule (cou a 2/10) : aucun Strict Press, Push Press, Jerk, Thruster ni Snatch ; retour overhead par marches en S1-S2. Masse (V5.4.17) : en S1-S4, force a charges plus legeres et plus de reps (Front Squat 8-10, bloc RDL + Ring Row 10-12, aucun row poitrine appuyée).",
+      "category": "ACTIF",
+      "exposes": [],
+      "consumedBy": [
+        {
+          "path": "RELEASE_CHECKLIST.md",
+          "vector": "index-entry",
+          "line": 0
+        }
+      ],
+      "consumes": []
+    },
+    {
+      "path": "dev/masse_epaules_checks.js",
+      "size": 5729,
+      "lines": 71,
+      "role": "Contrat du bloc masse, de la ligne directrice et des activites hors programme.",
       "category": "ACTIF",
       "exposes": [],
       "consumedBy": [
@@ -2974,6 +2990,32 @@
       "consumes": []
     },
     {
+      "path": "programs/masse_epaules.js",
+      "size": 17486,
+      "lines": 216,
+      "role": "Programme autonome prive : bloc masse de 7 semaines (1er fevrier au 21 mars 2027), 8 a 12 reps, WOD eprouvants, epaule droite protegee.",
+      "category": "ACTIF",
+      "exposes": [
+        "getBlocks",
+        "getWodText",
+        "dayMeta",
+        "cycleRules"
+      ],
+      "consumedBy": [
+        {
+          "path": "index.html",
+          "vector": "script-tag",
+          "line": 405
+        },
+        {
+          "path": "programs/index.js",
+          "vector": "index-entry",
+          "line": 0
+        }
+      ],
+      "consumes": []
+    },
+    {
       "path": "programs/posture_cyphose.js",
       "size": 13491,
       "lines": 233,
@@ -4463,6 +4505,24 @@
       "consumes": []
     },
     {
+      "path": "scripts/season/guideline.js",
+      "size": 5736,
+      "lines": 94,
+      "role": "Carte Ma ligne directrice de l'onglet Cycle : but, tendance, suite des blocs, etapes de retour du press.",
+      "category": "ACTIF",
+      "exposes": [
+        "CoachGuideline"
+      ],
+      "consumedBy": [
+        {
+          "path": "index.html",
+          "vector": "script-tag",
+          "line": 418
+        }
+      ],
+      "consumes": []
+    },
+    {
       "path": "scripts/session/amrap_rounds.js",
       "size": 10299,
       "lines": 239,
@@ -4502,6 +4562,24 @@
         "CoachProfiles",
         "scripts/ui/movement_picker.js"
       ]
+    },
+    {
+      "path": "scripts/session/activity_log.js",
+      "size": 6303,
+      "lines": 115,
+      "role": "Activites hors programme (TMS, marche) dans state.activities, affichees dans Historique ; jamais dans state.history.",
+      "category": "ACTIF",
+      "exposes": [
+        "CoachActivityLog"
+      ],
+      "consumedBy": [
+        {
+          "path": "index.html",
+          "vector": "script-tag",
+          "line": 489
+        }
+      ],
+      "consumes": []
     },
     {
       "path": "scripts/session/history_edit.js",

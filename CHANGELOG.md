@@ -1,3 +1,14 @@
+## V5.4.26 — Ligne directrice, bloc masse, activités hors programme
+
+**Pourquoi** : le 2026-12-26, l'athlète demande si l'app suit un but. L'objectif du profil (muscle), le programme (compétition) et la route (« janvier 2027 », programmes périmés) se contredisaient, et rien ne disait la suite pour l'épaule droite. Un TMS terminé ne laissait aucune trace.
+
+- **Ma ligne directrice** (onglet Cycle, `scripts/season/guideline.js`) : but, tendance des séries de 8 reps et plus, suite des blocs, étapes de retour du press. Repliée à l'arrivée. Visible seulement pour un profil qui en a une ; l'étape (`state.pressStep`) est choisie par l'athlète, jamais lue par le moteur.
+- **Bloc masse** (`programs/masse_epaules.js`, privé) : 7 semaines dès le 1er février. 8 à 12 reps, 2 en réserve, deux WOD très durs et deux musculaires par semaine, aucun press au-dessus de la tête, S7 refait les WOD de S1. Proposé en premier à la fin du Peak des fêtes.
+- **Élévations latérales** en janvier (S3-S4, mardi et vendredi) : 15 lb. Le mot « léger » les plafonne : sans lui, le moteur repartait des 25 lb d'octobre, d'avant la blessure. Le mardi, elles remplacent le Band Pull-Apart du circuit, qui passe à l'échauffement.
+- **Activités hors programme** (`scripts/session/activity_log.js`, `state.activities`, champ additif) : « Terminer » note le TMS ; « J'ai fait autre chose » dans Historique (admin). Hors de `state.history` : ni charge, ni cycle. Aucune saisie de douleur, décision de l'athlète.
+- **Route** : compétition en février, date à confirmer ; anciens programmes retirés de la route.
+- **Garde-fou** : `dev/masse_epaules_checks.js`.
+
 ## V5.4.25 — Plus d'écran vide au démarrage
 
 **Pourquoi** : le 2026-12-26, une cliente voit le menu et rien dessous. Cause non confirmée sur son appareil ; reproduit en laissant manquer un seul des 126 scripts. L'ancien message ne couvrait que `app.js` et conseillait d'effacer le cache Safari, au risque de perdre l'historique.
