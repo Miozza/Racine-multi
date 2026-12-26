@@ -9905,3 +9905,25 @@ ol.cai-list { padding-left: 20px; }
 @media (max-width:390px){
   #resultsView .sf-card input.results-mini-input{ font-size:28px !important; }
 }
+
+/* ═══════════════════════════════════════════
+   Ma ligne directrice (Cycle) et activités hors programme (Historique)
+   ═══════════════════════════════════════════ */
+.guideline-card h3{ font-family:var(--font-hud); font-size:max(13px, var(--txt-body)); color:var(--cyan); letter-spacing:.04em; margin:20px 0 6px; }
+.guideline-goal{ font-size:max(16px, 1.15em); font-weight:700; line-height:1.4; color:var(--white); }
+.guideline-rows,.guideline-steps{ display:grid; gap:8px; margin:8px 0; }
+.guideline-row{ display:grid; grid-template-columns:1fr auto; gap:2px 12px; padding:8px 0; border-top:1px solid var(--border); font-size:max(13px, var(--txt-body)); }
+.guideline-row b{ font-family:var(--font-hud); color:var(--cyan); text-align:right; }
+.guideline-row em{ grid-column:2; text-align:right; font-style:normal; font-weight:700; color:var(--text2); }
+.guideline-row em.is-monte{ color:var(--green); }
+.guideline-step{ display:grid; gap:3px; padding:10px 12px; border:1px solid var(--border); border-radius:10px; font-size:max(13px, var(--txt-body)); line-height:1.4; color:var(--text2); }
+.guideline-step strong{ color:var(--white); }
+.guideline-step.is-current{ border-color:var(--cyan); background:rgba(0,212,255,.07); }
+.guideline-step.is-past{ opacity:.65; }
+.guideline-when{ font-weight:700; color:var(--cyan); }
+.guideline-list{ margin:6px 0 0; padding-left:20px; font-size:max(13px, var(--txt-body)); line-height:1.5; }
+.history-item.is-activity{ border-style:dashed; }
+.activity-delete-btn{ min-height:44px; padding:0 14px; border:1px solid var(--border); border-radius:10px; background:transparent; color:var(--text2); font-size:max(12px, var(--txt-label)); }
+.activity-actions{ margin-top:16px; }
+#activityGate label{ display:block; margin-top:12px; }
+.guideline-card summary{ cursor:pointer; min-height:44px; display:flex; align-items:center; color:var(--cyan); font-weight:700; font-size:max(13px, var(--txt-body)); }

@@ -55,7 +55,8 @@
     { id: "phase2_fable5", file: "programs/phase2_fable5.js", name: "Phase 2 — Fable 5", phase: 2, macroRole: "main", macroStatus: "option phase 2 Bertin", durationWeeks: 8, minWeeks: 8, maxWeeks: 10, visibility: "private", objective: "force", frequency: 4, suggestedNext: ["pont_peak", "force_performance", "competition_peak"] },
     { id: "pont_peak", file: "programs/pont_peak.js", name: "Phase 3 — Pont Peak", phase: 3, macroRole: "main", macroStatus: "pont vers Peak Bertin", durationWeeks: 7, minWeeks: 7, maxWeeks: 7, visibility: "private", objective: "force", frequency: 4, suggestedNext: ["competition_peak"] },
     { id: "moteur_jambes", file: "programs/moteur_jambes.js", name: "Pont — Moteur + jambes", phase: 3, macroRole: "main", macroStatus: "pont épaule épargnée Bertin", durationWeeks: 7, minWeeks: 5, maxWeeks: 7, visibility: "private", objective: "force + moteur", frequency: 4, suggestedNext: ["peak_fetes_mexique", "competition_peak"] },
-    { id: "peak_fetes_mexique", file: "programs/peak_fetes_mexique.js", name: "Peak — Fêtes + Mexique", phase: 4, macroRole: "main", macroStatus: "Peak ajusté Bertin (fêtes + voyage)", durationWeeks: 6, minWeeks: 6, maxWeeks: 6, visibility: "private", objective: "performance RX", frequency: 4, suggestedNext: ["competition_peak"] },
+    { id: "peak_fetes_mexique", file: "programs/peak_fetes_mexique.js", name: "Peak — Fêtes + Mexique", phase: 4, macroRole: "main", macroStatus: "Peak ajusté Bertin (fêtes + voyage)", durationWeeks: 6, minWeeks: 6, maxWeeks: 6, visibility: "private", objective: "performance RX", frequency: 4, suggestedNext: ["masse_epaules", "competition_peak"] },
+    { id: "masse_epaules", file: "programs/masse_epaules.js", name: "Masse — sans PR, épaule protégée", phase: 0, macroRole: "main", macroStatus: "bloc masse Bertin", durationWeeks: 7, minWeeks: 5, maxWeeks: 7, visibility: "private", objective: "hypertrophie", frequency: 4, suggestedNext: [] },
     // PUBLIC depuis V5.2.28, décision explicite (2026-10-17) : les profils
     // vivent sur chaque téléphone, l'athlète doit pouvoir le choisir lui-même
     // dans l'onglet Cycle. Écrit pour un coureur de cross-country (cheville et
@@ -166,13 +167,37 @@
 
   // Macrocycle personnalisé Bertin — écrase le défaut générique pour ce profil
   window.BERTIN_MACROCYCLE_OVERRIDE = {
-    targetLabel: "Compétition janvier 2027",
-    targetDate: "2027-01-15",
-    preferredPhase1: "shoulders3d_v2",
-    mainRoute: ["shoulders3d_v2", "shoulders3d_press225_phase2", "force_performance", "competition_peak"],
-    phase1Alternates: ["shoulders3d"],
-    branchRoutes: { heritage225: ["shoulders3d_v2", "shoulders3d_press225_phase2", "force_performance", "heritage225"] },
-    gapFillers: ["hypertrophie_fesse", "posture", "strength", "strict_muscle_up_personnel"],
-    branchAfterPhase3: ["competition_peak", "heritage225"]
+    // Pas de targetDate : la date exacte de février n'est pas connue.
+    targetLabel: "Compétition février 2027 — pour le plaisir, date à confirmer",
+    preferredPhase1: "moteur_jambes",
+    mainRoute: ["moteur_jambes", "peak_fetes_mexique", "masse_epaules"],
+    phase1Alternates: [],
+    branchRoutes: {},
+    gapFillers: ["posture", "arnold_split_2026_adapte"],
+    branchAfterPhase3: [],
+    // Ligne directrice (décision du 2026-12-26), affichée par
+    // scripts/season/guideline.js dans l'onglet Cycle. Texte seulement :
+    // aucune règle d'ici ne touche au moteur de charges.
+    guideline: {
+      goal: "Prendre de la masse musculaire sans me blesser, surtout aux épaules.",
+      since: "2026-12-21",
+      sinceLabel: "21 décembre",
+      minReps: 8,
+      signals: ["Bench Press", "Front Squat", "Back Squat", "Barbell RDL"],
+      route: [
+        {id:"peak_fetes_mexique", when:"21 déc. au 31 janv.", why:"Fêtes, deux semaines complètes, puis le Mexique en séances courtes."},
+        {id:"masse_epaules",      when:"1er févr. au 21 mars", why:"8 à 12 reps, élévations latérales deux fois par semaine, WOD éprouvants."}
+      ],
+      after: "Le 21 mars, on choisit la suite avec tes charges, tes WOD de re-test et l'étape de ton épaule.",
+      keep: ["WOD exigeants : deux très durs et deux musculaires par semaine.", "Plus de reps par série, 2 reps en réserve.", "Aucun PR, aucun test de max.", "Compétition de février pour le plaisir : l'épreuve remplace le WOD du vendredi."],
+      pressRule: "On monte d'une étape après deux séances sans plus de douleur le lendemain. Si elle augmente, on redescend d'une étape.",
+      pressSteps: [
+        "Épaule protégée : aucun press au-dessus de la tête. Élévations latérales permises.",
+        "Landmine Press léger, après deux semaines calmes, nuits comprises.",
+        "DB Shoulder Press léger, 15 reps et plus.",
+        "Strict Press à la barre, 10 reps et plus.",
+        "Push Press et Jerk, puis Snatch en dernier."
+      ]
+    }
   };
 })();

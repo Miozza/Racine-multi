@@ -1,5 +1,5 @@
-// Racine V5.4.25 — Fin de cycle vers le Peak des fêtes, jours de marche enregistrés
-var APP_VERSION = "V5.4.25";
+// Racine V5.4.26 — Ligne directrice, bloc masse, activités hors programme
+var APP_VERSION = "V5.4.26";
 
 // Architecture stable
 // programs/*.js = plan prévu
@@ -26,7 +26,7 @@ var PHASE_TARGETS = {
   1: { bench:null, backSquat:null, note:"Épaules saines, posture améliorée, récupération post-compétition." },
   2: { bench:285,  backSquat:260,  note:"Bench 285 lb, Back squat 260 lb x5, RDL et hip thrust solides." },
   3: { bench:300,  backSquat:285,  note:"Bench 300 lb, Back squat 285 lb, tolérer 75 reps squats compétition." },
-  4: { bench:null, backSquat:null, note:"Performance Open CrossFit janvier 2027. Benchmarks, synchro, peaking." }
+  4: { bench:null, backSquat:null, note:"Performance en compétition CrossFit. Benchmarks, synchro, peaking." }
 };
 
 // ─── WeekInfo dynamique selon le programme actif ─────────────────────────────
@@ -2180,7 +2180,7 @@ function renderCycleFinishCard(){
   var btn=$("finishCycleBtn");
   if(btn)btn.onclick=finishActiveCycle;
 }
-function renderCycle(){populateCycleGoalOptions();ensurePreviewPosition();var csi=$("cycleStartDateInput");if(csi&&!csi.value)csi.value=cycleStartDateForActive();renderFocusDetails();renderCycleFinishCard();var sc=$("saveCycleBtn");if(sc)sc.textContent=(previewProgramId()===activeProgramId()?"Redémarrer ce programme":"Démarrer ce programme");var nc=$("newCycleBtn");if(nc)nc.textContent="Archiver cycle actif";if(window.CoachSeasonUI)CoachSeasonUI.renderTimeline();}
+function renderCycle(){populateCycleGoalOptions();ensurePreviewPosition();var csi=$("cycleStartDateInput");if(csi&&!csi.value)csi.value=cycleStartDateForActive();renderFocusDetails();renderCycleFinishCard();var sc=$("saveCycleBtn");if(sc)sc.textContent=(previewProgramId()===activeProgramId()?"Redémarrer ce programme":"Démarrer ce programme");var nc=$("newCycleBtn");if(nc)nc.textContent="Archiver cycle actif";if(window.CoachSeasonUI)CoachSeasonUI.renderTimeline();if(window.CoachGuideline)CoachGuideline.render();}
 function saveCycle(){
   var selected=$("cycleGoal").value;
   if(!selected||!focusConfigs[selected]){alert("Programme introuvable.");return;}
@@ -2411,6 +2411,7 @@ function renderHistory(){
     return;
   }
   h.innerHTML="";
+  if(window.CoachActivityLog)CoachActivityLog.renderButton();
   var status=$("historyStatus");
   if(!status){
     status=document.createElement("div");
@@ -2418,10 +2419,13 @@ function renderHistory(){
     status.className="status-msg";
     h.parentNode.insertBefore(status,h);
   }
+  // Jours manqués et activités hors programme, mêlés aux séances par date.
   var missedItems=missedDayEntriesForHistory(), missedPos=0;
+  if(window.CoachActivityLog)missedItems=CoachActivityLog.mergeForHistory(missedItems);
   function flushMissedAfter(date){
     while(missedPos<missedItems.length&&(date===null||String(missedItems[missedPos].date||"")>String(date||""))){
-      h.appendChild(missedDayHistoryItem(missedItems[missedPos++]));
+      var it=missedItems[missedPos++];
+      h.appendChild(it.activity?CoachActivityLog.historyItem(it):missedDayHistoryItem(it));
     }
   }
   if(!state.history||!state.history.length){

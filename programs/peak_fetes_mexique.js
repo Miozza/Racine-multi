@@ -4,8 +4,7 @@
 // seulement (lundi, mardi) ; voyage au Mexique du mercredi 20 au jeudi 28
 // janvier, où il n'a jamais réussi à s'entraîner. La compétition (une épreuve
 // par semaine, quatre semaines) tombe en février, date à confirmer : le voyage
-// passe donc AVANT la première épreuve. Au retour, competition_peak reprend à
-// la semaine qui colle à la date de l'épreuve 1 (S6 simulation, S7 taper).
+// passe donc AVANT la première épreuve. Au retour : masse_epaules (voir SUITE).
 //
 // Méthode : dès S3, les séances viennent de competition_peak (getBlocks),
 // telles quelles, pour que les charges, les metcons et l'historique restent
@@ -51,6 +50,11 @@
 // et Bertin n'aime pas ce mouvement), 10-12 reps. Chaque série s'arrête
 // 2 reps avant l'échec. Les charges des metcons (power cleans 135 lb, wall
 // balls 20 lb) sont les standards de compétition : inchangées.
+// ÉLÉVATIONS LATÉRALES (2026-12-26, demande de Bertin) : mardi et vendredi
+// S3-S4, 3×15-20 à 15 lb. Le mardi elles prennent la place du Band Pull-Apart
+// dans le circuit (qui passe à l'échauffement), pour rester sous 70 min.
+// SUITE (2026-12-26) : masse_epaules le 1er février, et non plus le Peak. La
+// compétition se fait pour le plaisir, une épreuve par semaine.
 // Voyage : poids du corps, 15-20 min, aucune charge, aucun matériel. Le
 // minimum qui compte : 2 séances sur les 4 prévues, plus la marche du matin.
 //
@@ -220,7 +224,7 @@
     var w3 = week === 3;
     tue.forEach(function(blk){
       if(blk.kind === "warmup"){
-        blk.text = blk.text.replace(/SkiErg ou row/i, "Row") + (week <= 4 ? " Puis montée au Bench : barre ×10, 95 lb ×6, 135 lb ×4." : "");
+        blk.text = blk.text.replace(/SkiErg ou row/i, "Row") + (week <= 4 ? " Ajoute Band Pull-Apart 2×15, puis montée au Bench : barre ×10, 95 lb ×6, 135 lb ×4." : "");
         out.push(blk);
       } else if(blk.kind === "main" && week <= 4){
         out.push({time:"14 min", title:"A. Bench + Pull-Up", tag:"Hypertrophie", kind:"main", exercises:[
@@ -237,17 +241,31 @@
         posture(blk);
         // S3-S4 : posture et bras en un seul circuit, pour tenir sous 70 min.
         if(week <= 4){
-          blk.time = "9 min"; blk.title = "C. Posture + bras (circuit)"; blk.tag = "Hypertrophie";
+          blk.time = "9 min"; blk.title = "C. Épaules + bras (circuit)"; blk.tag = "Hypertrophie";
           blk.exercises = [
             ex("Face Pull", "2×15", "60-70 lb", "0:10", "Coudes hauts, menton neutre."),
             ex("Hammer Curl", "2×12", "35-40 lb / main", "0:10", "Coudes fixes, aucun élan. " + STOP),
             ex("Triceps Rope Pushdown", "2×15", "50-60 lb", "0:10", "Coudes collés au corps, extension complète. Jamais d'extension au-dessus de la tête."),
-            blk.exercises.filter(function(e){ return e.name === "Band Pull-Apart"; })[0]
+            lateral("0:45")
           ];
-          blk.exercises[3].rest = "0:45";
         }
         out.push(blk);
       } else out.push(blk);
+    });
+    return out;
+  }
+  function lateral(rest){
+    return ex("Lateral Raise DB", "3×15-20", "15 lb", rest, "Reprise léger : l'historique d'avant la blessure ne compte pas. Arrêt à hauteur d'épaule, épaules basses, aucun élan. " + NECK_RULE + "saute-les. " + STOP);
+  }
+  // Vendredis S3-S4 : le Peak, plus les élévations après le WOD.
+  function peakFriday(week){
+    var out = [];
+    peak("vendredi", week).forEach(function(blk){
+      if(blk.kind === "mobility"){
+        out.push({time:"5 min", title:"C. Élévations latérales", tag:"Hypertrophie", kind:"accessory", exercises:[lateral("0:45")]});
+        letter(blk, "D");
+      }
+      out.push(blk);
     });
     return out;
   }
@@ -302,6 +320,7 @@
     if(week <= 4){
       if(day === "jeudi") return massThursday(week);
       if(day === "mardi") return peakTuesday(week);
+      if(day === "vendredi") return peakFriday(week);
       if(day === "lundi" && week === 4) return peakMondayS4();
       return peak(day, week);
     }
@@ -329,8 +348,8 @@
     phase: 4,
     phaseName: "Peak compétition, ajusté aux fêtes et au voyage",
     phaseEnd: "2027-01-31",
-    nextPhase: "competition_peak",
-    impact: "Les six premières semaines du Peak, ajustées au calendrier : deux séances par semaine pendant les fêtes (lundi, mardi), deux semaines complètes, puis le voyage au Mexique du 20 au 28 janvier avec des séances courtes au poids du corps. Au retour, le Peak reprend à la semaine qui colle à la première épreuve de février.",
+    nextPhase: "masse_epaules",
+    impact: "Les six premières semaines du Peak, ajustées au calendrier : deux séances par semaine pendant les fêtes (lundi, mardi), deux semaines complètes, puis le voyage au Mexique du 20 au 28 janvier avec des séances courtes au poids du corps. Au retour, le bloc masse commence le 1er février ; les épreuves de février s'y glissent le vendredi.",
     days: ["lundi", "mardi", "jeudi", "vendredi"],
     weekLabels: ["S1 Fêtes", "S2 Fêtes", "S3 Intensité", "S4 Chipper", "S5 Benchmarks + départ", "S6 Mexique + retour"],
     weekGoals: [
@@ -346,8 +365,8 @@
     mult: [0.70, 0.72, 0.75, 0.70, 0.78, 0.60],
     rest: "selon WOD",
     tag: "peak compétition",
-    versionDate: "2026-12-18",
-    versionLabel: "2026-12-18 — S3-S6 revues : Bench et bras le mardi, pull-ups progressifs, sans SkiErg ni Farmer Carry, moins de RDL, re-test du 22 décembre à 14 lb ; fêtes en deux séances distinctes, cou 2/10 sans strict press",
+    versionDate: "2026-12-26",
+    versionLabel: "2026-12-26 — Élévations latérales mardi et vendredi S3-S4, suite vers le bloc masse ; S3-S6 revues : Bench et bras le mardi, pull-ups progressifs, sans SkiErg ni Farmer Carry, moins de RDL, re-test du 22 décembre à 14 lb ; fêtes en deux séances distinctes, cou 2/10 sans strict press",
     getBlocks: function(day, week){ return window.RacineWod.fill(blocks(day, week)); },
     getWodText: function(day, week){
       var b = this.getBlocks(day, week).filter(function(x){ return x.kind === "wod"; })[0];
@@ -357,17 +376,18 @@
       "S1-S2 : deux séances par semaine, chacune avec son identité et son WOD. Le WOD n'est jamais coupé ; si le temps manque, ce sont les bras du mardi qui sautent. Ring Row jamais deux jours de suite.",
       "Épaule : aucun Strict Press, Push Press, Jerk, Thruster ni Snatch dans ce bloc. Cou au-dessus de 2 sur 10 pendant ou le lendemain : ring rows au lieu des pull-ups, air squats ballon à la poitrine au lieu des wall balls, band pull-apart au lieu du Farmer Carry.",
       "Masse, S1-S4 : Front Squat 8-10 reps à charge modérée, Power Clean à 2 reps plus léger, Barbell RDL 8-12 reps avec un tirage, Bench et bras 8-15 reps en S1-S2. Chaque série s'arrête 2 reps avant l'échec. Les charges des metcons restent celles de la compétition.",
-      "S3-S5 : séances du Peak, mêmes metcons, sauf : Bench et bras le mardi S3-S4 au lieu du bloc gymnastique, Bike au lieu du SkiErg, Band Pull-Apart au lieu du Farmer Carry, lundi S4 en intervalles Bike. Pull-ups des WOD : ring rows dès que le cou dépasse 1 sur 10.",
+      "S3-S5 : séances du Peak, mêmes metcons, sauf : Bench et bras le mardi S3-S4 au lieu du bloc gymnastique, Bike au lieu du SkiErg, sans Farmer Carry, lundi S4 en intervalles Bike. Pull-ups des WOD : ring rows dès que le cou dépasse 1 sur 10.",
       "Re-test au retour : la séance du 22 décembre refaite telle quelle (Bench, puis le WOD à 14 lb), pour un score comparable.",
       "Voyage : poids du corps seulement, 15-16 min. Le minimum qui compte : 2 séances sur 4, plus la marche du matin.",
       "Une séance de voyage manquée ne se rattrape pas : la suivante reste courte.",
-      "Au retour, competition_peak reprend à la semaine qui colle à la première épreuve (S6 simulation, S7 taper)."
+      "Élévations latérales, S3-S4 : mardi et vendredi, 3×15-20 à 15 lb pour commencer. Cou au-dessus de 2 sur 10 : elles sautent.",
+      "Suite : le bloc masse le 1er février. Une épreuve de compétition y remplace le WOD du vendredi."
     ],
     dayIntentions: {
       lundi: "Fêtes : puissance, jambes et dos, puis un WOD de régularité. Ensuite : séance du Peak. Mexique : séance voyage A.",
       mardi: "Fêtes et S3-S4 : Bench et tirage, WOD, puis les bras. S5 : benchmark du Peak. Mexique : séance voyage B.",
       jeudi: "Fêtes : marche. S3-S4 : clean technique, Front Squat masse, WOD du Peak, bloc masse. Mexique : séance voyage A, puis retour.",
-      vendredi: "Fêtes : marche. S3-S4 : WOD long du Peak. Mexique : séance voyage B, puis la séance du 22 décembre refaite au retour."
+      vendredi: "Fêtes : marche. S3-S4 : WOD long du Peak, puis élévations latérales. Mexique : séance voyage B, puis la séance du 22 décembre refaite au retour."
     },
     dayMeta: {
       lundi:   {label:"Lundi",    base:"Puissance + jambes",  focus:"Power Clean technique, Front Squat, RDL et tirage, WOD Bike (intervalles, puis 21-15-9)."},

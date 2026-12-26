@@ -3,7 +3,7 @@
   Racine — contrat du Peak — Fêtes + Mexique (programs/peak_fetes_mexique.js).
 
   Ce que ce fichier protège (le contrat, pas l'inventaire) :
-    1. Six semaines, privé, mène à competition_peak.
+    1. Six semaines, privé, mène à masse_epaules (2026-12-26).
     2. S1-S2 (fêtes, revues le 2026-12-17) : deux séances, deux identités.
        Lundi Power Clean, Front Squat, RDL + tirage, WOD ; mardi Bench avec
        un tirage, WOD, bras après le WOD. Quatre WOD différents, Ring Row
@@ -51,7 +51,7 @@ const names = (d, w) => P.getBlocks(d, w).flatMap(b => (b.exercises || []).map(e
 const wods = (d, w) => P.getBlocks(d, w).filter(b => b.kind === 'wod');
 
 // 1.
-assert(P.weekLabels.length === 6 && P.nextPhase === 'competition_peak', '6 semaines, mène à competition_peak');
+assert(P.weekLabels.length === 6 && P.nextPhase === 'masse_epaules', '6 semaines, mène au bloc masse (2026-12-26)');
 const entry = ctx.COACH_BERTIN_PROGRAM_INDEX.find(x => x.id === 'peak_fetes_mexique');
 assert(entry && entry.visibility === 'private' && ctx.BERTIN_PRIVATE_PROGRAM_IDS.includes('peak_fetes_mexique'), 'Privé, accordé au profil propriétaire');
 
@@ -97,7 +97,16 @@ assert(lad.wod.format === 'fortime' && lad.wod.ladder === '21-15-9' && Number(la
 assert(up.wod.format === 'amrap' && /échelle montante/.test(up.text) && /Push-Ups/.test(moveNames(up)), 'S2 mardi : AMRAP en échelle montante avec push-ups');
 // 3.
 const same = (d, w) => JSON.stringify(P.getBlocks(d, w)) === JSON.stringify(CP.getBlocks(d, w));
-[[3, 'lundi'], [3, 'vendredi'], [4, 'vendredi'], [5, 'lundi']].forEach(([w, d]) => assert(same(d, w), 'S' + w + ' ' + d + ' : séance du Peak identique'));
+// Vendredis S3-S4 : le Peak, plus un bloc d'élévations latérales après le WOD.
+[3, 4].forEach(w => {
+  const mine = P.getBlocks('vendredi', w), extra = mine.filter(b => (b.exercises || []).some(e => e.name === 'Lateral Raise DB'));
+  assert(extra.length === 1 && mine.indexOf(extra[0]) > mine.findIndex(b => b.kind === 'wod'), 'S' + w + ' vendredi : élévations latérales après le WOD');
+  const strip = l => JSON.stringify(l.map(b => Object.assign({}, b, {title:b.title.replace(/^[A-Z]\. /, '')})));
+  assert(strip(mine.filter(b => b !== extra[0])) === strip(CP.getBlocks('vendredi', w)), 'S' + w + ' vendredi : le reste est la séance du Peak');
+  ['mardi', 'vendredi'].forEach(d => { const e = P.getBlocks(d, w).flatMap(b => b.exercises || []).find(x => x.name === 'Lateral Raise DB');
+    assert(e && e.load === '15 lb' && /léger/.test(e.note), 'S' + w + ' ' + d + ' : élévations à 15 lb, plafonnées'); });
+});
+[[3, 'lundi'], [5, 'lundi']].forEach(([w, d]) => assert(same(d, w), 'S' + w + ' ' + d + ' : séance du Peak identique'));
 // Mardis S3-S5 : Bench + tirage (S3-S4), pas de SkiErg, pas de Farmer Carry.
 const blockOf = (d, w, n) => P.getBlocks(d, w).find(b => (b.exercises || []).some(e => e.name === n));
 [3, 4].forEach(w => {
