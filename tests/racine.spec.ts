@@ -22,7 +22,12 @@ test('le conditionnement non fait est replié, puis se déplie et s\'annule', as
     (window as any).switchView('results');
   });
 
-  const surface = page.locator('.wod-skip').first();
+  // La carte du metcon, pas la première carte : depuis V5.4.0, les mouvements
+  // portent aussi un « Non fait ».
+  const surface = page
+    .locator('.sf-card', { has: page.locator('.wod-result-preview') })
+    .locator('.wod-skip')
+    .first();
   await expect(surface).toBeAttached();
 
   // 1. Replié : un seul lien visible, discret. Les motifs attendent.

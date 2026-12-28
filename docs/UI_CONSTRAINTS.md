@@ -161,6 +161,26 @@ taille sous 17px s'écrit `font-size:max(13px, var(--txt-body))`, jamais `13px`
 seul. Un texte agrandi qui ne tient plus change de ligne ou de disposition ; on
 ne redescend pas sa taille.
 
+### Le filet des tailles de texte
+
+`tests/taille_texte.spec.ts` ouvre Racine dans un navigateur, au format iPhone
+17 Pro et iPhone SE, et mesure la taille **réellement affichée** : séances,
+vues, fenêtres. Il bloque une Pull Request (`.github/workflows/ecran.yml`) si :
+
+- un nouveau texte s'affiche sous 15 px ;
+- un texte est plus petit que dans `tests/taille_texte_reference.json` ;
+- un texte agrandi, ajouté ou retiré n'est pas inscrit dans la référence.
+
+`npm run tailles` lance le test. `npm run tailles:maj` inscrit les
+agrandissements et les nouveaux textes ; elle **refuse** une réduction. Un texte
+qui rapetisse se corrige dans `styles.css`. Baisser une valeur à la main dans la
+référence demande l'accord de l'athlète.
+
+**Dette connue** (2026-12-28) : la référence contient des textes sous 15 px dans
+la séance guidée (« Notes », « Résultat », « Écran à réactiver », libellés
+Format/Poids/Repos…) et, sur iPhone SE, les titres de section des fenêtres.
+Cette liste ne fait que rétrécir.
+
 ### Carte du metcon : tous les mouvements à l'écran, la consigne ensuite
 
 En plein effort, l'athlète **ne retient rien** : il relit la liste à chaque tour.

@@ -1,0 +1,42 @@
+# Tests dans un vrai navigateur, sur chaque Pull Request.
+#
+# Séparé de checks.yml, qui n'installe volontairement aucune dépendance
+# (structure_checks.js échouerait en présence de node_modules). Ici, il faut
+# Playwright et Chromium pour mesurer ce qui s'affiche réellement.
+#
+# tests/taille_texte.spec.ts : aucun texte ne rapetisse sur iPhone
+# (docs/UI_CONSTRAINTS.md § « Le filet des tailles de texte »).
+name: Écran
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ecran-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  navigateur:
+    name: Navigateur (iPhone)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Installer Playwright
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Lancer les tests
+        run: npx playwright test
