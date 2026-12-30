@@ -1,6 +1,6 @@
-# ETAT ACTUEL — V5.4.26
+# ETAT ACTUEL — V5.4.27
 
-Version actuelle : V5.4.26
+Version actuelle : V5.4.27
 
 ## État courant
 
@@ -20,6 +20,7 @@ Version actuelle : V5.4.26
 - **Sommets** : un test ou une série à RPE 9,5 n'est plus la charge de travail suivante ; elle est convertie aux reps et à l'effort du jour.
 - **Barres** : plus de reps que la dernière fois = charge convertie ; après un maximum, la séance de travail d'avant borne aussi.
 - **« progression » dans une note** ne gèle plus la charge d'un bloc de travail.
+- **Tractions et dips lestés** : le poids du corps (profil) compte quand les reps changent ; à 10 reps et plus, la charge peut tomber à 0 lb. Sans poids du corps au profil, calcul d'avant.
 - **RPE saisi** : le journal distingue un RPE choisi d'un 8 laissé par défaut (`rpeSaisi`). Rien ne change à l'écran.
 - **Note de Brain** : « Propositions justes » compte aussi les charges changées par l'athlète.
 - **Kalman** : réévalué, reste en observation.

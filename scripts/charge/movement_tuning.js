@@ -692,6 +692,11 @@
       // Le lest de la Back Extension s'ajoute au poids du torse : pas de ratio
       // emprunte au Hip Thrust, pas d'Epley sur 25 lb de plaque.
       /back extension/
+    ],
+    // coachAddedBodyweight() — historique.js. Sous-ensemble : ici le corps
+    // ENTIER est soulevé avec le lest, donc il compte dans la conversion de reps.
+    fullBodyweightLoadPatterns: [
+      /weighted pull up|weighted pullup|weighted dip|weighted dips/
     ]
   };
 

@@ -131,10 +131,10 @@ function coachV116RepsIncompatible(r,tMinDay,tMaxDay){
   var gap = reps < tMinDay ? tMinDay - reps : (reps > tMaxDay ? reps - tMaxDay : 0);
   return gap > tMaxDay * ratio;
 }
-function coachV116ProjectToTarget(r,tMinDay,tMaxDay){
+function coachV116ProjectToTarget(label,r,tMinDay,tMaxDay){
   if(!coachV116RepsIncompatible(r,tMinDay,tMaxDay) || typeof epley1RM!=='function') return r;
   var reps = coachV116RowReps(r), toward = reps < tMinDay ? tMinDay : tMaxDay;
-  var projected = epley1RM(coachV116RowLoad(r), reps) / (1 + toward / 30);
+  var projected = coachConvertLoadReps(label, coachV116RowLoad(r), reps, toward);
   // Sans charge prescrite : une projection n'a jamais « depasse » une
   // suggestion qu'elle n'a pas recue (couche 4).
   return Object.assign({}, r, {load: projected, externalLoad: projected, reps: toward,
@@ -167,7 +167,7 @@ function coachV116History(label,histAll,ctx,targetReps,tMinDay,tMaxDay){
     var implausible = (typeof coachIsImplausibleLoadRow==='function') && coachIsImplausibleLoadRow(label,r,Number(targetReps)||8);
     return !coachV116IsDeloadRow(r) && !coachV116IsCalibrationSeed(r) && !implausible && coachV116RowLoad(r) > 0 && coachV116RowRpe(r) > 0
       && !coachV116IsTestRow(r);
-  }).map(function(r){ return coachV116ProjectToTarget(r,tMinDay,tMaxDay); });
+  }).map(function(r){ return coachV116ProjectToTarget(label,r,tMinDay,tMaxDay); });
 }
 
 // Plafond de capacite : la couche raffine une charge de travail, elle ne
@@ -184,13 +184,15 @@ function coachV116CapacityCap(label,mv,hist,targetReps,tMinDay){
   function rirOf(rpe){ return Math.max(0, Math.min(maxRir, 10 - (Number(rpe) || 10))); }
   var anchor = (typeof coachStrengthAnchorOneRm==='function') ? coachStrengthAnchorOneRm(label, mv) : null;
   var e1 = (anchor && anchor.oneRm > 0) ? anchor.oneRm : 0;
+  var reps = Math.max(1, Number(targetReps) || tMinDay), toward = reps + rirOf(capRpe);
+  var raw = coachConvertLoadReps(label, e1, 0, toward);
   hist.forEach(function(r){
-    var reps = coachV116RowReps(r);
-    if(reps > 0) e1 = Math.max(e1, epley1RM(coachV116RowLoad(r), reps + rirOf(coachV116RowRpe(r))));
+    var done = coachV116RowReps(r) + rirOf(coachV116RowRpe(r));
+    if(!(coachV116RowReps(r) > 0)) return;
+    e1 = Math.max(e1, epley1RM(coachV116RowLoad(r), done));
+    raw = Math.max(raw, coachConvertLoadReps(label, coachV116RowLoad(r), done, toward));
   });
   if(!(e1 > 0)) return null;
-  var reps = Math.max(1, Number(targetReps) || tMinDay);
-  var raw = e1 / (1 + (reps + rirOf(capRpe)) / 30);
   // Arrondi au cran SUPERIEUR du rack : un plafond qu'on ne peut pas
   // charger gelerait les petites charges (un Goblet Squat a 10 lb n'a pas
   // de 10,5), sans rien proteger de plus.

@@ -621,6 +621,22 @@
       "consumes": []
     },
     {
+      "path": "dev/weighted_bodyweight_checks.js",
+      "size": 4915,
+      "lines": 70,
+      "role": "Suite de validation Node (require/assert), exécutée manuellement via RELEASE_CHECKLIST.md. Lit des fichiers du dépôt et vérifie un contrat.",
+      "category": "ACTIF",
+      "exposes": [],
+      "consumedBy": [
+        {
+          "path": "RELEASE_CHECKLIST.md",
+          "vector": "release-checklist-cmd",
+          "line": 0
+        }
+      ],
+      "consumes": []
+    },
+    {
       "path": "dev/charge_replay_phase2.js",
       "size": 14797,
       "lines": 296,

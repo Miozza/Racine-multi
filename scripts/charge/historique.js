@@ -58,6 +58,29 @@ function epley1RM(load,reps){load=Number(load)||0;reps=Number(reps)||0;if(!load|
 
 function estimateLoadForRepsFrom1RM(oneRm,reps){oneRm=Number(oneRm)||0;reps=Number(reps)||1;if(!oneRm)return 0;return oneRm/(1+reps/30);}
 
+// Poids du corps souleve avec le lest (tractions, dips) ; 0 pour tout le reste
+// ou si le profil ne le connait pas : la conversion reste alors celle du lest.
+function coachAddedBodyweight(label){
+  var T=window.COACH_MOVEMENT_TUNING||{};
+  if(!coachMatchesAnyTuningPattern(coachNormalizeMoveText(label||''),T.fullBodyweightLoadPatterns))return 0;
+  var bw=0;
+  try{bw=Number(((window.CoachProfiles&&CoachProfiles.getActive&&CoachProfiles.getActive())||{}).bodyweightLb)||0;}catch(e){}
+  if(!(bw>0)&&typeof state!=='undefined'&&state&&state.profile)bw=Number(state.profile.bodyweightLb)||0;
+  return bw>0?bw:0;
+}
+
+// Charge equivalente a un autre nombre de reps (Epley). Leste : 30 lb x 4 a
+// 200 lb de poids du corps, c'est 230 lb x 4 ; sur 10 reps il ne reste aucun
+// lest. Le corps compte pour BAISSER le lest ; vers moins de reps on garde la
+// conversion du lest seul, plus basse (sous-suggerer coute une serie legere,
+// sur-suggerer coute une epaule).
+function coachConvertLoadReps(label,load,fromReps,toReps){
+  load=Number(load)||0;
+  var from=1+(Number(fromReps)||0)/30, to=1+(Number(toReps)||0)/30;
+  var plain=load*from/to, bw=coachAddedBodyweight(label);
+  return bw?Math.max(0,Math.min(plain,(load+bw)*from/to-bw)):plain;
+}
+
 function simpleStrengthIndexFromLoad(load){load=Number(load)||0;return Math.max(1,Math.round(load/12.5));}
 
 function athleteMovementRecord(label){

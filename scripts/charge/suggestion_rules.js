@@ -311,9 +311,8 @@ function coachRuleLastSetGuards(ctx){
     // qu'un proxy grossier pour « la charge est trop lourde ».
     var wideEnough=(repGap>=3||ctx.target>=lastReps*2);
     if((!isShortfall&&wideEnough)||gapSignal.effet==='baisse'){
-      var projOneRM=epley1RM(ctx.lastLoad,lastReps);
-      var projCapacity=projOneRM?estimateLoadForRepsFrom1RM(projOneRM,ctx.target):0;
-      if(projCapacity>0&&ctx.suggested>projCapacity){
+      var projCapacity=coachConvertLoadReps(ctx.label,ctx.lastLoad,lastReps,ctx.target);
+      if(ctx.lastLoad>0&&ctx.suggested>projCapacity){
         ctx.suggested=projCapacity;ctx.mode="down";ctx.severity=ctx.severity==="ok"?"watch":ctx.severity;
         var cibleTxt=gapSignal.fourchette.min
           +(gapSignal.fourchette.max>gapSignal.fourchette.min?"-"+gapSignal.fourchette.max:"");
@@ -400,7 +399,9 @@ function coachRuleAthleteStateCap(ctx){
     // protegerait plus personne.
     var capGap=Math.max(capStep, Math.min(Number(capT.absoluteGap)||15, capLoad*(Number(capT.relativeGap)||0.15)));
     var ignoreLowCap=ctx.bestControlled&&hasCapLoad&&ctx.bestControlled.load>=capLoad+capGap&&ctx.bestControlled.rpe<=(Number(capT.maxRpe)||8.5)&&controlledIsNewer;
-    if(hasCapLoad&&capLoad>0&&ctx.suggested>capLoad&&!ignoreLowCap){ctx.suggested=capLoad;ctx.mode="down";ctx.severity="warning";ctx.reason="Mouvement sous surveillance dans athlete_state : charge cappee jusqu'a confirmation.";}
+    // 0 lb est un vrai cap quand il vient d'un leste converti (corps compte).
+    var realCap=capLoad>0||(capLoad===0&&Number(ctx.cap.actualLoad)>0&&coachAddedBodyweight(ctx.label)>0);
+    if(hasCapLoad&&realCap&&ctx.suggested>capLoad&&!ignoreLowCap){ctx.suggested=capLoad;ctx.mode="down";ctx.severity="warning";ctx.reason="Mouvement sous surveillance dans athlete_state : charge cappee jusqu'a confirmation.";}
     else if(ignoreLowCap&&!ctx.isDeload){ctx.severity=ctx.severity==="ok"?"watch":ctx.severity;ctx.reason="Cap athlete_state ignore : historique reel controle plus recent/plus fiable que le cap faible.";}
   }
 }

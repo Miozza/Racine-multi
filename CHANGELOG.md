@@ -1,3 +1,13 @@
+## V5.4.27 — Tractions et dips lestés : le poids du corps compte
+
+**Pourquoi** : la conversion d'un nombre de reps à un autre (Epley) portait sur le lest seul. Une traction à +30 lb × 4 @8 sortait donc à +30 lb pour 8 reps et à +25 lb pour 15 reps, alors que l'athlète soulève aussi son corps.
+
+- **Conversion** (`coachConvertLoadReps`, `scripts/charge/historique.js`) : (corps + lest) converti, puis le corps retiré, jamais sous 0 lb. Weighted Pull-up et Weighted Dips seulement ; la Back Extension garde son calcul.
+- **Elle ne fait que baisser** : vers moins de reps, la conversion du lest seul reste, plus prudente.
+- **0 lb est une vraie réponse** : écart de reps, plafond d'effort, capacité après un échec.
+- **Poids du corps** lu au profil. Absent : calcul d'avant. Aucune donnée stockée ne change de format ; barres, haltères et poulies inchangés.
+- **Garde-fou** : `dev/weighted_bodyweight_checks.js`.
+
 ## V5.4.26 — Ligne directrice, bloc masse, activités hors programme
 
 **Pourquoi** : le 2026-12-26, l'athlète demande si l'app suit un but. L'objectif du profil (muscle), le programme (compétition) et la route (« janvier 2027 », programmes périmés) se contredisaient, et rien ne disait la suite pour l'épaule droite. Un TMS terminé ne laissait aucune trace.

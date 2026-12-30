@@ -101,6 +101,13 @@ function enrichSessionResults(results){
   return results;
 }
 
+// Capacite apres un echec : la charge ramenee aux reps demandees. Un leste peut
+// legitimement tomber a 0 lb ; ailleurs, un arrondi vide garde la charge.
+function coachFailedCapacity(label,load,reps,targetReps){
+  var r=roundLoadForExercise(label,coachConvertLoadReps(label,load,reps,targetReps),"nearest");
+  return (r===0&&coachAddedBodyweight(label)>0)?0:(r||load);
+}
+
 function updateAthleteStateFromResults(results,dateStr){
   var ast=ensureAthleteState();
   dateStr=dateStr||new Date().toLocaleDateString("fr-CA");
@@ -163,11 +170,11 @@ function updateAthleteStateFromResults(results,dateStr){
       confidence=0.30;
       status="recalibrating";
     }else if(cls.status==="major_fail"){
-      capacityLoad=roundLoadForExercise(label, estimateLoadForRepsFrom1RM(oneRM,targetReps), "nearest")||load;
+      capacityLoad=coachFailedCapacity(label,load,reps,targetReps);
       confidence=0.35;
       status="recalibrating";
     }else if(cls.status==="failed"){
-      capacityLoad=roundLoadForExercise(label, estimateLoadForRepsFrom1RM(oneRM,targetReps), "nearest")||load;
+      capacityLoad=coachFailedCapacity(label,load,reps,targetReps);
       confidence=0.50;
       status="watch";
     }else if(cls.status==="easy_success"){
