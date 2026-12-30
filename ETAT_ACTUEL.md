@@ -1,8 +1,12 @@
-# ETAT ACTUEL — V5.4.27
+# ETAT ACTUEL — V5.4.28
 
-Version actuelle : V5.4.27
+Version actuelle : V5.4.28
 
 ## État courant
+
+### Peak sans Wall Balls
+
+- **Dès S3** (4 janvier) : Air Squats au lieu des Wall Balls, 1,5 fois les reps dans un metcon, re-test du retour compris. Épaule et cou à 3/10 après les wall balls du 29 décembre.
 
 ### Ligne directrice et bloc masse
 

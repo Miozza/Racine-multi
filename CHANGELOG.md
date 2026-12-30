@@ -1,3 +1,12 @@
+## V5.4.28 — Peak : plus de Wall Balls dès S3
+
+**Pourquoi** : le 2026-12-30, l'athlète rapporte que les wall balls du mardi 29 décembre (S2) ont amoché l'épaule et le cou (3 sur 10 le lendemain) et demande de les retirer.
+
+- **Peak — Fêtes + Mexique, S3 à S6** (`programs/peak_fetes_mexique.js`, `noWallBalls`) : chaque Wall Ball devient un Air Squat, au poids du corps. Dans un metcon, 1,5 fois les reps (12 → 18, 20 → 30, 50 → 75) pour garder le souffle ; dans une échelle (21-15-9), les mêmes reps. Le bloc de transitions du lundi et les échauffements suivent.
+- **Re-test du retour** (vendredi S6) : la séance du 22 décembre, avec 18 Air Squats au lieu de 12 Wall Balls. Le score ne se compare plus au chiffre près.
+- **S1-S2 inchangées** : séances déjà faites. `competition_peak` (public) inchangé.
+- **Garde-fou** : `dev/peak_fetes_mexique_checks.js`, section 10.
+
 ## V5.4.27 — Tractions et dips lestés : le poids du corps compte
 
 **Pourquoi** : la conversion d'un nombre de reps à un autre (Epley) portait sur le lest seul. Une traction à +30 lb × 4 @8 sortait donc à +30 lb pour 8 reps et à +25 lb pour 15 reps, alors que l'athlète soulève aussi son corps.

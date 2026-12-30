@@ -27,8 +27,8 @@
 //     jeudi et vendredi au Mexique : séance courte de voyage.
 //   Mardis S3-S5 : Band Pull-Apart au lieu du Farmer Carry.
 //   S6 : lundi et mardi au Mexique (séance courte), jeudi retour (marche),
-//     vendredi = la séance du mardi 22 décembre refaite telle quelle (Bench,
-//     puis le WOD long à 14 lb) : re-test comparable.
+//     vendredi = la séance du mardi 22 décembre (Bench, puis le WOD long),
+//     Air Squats au lieu des Wall Balls depuis le 2026-12-30.
 // ÉPAULE (2026-12-15, test de retour S7 de moteur_jambes) : cou à 2/10, barre
 // vide au press et au snatch bien passée, mais pas de Strict Press. Le
 // programme n'en contient aucun, ni Push Press, Jerk, Thruster ou Snatch.
@@ -53,6 +53,9 @@
 // ÉLÉVATIONS LATÉRALES (2026-12-26, demande de Bertin) : mardi et vendredi
 // S3-S4, 3×15-20 à 15 lb. Le mardi elles prennent la place du Band Pull-Apart
 // dans le circuit (qui passe à l'échauffement), pour rester sous 70 min.
+// SANS WALL BALLS (2026-12-30, demande de Bertin) : dès S3, chaque Wall Ball
+// devient un Air Squat (noWallBalls), re-test compris. Les wall balls du
+// 29 décembre ont réveillé l'épaule et le cou (3 sur 10).
 // SUITE (2026-12-26) : masse_epaules le 1er février, et non plus le Peak. La
 // compétition se fait pour le plaisir, une épreuve par semaine.
 // Voyage : poids du corps, 15-20 min, aucune charge, aucun matériel. Le
@@ -311,7 +314,47 @@
     ];
   }
 
+  // ─── Sans Wall Balls, S3-S6 (2026-12-30, demande de Bertin) ───────────────
+  // Les wall balls du mardi 29 décembre (S2) ont réveillé l'épaule et le cou
+  // (3 sur 10 le lendemain). Dès S3, chaque Wall Ball devient un Air Squat :
+  // même patron de squat, aucun lancer au-dessus de la tête, rien sur le cou.
+  // Dans un metcon, 1,5 fois les reps pour garder le stimulus (le lancer en
+  // moins) ; dans une échelle (21-15-9), les mêmes reps que les autres
+  // mouvements. S1-S2 restent écrites telles qu'elles ont été faites.
+  var NO_WB = "Lancer au mur retiré (épaule et cou, 30 décembre) : ";
+  function isWallBall(name){ return /wall ?balls?/i.test(String(name || "")); }
+  function noWallBalls(list){
+    (list || []).forEach(function(blk){
+      if(typeof blk.text === "string" && !blk.wod){
+        blk.text = blk.text.replace(/ \+ wall ball léger 2×8/i, "").replace(/(\d+) wall balls?/gi, "$1 air squats");
+      }
+      if(blk.exercises) blk.exercises = blk.exercises.map(function(e){
+        return isWallBall(e.name)
+          ? ex("Air Squat", e.format, "poids du corps", e.rest, NO_WB + "même cycle de squat, rythme régulier, sans lancer.")
+          : e;
+      });
+      if(blk.wod && (blk.wod.moves || []).some(function(m){ return isWallBall(m.name); })){
+        var ladder = false;
+        blk.wod.moves = blk.wod.moves.map(function(m){
+          if(!isWallBall(m.name)) return m;
+          var r = Number(m.reps), out = {};
+          Object.keys(m).forEach(function(k){ out[k] = m[k]; });
+          out.name = "Air Squats"; out.load = "poids du corps";
+          if(r) out.reps = String(Math.round(r * 1.5)); else ladder = true;
+          return out;
+        });
+        if(!/Air Squats/.test(blk.wod.note || "")) blk.wod.note = (blk.wod.note ? blk.wod.note + " " : "") + NO_WB + (ladder
+          ? "Air Squats sur la même échelle, au rythme le plus rapide que tu tiens."
+          : "Air Squats, 1,5 fois les reps pour garder le souffle.");
+      }
+    });
+    return list;
+  }
+
   function blocks(day, week){
+    return week <= 2 ? weekBlocks(day, week) : noWallBalls(weekBlocks(day, week));
+  }
+  function weekBlocks(day, week){
     if(week <= 2){
       if(day === "lundi") return holidayMonday(week);
       if(day === "mardi") return holidayTuesday(week);
@@ -332,13 +375,14 @@
     if(day === "lundi") return travel("A");
     if(day === "mardi") return travel("B");
     if(day === "jeudi") return walkDay("Retour du Mexique.");
-    // Re-test : la séance du mardi 22 décembre, refaite telle quelle (même
-    // ballon de 14 lb, WOD à la même place, après le Bench), pour que les deux
-    // scores se comparent (recommandation acceptée le 2026-12-18).
+    // Re-test : la séance du mardi 22 décembre, WOD à la même place, après le
+    // Bench (recommandation acceptée le 2026-12-18). Depuis le 2026-12-30, ses
+    // Wall Balls deviennent des Air Squats (noWallBalls) : le score ne se
+    // compare plus au chiffre près.
     var day22 = holidayTuesday(1);
     var wod = find(day22, "wod");
     wod.title = "B. Re-test du 22 décembre";
-    wod.wod.note = "Re-test : la même séance que le mardi 22 décembre, même ballon de 14 lb, le WOD à la même place après le Bench. Compare ton score directement. Rythme contrôlé, nasal le plus longtemps possible. " + NECK_RULE + "remplace le lancer au mur par des air squats, ballon tenu à la poitrine.";
+    wod.wod.note = "Re-test : la séance du mardi 22 décembre, le WOD à la même place après le Bench. Le lancer au mur y devient des Air Squats (1,5 fois les reps, épaule et cou) : compare le rythme et les sensations plutôt que le score exact. Rythme contrôlé, nasal le plus longtemps possible.";
     return day22;
   }
 
@@ -358,16 +402,19 @@
       "Retour à quatre jours. Mardi : Bench 3×8-10 et Pull-Up 4×4, WOD sur Bike au lieu du ski, bras en circuit. Jeudi en masse (Front Squat 4×10, RDL 2×10). Intensité courte/moyenne : pousser sans exploser.",
       "Chippers longs. Lundi : les intervalles du 21 décembre, compare tes calories. Mardi : Bench et Pull-Up, bras. Jeudi : Front Squat 3×8, sans RDL avant le chipper du vendredi.",
       "Benchmarks lundi et mardi pour te mesurer avant le départ. Jeudi et vendredi au Mexique : séance courte.",
-      "Mexique : deux séances courtes visées, marche chaque matin. Vendredi au retour : la séance du 22 décembre refaite telle quelle, wall balls 14 lb."
+      "Mexique : deux séances courtes visées, marche chaque matin. Vendredi au retour : la séance du 22 décembre, Air Squats au lieu des Wall Balls."
     ],
     sets: ["2 séances", "2 séances", "WOD 12-20", "WOD 25-30", "Benchmarks", "Voyage"],
     targetReps: [8, 8, 6, 8, 5, 5],
     mult: [0.70, 0.72, 0.75, 0.70, 0.78, 0.60],
     rest: "selon WOD",
     tag: "peak compétition",
-    versionDate: "2026-12-26",
-    versionLabel: "2026-12-26 — Élévations latérales mardi et vendredi S3-S4, suite vers le bloc masse ; S3-S6 revues : Bench et bras le mardi, pull-ups progressifs, sans SkiErg ni Farmer Carry, moins de RDL, re-test du 22 décembre à 14 lb ; fêtes en deux séances distinctes, cou 2/10 sans strict press",
+    versionDate: "2026-12-30",
+    versionLabel: "2026-12-30 — Aucun Wall Ball dès S3 (Air Squats), re-test compris ; 2026-12-26 — Élévations latérales mardi et vendredi S3-S4, suite vers le bloc masse ; S3-S6 revues : Bench et bras le mardi, pull-ups progressifs, sans SkiErg ni Farmer Carry, moins de RDL, re-test du 22 décembre à 14 lb ; fêtes en deux séances distinctes, cou 2/10 sans strict press",
     getBlocks: function(day, week){ return window.RacineWod.fill(blocks(day, week)); },
+    // Pour dev/peak_fetes_mexique_checks.js : la même substitution appliquée
+    // à une séance du Peak, pour comparer « le Peak sans Wall Balls ».
+    withoutWallBalls: function(list){ return window.RacineWod.fill(noWallBalls(list)); },
     getWodText: function(day, week){
       var b = this.getBlocks(day, week).filter(function(x){ return x.kind === "wod"; })[0];
       return b ? b.text : "";
@@ -377,7 +424,8 @@
       "Épaule : aucun Strict Press, Push Press, Jerk, Thruster ni Snatch dans ce bloc. Cou au-dessus de 2 sur 10 pendant ou le lendemain : ring rows au lieu des pull-ups, air squats ballon à la poitrine au lieu des wall balls, band pull-apart au lieu du Farmer Carry.",
       "Masse, S1-S4 : Front Squat 8-10 reps à charge modérée, Power Clean à 2 reps plus léger, Barbell RDL 8-12 reps avec un tirage, Bench et bras 8-15 reps en S1-S2. Chaque série s'arrête 2 reps avant l'échec. Les charges des metcons restent celles de la compétition.",
       "S3-S5 : séances du Peak, mêmes metcons, sauf : Bench et bras le mardi S3-S4 au lieu du bloc gymnastique, Bike au lieu du SkiErg, sans Farmer Carry, lundi S4 en intervalles Bike. Pull-ups des WOD : ring rows dès que le cou dépasse 1 sur 10.",
-      "Re-test au retour : la séance du 22 décembre refaite telle quelle (Bench, puis le WOD à 14 lb), pour un score comparable.",
+      "Re-test au retour : la séance du 22 décembre (Bench, puis le WOD), Air Squats au lieu des Wall Balls.",
+      "Dès S3 (2026-12-30) : aucun Wall Ball. Air Squats à la place, 1,5 fois les reps dans un metcon, mêmes reps dans une échelle.",
       "Voyage : poids du corps seulement, 15-16 min. Le minimum qui compte : 2 séances sur 4, plus la marche du matin.",
       "Une séance de voyage manquée ne se rattrape pas : la suivante reste courte.",
       "Élévations latérales, S3-S4 : mardi et vendredi, 3×15-20 à 15 lb pour commencer. Cou au-dessus de 2 sur 10 : elles sautent.",
@@ -387,13 +435,13 @@
       lundi: "Fêtes : puissance, jambes et dos, puis un WOD de régularité. Ensuite : séance du Peak. Mexique : séance voyage A.",
       mardi: "Fêtes et S3-S4 : Bench et tirage, WOD, puis les bras. S5 : benchmark du Peak. Mexique : séance voyage B.",
       jeudi: "Fêtes : marche. S3-S4 : clean technique, Front Squat masse, WOD du Peak, bloc masse. Mexique : séance voyage A, puis retour.",
-      vendredi: "Fêtes : marche. S3-S4 : WOD long du Peak, puis élévations latérales. Mexique : séance voyage B, puis la séance du 22 décembre refaite au retour."
+      vendredi: "Fêtes : marche. S3-S4 : WOD long du Peak, puis élévations latérales. Mexique : séance voyage B, puis la séance du 22 décembre au retour."
     },
     dayMeta: {
       lundi:   {label:"Lundi",    base:"Puissance + jambes",  focus:"Power Clean technique, Front Squat, RDL et tirage, WOD Bike (intervalles, puis 21-15-9)."},
       mardi:   {label:"Mardi",    base:"Bench + bras + WOD",  focus:"Bench avec Face Pull puis Pull-Up, WOD de référence puis échelle montante, curl, pushdown, V-up."},
       jeudi:   {label:"Jeudi",    base:"Haltéro / voyage",    focus:"Marche aux fêtes, haltéro du Peak, séance courte au Mexique."},
-      vendredi:{label:"Vendredi", base:"WOD long / voyage",   focus:"Marche aux fêtes, WOD long du Peak, re-test du 22 décembre à 14 lb au retour."}
+      vendredi:{label:"Vendredi", base:"WOD long / voyage",   focus:"Marche aux fêtes, WOD long du Peak, re-test du 22 décembre au retour."}
     }
   };
 })();
