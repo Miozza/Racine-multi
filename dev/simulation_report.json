@@ -2753,21 +2753,21 @@
           "last": {
             "date": "2026-08-08",
             "movement": "Deadlift",
-            "load": 225,
+            "load": 215,
             "reps": 6,
-            "rpe": 9.1,
-            "e1rm": 270,
-            "suggestedLoad": 225,
-            "suggestionReason": "225 lb",
+            "rpe": 9,
+            "e1rm": 258,
+            "suggestedLoad": 215,
+            "suggestionReason": "215 lb",
             "deloadWeek": false,
             "severity": "ok",
             "confidence": 0.8333333333333334,
             "failed": false
           },
-          "avgRpe": 8.933333333333334,
+          "avgRpe": 8.85,
           "trend": {
             "status": "stable lourd",
-            "delta": 1.3767209011264152
+            "delta": -3.1289111389236477
           }
         },
         {
@@ -3003,48 +3003,48 @@
             },
             {
               "week": 2,
-              "suggested": 230,
-              "load": 230,
+              "suggested": 220,
+              "load": 220,
               "reps": 5,
-              "rpe": 9.3,
+              "rpe": 9.2,
               "deloadWeek": false,
-              "reason": "230 lb ⚠"
+              "reason": "220 lb ⚠"
             },
             {
               "week": 3,
-              "suggested": 225,
-              "load": 225,
-              "reps": 4,
-              "rpe": 8.3,
+              "suggested": 215,
+              "load": 215,
+              "reps": 5,
+              "rpe": 8.2,
               "deloadWeek": false,
-              "reason": "225 lb"
+              "reason": "215 lb"
             },
             {
               "week": 4,
-              "suggested": 225,
-              "load": 225,
+              "suggested": 215,
+              "load": 215,
               "reps": 5,
-              "rpe": 9.3,
+              "rpe": 9.2,
               "deloadWeek": false,
-              "reason": "225 lb"
+              "reason": "215 lb"
             },
             {
               "week": 5,
-              "suggested": 225,
-              "load": 225,
+              "suggested": 215,
+              "load": 215,
               "reps": 6,
-              "rpe": 8,
+              "rpe": 7.9,
               "deloadWeek": false,
-              "reason": "225 lb"
+              "reason": "215 lb"
             },
             {
               "week": 6,
-              "suggested": 225,
-              "load": 225,
+              "suggested": 215,
+              "load": 215,
               "reps": 6,
-              "rpe": 9.1,
+              "rpe": 9,
               "deloadWeek": false,
-              "reason": "225 lb"
+              "reason": "215 lb"
             }
           ]
         },
@@ -4989,21 +4989,21 @@
           "last": {
             "date": "2026-08-08",
             "movement": "Hip Thrust",
-            "load": 395,
+            "load": 365,
             "reps": 7,
             "rpe": 10,
-            "e1rm": 487.1666666666667,
-            "suggestedLoad": 365,
-            "suggestionReason": "365 lb",
+            "e1rm": 450.1666666666667,
+            "suggestedLoad": 340,
+            "suggestionReason": "340 lb",
             "deloadWeek": false,
             "severity": "ok",
             "confidence": 0.8333333333333334,
             "failed": false
           },
-          "avgRpe": 9.5,
+          "avgRpe": 9.466666666666667,
           "trend": {
-            "status": "stable lourd",
-            "delta": -1.3832658569500638
+            "status": "baisse assumée (RPE élevé)",
+            "delta": -8.873144399460186
           }
         },
         {
@@ -5275,48 +5275,48 @@
             },
             {
               "week": 2,
-              "suggested": 390,
-              "load": 415,
+              "suggested": 380,
+              "load": 405,
               "reps": 8,
-              "rpe": 9.1,
+              "rpe": 9,
               "deloadWeek": false,
-              "reason": "390 lb ⚠"
+              "reason": "380 lb ⚠"
             },
             {
               "week": 3,
-              "suggested": 415,
-              "load": 225,
+              "suggested": 405,
+              "load": 220,
               "reps": 0,
               "rpe": 10,
               "deloadWeek": false,
-              "reason": "415 lb ⚠"
+              "reason": "405 lb ⚠"
             },
             {
               "week": 4,
-              "suggested": 180,
-              "load": 285,
+              "suggested": 175,
+              "load": 275,
               "reps": 7,
-              "rpe": 8.4,
+              "rpe": 8.3,
               "deloadWeek": false,
-              "reason": "180 lb ⚠"
+              "reason": "175 lb ⚠"
             },
             {
               "week": 5,
-              "suggested": 285,
-              "load": 365,
+              "suggested": 275,
+              "load": 355,
               "reps": 8,
               "rpe": 10,
               "deloadWeek": false,
-              "reason": "285 lb"
+              "reason": "275 lb"
             },
             {
               "week": 6,
-              "suggested": 365,
-              "load": 395,
+              "suggested": 340,
+              "load": 365,
               "reps": 7,
               "rpe": 10,
               "deloadWeek": false,
-              "reason": "365 lb"
+              "reason": "340 lb"
             }
           ]
         },

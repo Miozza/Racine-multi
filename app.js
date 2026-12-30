@@ -1,5 +1,5 @@
-// Racine V5.4.27 — Tractions et dips lestés : le poids du corps compte
-var APP_VERSION = "V5.4.27";
+// Racine V5.4.28 — Peak : plus de Wall Balls dès S3
+var APP_VERSION = "V5.4.28";
 
 // Architecture stable
 // programs/*.js = plan prévu
