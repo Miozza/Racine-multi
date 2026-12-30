@@ -33,6 +33,7 @@ programs/               programmes d’entraînement seulement
 scripts/                code runtime chargé par l’app
 data/                   données et bases de charges
 dev/                    validations et outils de développement
+tests/                  tests dans un vrai navigateur (Playwright)
 docs/                   contrats et documentation stable
 CHANGELOG.md            seul historique de version
 ETAT_ACTUEL.md          état court de référence

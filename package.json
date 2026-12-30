@@ -11,7 +11,9 @@
     "test:headed": "npx playwright test --headed",
     "test:ui": "npx playwright test --ui",
     "serve": "npx http-server . -p 8080",
-    "playwright:install": "npx playwright install"
+    "playwright:install": "npx playwright install",
+    "tailles": "npx playwright test tests/taille_texte.spec.ts",
+    "tailles:maj": "node -e \"process.env.TAILLES_MAJ='1';process.exit(require('child_process').spawnSync('npx',['playwright','test','tests/taille_texte.spec.ts'],{stdio:'inherit',shell:true}).status)\""
   },
   "version": "1.0.0",
   "description": "- Version : `V4.5.22`",

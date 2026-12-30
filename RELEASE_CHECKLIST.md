@@ -90,6 +90,14 @@ node dev/coach_ai_checks.js
 node dev/verify-architecture.js
 ```
 
+Tests dans un vrai navigateur (`.github/workflows/ecran.yml`, aussi sur chaque
+Pull Request). Ils demandent `npm ci` ; retirer `node_modules` avant de relancer
+`structure_checks.js` :
+
+- `npm test` : tous les tests de `tests/`.
+- `npm run tailles` : aucun texte ne rapetisse sur iPhone
+  (`docs/UI_CONSTRAINTS.md` § « Le filet des tailles de texte »).
+
 Documents d’implémentation associés à la sécurité des charges client :
 
 - `docs/superpowers/specs/2026-07-15-client-charge-safety-design.md`

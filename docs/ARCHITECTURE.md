@@ -49,6 +49,7 @@ Règles pour les prochains changements UI :
 - `programs/` : programmes prévus.
 - `scripts/` : vues et modules runtime extraits du noyau, incluant TMS.
 - `dev/` : scripts de validation/développement hors application.
+- `tests/` : tests dans un vrai navigateur (Playwright), dont le filet des tailles de texte. Hors application.
 - `docs/` : documentation stable, non versionnée.
 - `data/` : données/configuration.
 
