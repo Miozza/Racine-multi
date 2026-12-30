@@ -81,12 +81,12 @@ function coachCycleProgress01(){
 // case Force = 300 x 1, Back Squat 5x5 sans historique -> 270 lb suggeres
 // (90 % du 1RM pour 5 reps). On la ramene donc aux reps cibles par Epley
 // (300 x 1 -> ~265 en 5RM -> ~240 en debut de rampe).
-function coachRefAtTargetReps(load,reps,targetReps){
+function coachRefAtTargetReps(load,reps,targetReps,label){
   var t=Number(targetReps)||0;
   reps=Number(reps)||0;
   if(!(load>0)||!reps||!t||reps===t)return {load:load,reps:reps||t,converted:false};
-  var derived=estimateLoadForRepsFrom1RM(epley1RM(load,reps),t);
-  return (derived>0)?{load:derived,reps:t,converted:true,fromLoad:load,fromReps:reps}:{load:load,reps:reps,converted:false};
+  var derived=coachConvertLoadReps(label,load,reps,t);
+  return (derived>=0)?{load:derived,reps:t,converted:true,fromLoad:load,fromReps:reps}:{load:load,reps:reps,converted:false};
 }
 function coachDeclaredRangeReference(mv,range,targetReps,label){
   // 1. athleteState (references saisies dans la grille + seances). Peut etre
@@ -98,22 +98,17 @@ function coachDeclaredRangeReference(mv,range,targetReps,label){
     if(direct&&!isPrRef(direct)){
       var l=refLoad(direct);
       var reps=Number(direct.currentReps)||Number(direct.actualReps)||0;
-      if(l>0){var at=coachRefAtTargetReps(l,reps,targetReps);return {load:at.load,reps:at.reps,range:range,exact:!at.converted,from:at.converted?{load:l,reps:reps}:null};}
+      if(l>0){var at=coachRefAtTargetReps(l,reps,targetReps,label);return {load:at.load,reps:at.reps,range:range,exact:!at.converted,from:at.converted?{load:l,reps:reps}:null};}
     }
-    /** @type {any} — rempli plus bas avec {oneRM}. */
-    var best=null;
+    var derived=0;
     ['strength','hypertrophy','endurance'].forEach(function(rg){
       var r=mv.ranges[rg];if(!r||isPrRef(r))return;
       var l=refLoad(r),reps=Number(r.currentReps)||Number(r.actualReps)||0;
       if(l>0&&reps>0){
-        var oneRM=epley1RM(l,reps);
-        if(oneRM>0&&(!best||oneRM>best.oneRM))best={oneRM:oneRM};
+        derived=Math.max(derived,coachConvertLoadReps(label,l,reps,Number(targetReps)||8));
       }
     });
-    if(best){
-      var derived=estimateLoadForRepsFrom1RM(best.oneRM,Number(targetReps)||8);
-      if(derived>0)return {load:derived,reps:Number(targetReps)||8,range:range,exact:false};
-    }
+    if(derived>0)return {load:derived,reps:Number(targetReps)||8,range:range,exact:false};
   }
   // 2. Fallback: state.movementRefs (keyed mvKey__range) est semé par l'ONBOARDING
   // et les seances, et ne passe PAS par athleteState. Sans cette lecture, un
@@ -127,7 +122,7 @@ function coachDeclaredRangeReference(mv,range,targetReps,label){
       var nm=mvCfg[mvKey]&&mvCfg[mvKey].name;
       return !!nm&&wantedRefLabels.indexOf(coachNormalizeMoveText(nm))>=0;
     };
-    var rkeys=Object.keys(state.movementRefs),rExact=null,rBest=null;
+    var rkeys=Object.keys(state.movementRefs),rExact=null,dRef=0;
     for(var ri=0;ri<rkeys.length;ri++){
       var e=state.movementRefs[rkeys[ri]];
       if(!e||e.implausible||e.status==='pr')continue;
@@ -138,10 +133,10 @@ function coachDeclaredRangeReference(mv,range,targetReps,label){
       var eReps=Number(e.reps)||0;
       var eRange=e.range||(eReps?repRange(eReps):null);
       if(eRange===range&&!rExact)rExact={load:eLoad,reps:eReps};
-      if(eReps>0){var oneRMr=epley1RM(eLoad,eReps);if(oneRMr>0&&(!rBest||oneRMr>rBest.oneRM))rBest={oneRM:oneRMr};}
+      if(eReps>0)dRef=Math.max(dRef,coachConvertLoadReps(label,eLoad,eReps,Number(targetReps)||8));
     }
-    if(rExact){var atR=coachRefAtTargetReps(rExact.load,rExact.reps,targetReps);return {load:atR.load,reps:atR.reps,range:range,exact:!atR.converted,from:atR.converted?{load:rExact.load,reps:rExact.reps}:null};}
-    if(rBest){var dRef=estimateLoadForRepsFrom1RM(rBest.oneRM,Number(targetReps)||8);if(dRef>0)return {load:dRef,reps:Number(targetReps)||8,range:range,exact:false};}
+    if(rExact){var atR=coachRefAtTargetReps(rExact.load,rExact.reps,targetReps,label);return {load:atR.load,reps:atR.reps,range:range,exact:!atR.converted,from:atR.converted?{load:rExact.load,reps:rExact.reps}:null};}
+    if(dRef>0)return {load:dRef,reps:Number(targetReps)||8,range:range,exact:false};
   }
   return null;
 }

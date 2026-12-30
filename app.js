@@ -1,5 +1,5 @@
-// Racine V5.4.26 — Ligne directrice, bloc masse, activités hors programme
-var APP_VERSION = "V5.4.26";
+// Racine V5.4.27 — Tractions et dips lestés : le poids du corps compte
+var APP_VERSION = "V5.4.27";
 
 // Architecture stable
 // programs/*.js = plan prévu

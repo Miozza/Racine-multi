@@ -186,15 +186,18 @@ function coachEffortTarget(ctx){
   var written=!!(w&&Number(w.rpe)>0);
   return {rpe:written?Number(w.rpe):Number(T.defaultRpe),written:written,isCap:!!(written&&w.isCap),T:T};
 }
-// Une serie convertie en charge pour les reps ET l'effort du jour.
+// Une serie convertie en charge pour les reps ET l'effort du jour ; null sans
+// donnees (0 lb est une vraie reponse pour un leste).
 function coachProjectSetToEffort(ctx,row,rpe){
   var T=window.COACH_MOVEMENT_TUNING.effortCeiling;
   var reps=coachHistoryRepsNumber(row),load=coachHistoryLoadNumber(row),done=coachHistoryRpeNumber(row);
-  if(!(reps>0)||!(load>0)||!(done>0)||!(ctx.target>0))return 0;
+  if(!(reps>0)||!(load>0)||!(done>0)||!(ctx.target>0))return null;
   function rir(r){return Math.max(0,Math.min(Number(T.maxRir)||4,10-r));}
-  return epley1RM(load,reps+rir(done))/(1+(ctx.target+rir(rpe))/30);
+  return coachConvertLoadReps(ctx.label,load,reps+rir(done),ctx.target+rir(rpe));
 }
+// Un leste aussi : une rep y vaut ~6 lb de lest, plus qu'un cran.
 function coachIsFineBarbell(ctx,T){
+  if(coachAddedBodyweight(ctx.label)>0)return true;
   var fam=(ctx.moveContext&&ctx.moveContext.equipment)||'';
   return fam==='barbell'&&!(T.notBarbell&&T.notBarbell.test(coachNormalizeMoveText(ctx.label)));
 }
@@ -231,17 +234,17 @@ function coachWorkSetBeforePeak(ctx){
 //  - la derniere serie est un SOMMET (coachLastSetIsPeak) : un test ou un
 //    essai n'est pas la charge de travail suivante. Cas reel : 265 x 3 @9,5 tente
 //    pour voir, puis 265 propose en 5x3 « RPE 8, jamais au-dela » ; 240 fait.
-// Rend 0 quand la regle n'a rien a dire. Ne fait jamais monter une charge.
+// Rend null quand la regle n'a rien a dire. Ne fait jamais monter une charge.
 function coachEffortCeiling(ctx){
-  if(!ctx||!ctx.lastHasValidLoad||ctx.contextLimited||ctx.isDeload)return 0;
-  if(isTechnicalMovementInContext(ctx.label,ctx.moveContext))return 0;
+  if(!ctx||!ctx.lastHasValidLoad||ctx.contextLimited||ctx.isDeload)return null;
+  if(isTechnicalMovementInContext(ctx.label,ctx.moveContext))return null;
   var e=coachEffortTarget(ctx);
-  if(!e)return 0;
+  if(!e)return null;
   var peak=coachLastSetIsPeak(ctx,e.T);
-  if(!peak&&!(e.written&&e.rpe<Number(e.T.defaultRpe))&&!coachMoreRepsThanLastSet(ctx,e.T))return 0;
+  if(!peak&&!(e.written&&e.rpe<Number(e.T.defaultRpe))&&!coachMoreRepsThanLastSet(ctx,e.T))return null;
   var aim=Math.min(10,e.rpe+(Number(e.T.tolerance)||0));
   var cap=coachProjectSetToEffort(ctx,ctx.last,aim);
-  if(!(cap>0))return 0;
+  if(cap===null)return null;
   // Apres un sommet, la seance d'avant dit mieux que le sommet ce qui se
   // travaille : sa conversion, plus un saut prudent, borne aussi.
   // Pas si le sommet a sorti PLUS de reps que demande : 165 x 12 @9 pour 8
@@ -249,14 +252,14 @@ function coachEffortCeiling(ctx){
   var before=(peak&&coachIsFineBarbell(ctx,e.T)&&coachHistoryRepsNumber(ctx.last)<=ctx.target)?coachWorkSetBeforePeak(ctx):null;
   if(before){
     var work=coachProjectSetToEffort(ctx,before,aim);
-    if(work>0)cap=Math.min(cap,work+coachMaxJumpForExercise(ctx.label,work));
+    if(work!==null)cap=Math.min(cap,work+coachMaxJumpForExercise(ctx.label,work));
   }
   return roundLoadForExercise(ctx.label,cap,'nearest',ctx.currentLoad)||cap;
 }
 function coachRuleEffortCeiling(ctx){
   var cap=coachEffortCeiling(ctx);
   ctx.effortCeiling=cap;
-  if(!(cap>0)||!(ctx.rounded>cap))return;
+  if(cap===null||!(ctx.rounded>cap))return;
   var e=coachEffortTarget(ctx), before=ctx.rounded;
   ctx.rounded=cap;
   ctx.severity=ctx.severity==="ok"?"watch":ctx.severity;

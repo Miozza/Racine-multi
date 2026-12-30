@@ -378,6 +378,11 @@ Sur une barre, un RPE 9 à une seule rep sous la cible suffit, et la série de
 travail contrôlée d'avant le sommet borne aussi (sa conversion plus un saut max),
 sauf si le sommet a sorti plus de reps que demandé.
 
+**Tractions et dips lestés (V5.4.27).** Toute conversion de reps passe par
+`coachConvertLoadReps()` : le poids du corps du profil s'ajoute au lest avant
+Epley, puis se retire, plancher 0 lb. Elle ne peut que baisser une charge.
+Garde-fou : `dev/weighted_bodyweight_checks.js`.
+
 Elle ne fait **jamais monter** une charge : un « RPE 9 » écrit n'autorise rien de
 plus. Un RPE 9 isolé, à charge habituelle, reste un maintien. Seuils :
 `COACH_MOVEMENT_TUNING.effortCeiling`. Garde-fou : `dev/effort_target_checks.js`.
