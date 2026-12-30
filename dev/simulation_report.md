@@ -128,7 +128,7 @@ heuristique de test.
 | Power Clean | 100×3 | 110×4 | 8.2 | progression propre (13.3%) |
 | Front Squat | 140×7 | 140×5 | 8.4 | stable (reps variables) (-5.4%) |
 | Push Press | 100×6 | 100×5 | 8.4 | stable (-2.8%) |
-| Deadlift | 235×4 | 215×6 | 8.8 | stable lourd (-3.1%) |
+| Deadlift | 235×4 | 225×6 | 8.9 | stable lourd (1.4%) |
 | Pull-Up | 6 reps | 7 reps | 7.9 | stable (16.7%) |
 
 ### PASS — Préparation Metcon 3j
@@ -192,7 +192,7 @@ heuristique de test.
 | Bench Press | 10×10 | 25×9 | 7.6 | progression propre (143.8%) |
 | Front Squat | 125×9 | 155×9 | 8 | progression propre (24%) |
 | Barbell Row | 120×8 | 245×9 | 8.2 | progression propre (109.5%) |
-| Hip Thrust | 390×8 | 365×7 | 9.5 | baisse assumée (RPE élevé) (-8.9%) |
+| Hip Thrust | 390×8 | 395×7 | 9.5 | stable lourd (-1.4%) |
 | DB RDL | 35×10 | 15×9 | 7.5 | baisse suspecte (-58.2%) |
 | Incline DB Press | 3×10 | 3×8 | 7.5 | stable (reps variables) (-5%) |
 
