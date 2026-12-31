@@ -34,6 +34,12 @@ assert(B.restSeconds('1:00 avant A2') === 60 && B.restSeconds('0:45–2:00') ===
 const f = B.parseFormat('3×30 s/côté');
 assert(f && f.sets === 3 && f.reps === 30 && f.timed && f.sided && B.parseFormat('EMOM 8 : 2 Power Clean') === null, 'Format : séries × durée par côté ; un EMOM n\'est pas une série');
 
+// Méthode 3/7 (2026-12-31) : un bloc = 3+4+5+6+7 = 25 reps et 4 × 15 s.
+const b37 = B.parseFormat('2 blocs 3/7 (3·4·5·6·7), charge de 12 reps');
+const curl37 = B.blockMinutes({kind:'accessory', exercises:[{name:'Hammer Curl', format:'2 blocs 3/7 (3·4·5·6·7), charge de 12 reps', load:'35 lb', rest:'0:15 entre mini-séries, 2:30 entre blocs'}]});
+assert(b37 && b37.sets === 2 && b37.reps === 25 && b37.innerRest === 60 && Math.abs(curl37.estimated - ((2 * (25 * B.T.secPerRep + 60) + 150) / 60 + B.T.gearSetup)) < 1e-9,
+  'Format 3/7 : 2 blocs de 25 reps + 4 × 15 s, repos entre blocs compté (' + curl37.estimated.toFixed(1) + ' min)');
+
 const squat = {kind:'main', time:'14 min', exercises:[
   {name:'Back Squat', format:'5×3', load:'225 lb', rest:'1:00 avant A2'},
   {name:'Tibialis Raise', format:'3×15', load:'poids du corps', rest:'1:00 après A2'}]};

@@ -54,8 +54,15 @@
 
   // « 5×3 » · « 3×8/jambe » · « 3×30 s/côté » · « 4×10 ». Un format sans
   // séries (« EMOM 8 : … », « 6 min ») renvoie null : il n'est pas compté ici.
+  //
+  // Méthode 3/7 (« 3 blocs 3/7 … ») : chaque bloc enchaîne 3, 4, 5, 6 et
+  // 7 reps (25) avec 15 s entre les mini-séries. Un bloc compte donc comme
+  // une série de 25 reps plus 4 × 15 s ; le repos écrit est celui entre
+  // les blocs.
   function parseFormat(format){
     var f = String(format || "");
+    var b37 = f.match(/(\d+)\s*blocs?\s*3\s*\/\s*7\b/i);
+    if(b37) return {sets: num(b37[1]), reps: 25, timed: false, sided: false, innerRest: 4 * 15};
     var m = f.match(/(\d+)\s*[x×]\s*(\d+)(?:\s*[-–]\s*(\d+))?\s*(s|sec|secondes?)?\b/i);
     if(!m) return null;
     return {
@@ -86,6 +93,7 @@
       var heavy = block.kind === "main" && BARBELL.test(String(e.name || ""));
       var one = p.timed ? p.reps : p.reps * (heavy ? T.secPerRepHeavy : T.secPerRep);
       if(p.sided) one = one * 2 + T.sideSwitch;
+      one += p.innerRest || 0;
       sec += p.sets * (one + restSeconds(e.rest));
     });
     if(!parsedAny) return 0;

@@ -1,3 +1,14 @@
+## V5.4.29 — Peak : méthode 3/7 en S3
+
+**Pourquoi** : le 2026-12-31, l'athlète demande la méthode 3/7 pour la masse, sur le curl et le RDL, puis « oublie pas les triceps ». Un bloc 3/7 = mini-séries de 3, 4, 5, 6 et 7 reps, 15 s entre chacune, vers 70 % du max ; 2 min 30 entre deux blocs.
+
+- **Peak — Fêtes + Mexique, S3** (`programs/peak_fetes_mexique.js`, `m37`) : mardi, Hammer Curl et Triceps Rope Pushdown en 3/7, 2 blocs chacun, en alternance (le bloc de l'un est le repos de l'autre) ; le Face Pull passe à l'échauffement. Jeudi, Barbell RDL en 3/7, 2 blocs à 135-145 lb, Ring Row 2×12 entre les blocs.
+- **Moteur de charges** : le format écrit « charge de 12 reps », lu par `parseTargetReps` comme cible de 12. La charge suggérée reste celle d'une série de 12, pas celle de 3, 7 ou 25 reps. Au résultat : 12 reps et le RPE de la dernière mini-série.
+- **Chrono** : la ligne Repos offre 0:15 entre les mini-séries.
+- **Durée réelle** (`scripts/session/time_budget.js`) : « N blocs 3/7 » compte 25 reps et 4 × 15 s par bloc. Mardi S3 ≈ 70 min, jeudi S3 ≈ 69.
+- **S4 inchangée** : mardi déjà à 70 min, jeudi sans RDL. Aucun mouvement au-dessus de la tête.
+- **Garde-fous** : `dev/peak_fetes_mexique_checks.js` (section 11), `dev/time_budget_checks.js`.
+
 ## V5.4.28 — Peak : plus de Wall Balls dès S3
 
 **Pourquoi** : le 2026-12-30, l'athlète rapporte que les wall balls du mardi 29 décembre (S2) ont amoché l'épaule et le cou (3 sur 10 le lendemain) et demande de les retirer.
