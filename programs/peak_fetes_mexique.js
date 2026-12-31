@@ -53,6 +53,11 @@
 // ÉLÉVATIONS LATÉRALES (2026-12-26, demande de Bertin) : mardi et vendredi
 // S3-S4, 3×15-20 à 15 lb. Le mardi elles prennent la place du Band Pull-Apart
 // dans le circuit (qui passe à l'échauffement), pour rester sous 70 min.
+// MÉTHODE 3/7 (2026-12-31, demande de Bertin) : S3 seulement. Mardi, hammer
+// curl et pushdown en 3/7 (2 blocs chacun, en alternance) ; le Face Pull
+// passe à l'échauffement pour tenir sous 70 min. Jeudi, RDL en 3/7 (2 blocs),
+// ring rows entre les blocs. S4 n'en a pas : mardi déjà à 70 min, jeudi sans
+// RDL (recommandation du 2026-12-18).
 // SANS WALL BALLS (2026-12-30, demande de Bertin) : dès S3, chaque Wall Ball
 // devient un Air Squat (noWallBalls), re-test compris. Les wall balls du
 // 29 décembre ont réveillé l'épaule et le cou (3 sur 10).
@@ -95,8 +100,20 @@
 
   // ─── Masse : charges plus légères, plus de reps (jeudis S3-S4) ─────────────
   var STOP = "Arrête chaque série 2 reps avant l'échec : la masse vient du volume, pas de la dernière rep.";
+  // ─── Méthode 3/7 (2026-12-31, demande de Bertin) ──────────────────────────
+  // Un bloc = 5 mini-séries de 3, 4, 5, 6 et 7 reps, 15 s entre chacune, vers
+  // 70 % du max (la charge d'une série de 12) ; 2 min 30 entre deux blocs du
+  // même mouvement. Seulement sur des mouvements loin de l'épaule : hammer
+  // curl, pushdown, RDL. Le format écrit « charge de 12 reps » : c'est la
+  // cible que lit le moteur de charges (parseTargetReps), pour qu'il propose
+  // la charge d'une série de 12 et pas celle d'une série de 7 ou de 25.
+  // Le format « N blocs 3/7 » est compté par CoachTimeBudget.
+  var M37 = "Mini-séries de 3, 4, 5, 6 et 7 reps, 15 s entre chacune : touche 0:15 sur la ligne Repos. Au résultat, laisse 12 reps (la charge d'une série de 12) et note le RPE de la dernière mini-série. Le 7 doit sortir propre : si la mini-série de 6 est déjà à l'échec, baisse la charge au bloc suivant.";
+  function m37(name, blocs, load, rest, cue){
+    return ex(name, blocs + " blocs 3/7 (3·4·5·6·7), charge de 12 reps", load, rest, cue + " " + M37);
+  }
   var HYP = {
-    3:{clean:"EMOM 7 : 2 reps", cleanLoad:"135-145 lb", front:"4×10", frontLoad:"155-165 lb", rdl:"2×10", rdlLoad:"145-155 lb", row:"3×12", rowLoad:"poids du corps", rowCue:"pieds sur une boîte"},
+    3:{clean:"EMOM 7 : 2 reps", cleanLoad:"135-145 lb", front:"4×10", frontLoad:"155-165 lb", rdl:2, rdlLoad:"135-145 lb", row:"2×12", rowLoad:"poids du corps", rowCue:"pieds sur une boîte"},
     // S4 : semaine des chippers, le volume de force baisse. Aucun RDL : le
     // jeudi a déjà 8 Front Squats par tour dans l'AMRAP, et le vendredi enchaîne
     // un chipper de 30 min (recommandation acceptée le 2026-12-18).
@@ -116,8 +133,11 @@
     var h = HYP[week];
     var row = ex("Ring Row", h.row, h.rowLoad, "0:45", "Pour la masse du dos, sans barre ni banc : " + h.rowCue + ". Omoplates serrées 1 sec en haut, cou long, le regard au plafond. " + STOP);
     if(!h.rdl) return {time:"5 min", title:l + ". Masse — dos", tag:"Hypertrophie", kind:"accessory", exercises:[row]};
-    return {time:"9 min", title:l + ". Masse (en alternance)", tag:"Hypertrophie", kind:"accessory", exercises:[
-      ex("Barbell RDL", h.rdl, h.rdlLoad, "0:30 avant le row", "Charnière propre, dos neutre, barre près des jambes. " + STOP),
+    // S3 : RDL en 3/7 (2026-12-31). Les ring rows se font entre deux blocs de
+    // RDL : 2 min 30 de repos pour les ischios, sans temps mort.
+    row.rest = "1:15 avant le RDL";
+    return {time:"10 min", title:l + ". Masse (RDL 3/7, ring rows entre les blocs)", tag:"Hypertrophie", kind:"accessory", exercises:[
+      m37("Barbell RDL", h.rdl, h.rdlLoad, "0:15 entre mini-séries, 0:45 avant le row", "Charnière propre, dos neutre, barre près des jambes. Ischios loin de l'épaule : c'est là que le 3/7 a sa place."),
       row
     ]};
   }
@@ -227,7 +247,7 @@
     var w3 = week === 3;
     tue.forEach(function(blk){
       if(blk.kind === "warmup"){
-        blk.text = blk.text.replace(/SkiErg ou row/i, "Row") + (week <= 4 ? " Ajoute Band Pull-Apart 2×15, puis montée au Bench : barre ×10, 95 lb ×6, 135 lb ×4." : "");
+        blk.text = blk.text.replace(/SkiErg ou row/i, "Row") + (week <= 4 ? " Ajoute " + (w3 ? "Face Pull 2×15 léger à la poulie" : "Band Pull-Apart 2×15") + ", puis montée au Bench : barre ×10, 95 lb ×6, 135 lb ×4." : "");
         out.push(blk);
       } else if(blk.kind === "main" && week <= 4){
         out.push({time:"14 min", title:"A. Bench + Pull-Up", tag:"Hypertrophie", kind:"main", exercises:[
@@ -243,7 +263,18 @@
       } else if(blk.kind === "accessory"){
         posture(blk);
         // S3-S4 : posture et bras en un seul circuit, pour tenir sous 70 min.
-        if(week <= 4){
+        // S3 (2026-12-31) : curl et pushdown en 3/7, en alternance — le bloc
+        // de l'un est le repos de l'autre (≈ 2 min 30). Le Face Pull passe à
+        // l'échauffement pour tenir sous 70 min. S4 garde le circuit : la
+        // séance est déjà à 70 min avec les Pull-Ups 5×4-6.
+        if(w3){
+          blk.time = "15 min"; blk.title = "C. Bras 3/7 + élévations"; blk.tag = "Hypertrophie";
+          blk.exercises = [
+            m37("Hammer Curl", 2, "35-40 lb / main", "0:15 entre mini-séries, puis le pushdown", "Coudes fixes, aucun élan."),
+            m37("Triceps Rope Pushdown", 2, "50-60 lb", "0:15 entre mini-séries, puis le curl", "Coudes collés au corps, extension complète. Jamais d'extension au-dessus de la tête."),
+            lateral("0:30")
+          ];
+        } else if(week <= 4){
           blk.time = "9 min"; blk.title = "C. Épaules + bras (circuit)"; blk.tag = "Hypertrophie";
           blk.exercises = [
             ex("Face Pull", "2×15", "60-70 lb", "0:10", "Coudes hauts, menton neutre."),
@@ -399,7 +430,7 @@
     weekGoals: [
       "Fêtes : deux séances, deux identités. Lundi puissance, jambes et dos, puis intervalles Bike « Contre toi-même ». Mardi Bench + Face Pull, WOD de référence, puis les bras. Aucune suspension, wall balls 14 lb. Marche les autres jours.",
       "Fêtes : mêmes charges, autre stimulus. Front Squat en tempo, Bench à 10 reps, nouveaux WOD (21-15-9, échelle montante). Pull-ups stricts 4×3 et wall balls 20 lb si S1 est restée à 2 sur 10 au plus. Marche les autres jours.",
-      "Retour à quatre jours. Mardi : Bench 3×8-10 et Pull-Up 4×4, WOD sur Bike au lieu du ski, bras en circuit. Jeudi en masse (Front Squat 4×10, RDL 2×10). Intensité courte/moyenne : pousser sans exploser.",
+      "Retour à quatre jours. Mardi : Bench 3×8-10 et Pull-Up 4×4, WOD sur Bike au lieu du ski, bras en 3/7. Jeudi en masse (Front Squat 4×10, RDL en 3/7). Intensité courte/moyenne : pousser sans exploser.",
       "Chippers longs. Lundi : les intervalles du 21 décembre, compare tes calories. Mardi : Bench et Pull-Up, bras. Jeudi : Front Squat 3×8, sans RDL avant le chipper du vendredi.",
       "Benchmarks lundi et mardi pour te mesurer avant le départ. Jeudi et vendredi au Mexique : séance courte.",
       "Mexique : deux séances courtes visées, marche chaque matin. Vendredi au retour : la séance du 22 décembre, Air Squats au lieu des Wall Balls."
@@ -409,8 +440,8 @@
     mult: [0.70, 0.72, 0.75, 0.70, 0.78, 0.60],
     rest: "selon WOD",
     tag: "peak compétition",
-    versionDate: "2026-12-30",
-    versionLabel: "2026-12-30 — Aucun Wall Ball dès S3 (Air Squats), re-test compris ; 2026-12-26 — Élévations latérales mardi et vendredi S3-S4, suite vers le bloc masse ; S3-S6 revues : Bench et bras le mardi, pull-ups progressifs, sans SkiErg ni Farmer Carry, moins de RDL, re-test du 22 décembre à 14 lb ; fêtes en deux séances distinctes, cou 2/10 sans strict press",
+    versionDate: "2026-12-31",
+    versionLabel: "2026-12-31 — Méthode 3/7 en S3 : curl et pushdown du mardi, RDL du jeudi ; 2026-12-30 — Aucun Wall Ball dès S3 (Air Squats), re-test compris ; 2026-12-26 — Élévations latérales mardi et vendredi S3-S4, suite vers le bloc masse ; S3-S6 revues : Bench et bras le mardi, pull-ups progressifs, sans SkiErg ni Farmer Carry, moins de RDL, re-test du 22 décembre à 14 lb ; fêtes en deux séances distinctes, cou 2/10 sans strict press",
     getBlocks: function(day, week){ return window.RacineWod.fill(blocks(day, week)); },
     // Pour dev/peak_fetes_mexique_checks.js : la même substitution appliquée
     // à une séance du Peak, pour comparer « le Peak sans Wall Balls ».
@@ -429,6 +460,7 @@
       "Voyage : poids du corps seulement, 15-16 min. Le minimum qui compte : 2 séances sur 4, plus la marche du matin.",
       "Une séance de voyage manquée ne se rattrape pas : la suivante reste courte.",
       "Élévations latérales, S3-S4 : mardi et vendredi, 3×15-20 à 15 lb pour commencer. Cou au-dessus de 2 sur 10 : elles sautent.",
+      "Méthode 3/7, S3 (2026-12-31) : hammer curl et pushdown le mardi, en alternance, RDL le jeudi. Un bloc = 3, 4, 5, 6 et 7 reps, 15 s entre chaque, à la charge d'une série de 12 ; 2 min 30 entre deux blocs du même mouvement. Jamais sur un mouvement qui charge l'épaule.",
       "Suite : le bloc masse le 1er février. Une épreuve de compétition y remplace le WOD du vendredi."
     ],
     dayIntentions: {

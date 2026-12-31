@@ -1,5 +1,5 @@
-// Racine V5.4.28 — Peak : plus de Wall Balls dès S3
-var APP_VERSION = "V5.4.28";
+// Racine V5.4.29 — Peak : méthode 3/7 en S3
+var APP_VERSION = "V5.4.29";
 
 // Architecture stable
 // programs/*.js = plan prévu

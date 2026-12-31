@@ -1,8 +1,12 @@
-# ETAT ACTUEL — V5.4.28
+# ETAT ACTUEL — V5.4.29
 
-Version actuelle : V5.4.28
+Version actuelle : V5.4.29
 
 ## État courant
+
+### Peak : méthode 3/7 en S3
+
+- **Mardi 5 janvier** : hammer curl et pushdown en 3/7, 2 blocs chacun en alternance ; Face Pull à l'échauffement. **Jeudi 7 janvier** : RDL en 3/7, 2 blocs, ring rows entre les blocs. S4 inchangée.
 
 ### Peak sans Wall Balls
 

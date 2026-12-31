@@ -15,7 +15,8 @@
        gymnastique, bras en circuit après le WOD, Bike au lieu du SkiErg,
        ring rows si le cou dépasse 1 sur 10 ; Band Pull-Apart au lieu du
        Farmer Carry (mardis S3-S5) ; lundi S4 = intervalles du 21 décembre ;
-       RDL 2×10 le jeudi S3, aucun RDL le jeudi S4. Le reste à l'identique.
+       RDL le jeudi S3 (3/7 depuis le 2026-12-31), aucun RDL le jeudi S4.
+       Le reste à l'identique.
     4. Voyage (S5 jeudi-vendredi, S6 lundi-mardi) : poids du corps, aucune
        charge, metcon de 16 min au plus.
     5. S6 vendredi : re-test du mardi 22 décembre, même séance, le WOD à la
@@ -27,6 +28,9 @@
        plus, plus léger que le Peak ; Power Clean à 2 reps, plus léger ;
        RDL + tirage (S1-S2 avant le WOD, S3-S4 après) ; Bench et bras 8-15
        reps en S1-S2 ; S2 progresse sans monter les charges, sauf le RDL.
+   11. Méthode 3/7 (2026-12-31) : S3 seulement, hammer curl et pushdown du
+       mardi en alternance, RDL du jeudi. Le moteur lit la charge d'une série
+       de 12, le chrono offre 0:15, la durée compte chaque bloc.
     6. Durée réelle (scripts/session/time_budget.js) : ≤ 70 min.
     7. Épaule (2026-12-15, cou à 2/10, pas de Strict Press) : aucun Strict
        Press, Push Press, Jerk, Thruster ni Snatch sur les 6 semaines. S1 sans
@@ -188,6 +192,7 @@ const exOf = (d, w, n) => P.getBlocks(d, w).flatMap(b => b.exercises || []).find
 const top = l => Math.max(...String(l).match(/\d+/g).map(Number));
 const repsOf = e => Number((e.format.match(/×\s*(?:\d+-)?(\d+)/) || [])[1]);
 const STOPRX = /2 reps avant l'échec/;
+const IS37 = e => /^\d+ blocs 3\/7\b/.test(e.format);
 const cpPlan = w => cpBlocks('jeudi', w).flatMap(b => b.exercises || []);
 [[1, 'lundi'], [2, 'lundi'], [3, 'jeudi'], [4, 'jeudi']].forEach(([w, d]) => {
   const fs = exOf(d, w, 'Front Squat'), pc = exOf(d, w, 'Power Clean');
@@ -197,9 +202,10 @@ const cpPlan = w => cpBlocks('jeudi', w).flatMap(b => b.exercises || []);
   const rdl = exOf(d, w, 'Barbell RDL'), row = exOf(d, w, 'Ring Row') || exOf(d, w, 'One-Arm DB Row');
   const min = w <= 2 ? 8 : 10;
   if(w === 4) assert(!rdl && row && repsOf(row) >= min && STOPRX.test(row.note), 'S4 jeudi : aucun RDL (le vendredi est un chipper de 30 min), tirage à ' + min + ' reps et plus');
+  else if(w === 3) assert(rdl && row && IS37(rdl) && repsOf(row) >= min && STOPRX.test(row.note),
+    'S3 jeudi : RDL en 3/7 (2026-12-31) + Ring Row ' + row.format + ', arrêt 2 reps avant l\'échec');
   else assert(rdl && row && [rdl, row].every(e => repsOf(e) >= min && STOPRX.test(e.note)),
     'S' + w + ' ' + d + ' : RDL + tirage, ' + min + ' reps et plus, arrêt 2 reps avant l\'échec');
-  if(w === 3) assert(rdl.format === '2×10', 'S3 jeudi : RDL 2×10 au retour à quatre jours');
   assert(!P.getBlocks(d, w).some(b => (b.exercises || []).some(e => /chest supported|chest row/i.test(e.name))), 'S' + w + ' ' + d + ' : aucun row poitrine appuyée (pas d\'équipement, mouvement refusé)');
   const blocks = P.getBlocks(d, w), iw = blocks.findIndex(b => b.kind === 'wod'), im = blocks.findIndex(b => /Masse/.test(b.title));
   if(w >= 3) assert(im > iw, 'S' + w + ' ' + d + ' : le bloc masse vient après le WOD (il saute en premier si le temps manque)');
@@ -244,6 +250,35 @@ const wbOf = (d, w) => CP.getBlocks(d, w).find(x => x.kind === 'wod').wod.moves.
 assert(sq('jeudi', 3) && !sq('jeudi', 3).reps && wods('jeudi', 3)[0].wod.ladder === '21-15-9', 'S3 jeudi : Air Squats sur l\'échelle 21-15-9');
 assert(wods('mardi', 2)[0].wod.moves.some(m => WB.test(m.name)), 'S2 mardi : séance déjà faite, écrite telle quelle (wall balls du 29 décembre)');
 assert(P.cycleRules.some(r => /aucun Wall Ball/i.test(r)), 'cycleRules : aucun Wall Ball dès S3');
+
+// 11. Méthode 3/7 (2026-12-31, demande de Bertin) : S3 seulement, sur le
+// hammer curl et le pushdown du mardi (en alternance) et le RDL du jeudi.
+// Le moteur lit « charge de 12 reps » (pas 3, 7 ni 25), le chrono offre le
+// 0:15 entre mini-séries, la durée compte 25 reps et 4 × 15 s par bloc.
+const all37 = [];
+for(let w = 1; w <= 6; w++) P.days.forEach(d => P.getBlocks(d, w).forEach(b => (b.exercises || []).filter(IS37).forEach(e => all37.push('S' + w + ' ' + d + ' ' + e.name))));
+assert(all37.join() === 'S3 mardi Hammer Curl,S3 mardi Triceps Rope Pushdown,S3 jeudi Barbell RDL', '3/7 : curl et pushdown du mardi S3, RDL du jeudi S3, rien d\'autre (' + all37.length + ')');
+vm.runInContext(fs.readFileSync(path.join(root, 'scripts/app_helpers.js'), 'utf8').replace(/navigator/g, '({})'), ctx, {filename:'scripts/app_helpers.js'});
+const appSrc = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+const ptr = (() => { const i = appSrc.indexOf('function parseTargetReps'); let d = 0, j = appSrc.indexOf('{', i);
+  for(let k = j; k < appSrc.length; k++){ if(appSrc[k] === '{') d++; if(appSrc[k] === '}' && !--d){ j = k; break; } }
+  vm.runInContext(appSrc.slice(i, j + 1), ctx); return ctx.parseTargetReps; })();
+const arms = P.getBlocks('mardi', 3).find(b => (b.exercises || []).some(IS37));
+const rdl37 = exOf('jeudi', 3, 'Barbell RDL');
+[arms.exercises[0], arms.exercises[1], rdl37].forEach(e => {
+  const t = ptr(e.format, 8);
+  assert(t.min === 12 && t.max === 12, e.name + ' 3/7 : le moteur vise la charge d\'une série de 12 (lu : ' + t.min + '-' + t.max + ')');
+  assert(ctx.coachRestPicks(e.rest).some(p => p.sec === 15) && /3, 4, 5, 6 et 7/.test(e.note) && /laisse 12 reps/.test(e.note), e.name + ' 3/7 : 0:15 touchable sur la ligne Repos, consigne de saisie écrite');
+  const f = ctx.CoachTimeBudget.parseFormat(e.format);
+  assert(f && f.sets === 2 && f.reps === 25 && f.innerRest === 60, e.name + ' 3/7 : 2 blocs comptés à 25 reps + 4 × 15 s');
+  assert(!OVERHEAD.test(e.name) && !/overhead|au-dessus/.test(e.name), e.name + ' : loin de l\'épaule');
+});
+assert(/Curl/.test(arms.exercises[0].name) && /Pushdown/.test(arms.exercises[1].name) && /puis le pushdown/.test(arms.exercises[0].rest) && /puis le curl/.test(arms.exercises[1].rest),
+  'S3 mardi : curl et pushdown en alternance, le bloc de l\'un est le repos de l\'autre');
+assert(arms.exercises.some(e => e.name === 'Lateral Raise DB') && /Face Pull/.test(P.getBlocks('mardi', 3)[0].text), 'S3 mardi : élévations gardées, Face Pull à l\'échauffement');
+assert(exOf('mardi', 4, 'Hammer Curl').format === '2×12' && exOf('mardi', 4, 'Face Pull'), 'S4 mardi : circuit inchangé (séance déjà à 70 min)');
+assert(top(rdl37.load) <= 145, 'S3 jeudi : RDL 3/7 à ' + rdl37.load + ' (charge d\'une série de 12)');
+assert(P.cycleRules.some(r => /3\/7/.test(r)), 'cycleRules : règle du 3/7');
 
 if(failures){ console.error('\n' + failures + ' échec(s).'); process.exit(1); }
 console.log('\nPeak — Fêtes + Mexique : contrat respecté.');
